@@ -1,0 +1,411 @@
+[
+  {
+    "id": "psy.heuristic.availability",
+    "subject": "psy",
+    "path": "认知偏差",
+    "type": "concept",
+    "front": "刚看完空难新闻就改开车，只凭最容易想起的例子判断风险。\n\n这种思维捷径叫什么？",
+    "back": {
+      "title": "可得性启发式",
+      "term": "Availability Heuristic",
+      "body": "凭脑中最容易想起的例子或近期经历做判断，不管它是否可靠。",
+      "example": "新闻常播空难，人就高估飞行风险；容易想起不代表高发。"
+    },
+    "apply": "判断风险时去查实际数据，别只凭想得起来的例子。",
+    "source": {
+      "title": "OpenStax Psychology 2e §7.3",
+      "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"
+    }
+  },
+  {
+    "id": "psy.bias.anchoring",
+    "subject": "psy",
+    "path": "认知偏差",
+    "type": "choice",
+    "front": "店员先拿 3000 元的外套，再拿 800 元的，顾客觉得 800 元很划算。\n\n这属于哪种偏差？",
+    "options": [
+      "确认偏误",
+      "后见之明偏误",
+      "锚定效应",
+      "可得性启发式"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "确认偏误是专挑支持已有观点的信息。",
+      "后见之明发生在事后，让人觉得早就知道。",
+      null,
+      "可得性靠容易想起的例子，不是先报出的数字。"
+    ],
+    "explain": "锚定效应（Anchoring）：判断时过度依赖先得到的信息。3000 元成了参照，800 元才显得划算。",
+    "apply": "光知道有锚躲不开；要主动想想这个数为什么可能离谱。",
+    "source": {
+      "title": "OpenStax Psychology 2e §7.3",
+      "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"
+    }
+  },
+  {
+    "id": "psy.bias.hindsight",
+    "subject": "psy",
+    "path": "认知偏差",
+    "type": "concept",
+    "front": "赛前他说胜负五五开，赛后却说「早就知道会输」。\n\n这种偏误叫什么？",
+    "back": {
+      "title": "后见之明偏误",
+      "term": "Hindsight Bias",
+      "body": "事前料不到，结果出来却觉得「早就知道」。",
+      "example": "看比赛前他没把握，知道胜负后才觉得结果很明显。"
+    },
+    "apply": "复盘时先想想：结果本来还可能怎样，当时能看到哪些信号。",
+    "source": {
+      "title": "OpenStax Psychology 2e §7.3",
+      "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"
+    }
+  },
+  {
+    "id": "psy.contested.ego-depletion",
+    "subject": "psy",
+    "path": "动机与情绪",
+    "type": "concept",
+    "contested": true,
+    "front": "「意志力会越用越少。」\n\n这个说法在大规模重复实验里得到了什么结果？",
+    "back": {
+      "title": "自我损耗",
+      "term": "Ego Depletion",
+      "body": "2141 人多实验室重复未发现该效应，Vohs 牵头的 36 实验室重复也仅 d = 0.06。",
+      "example": "早期研究曾支持该说法，学界对实验流程仍有争议，但「意志力会耗尽」尚未获公认。"
+    },
+    "apply": "别拿「意志力用完了」当放弃的定论，这个效应还没被证实。",
+    "source": {
+      "title": "Wikipedia: Ego depletion",
+      "url": "https://en.wikipedia.org/wiki/Ego_depletion"
+    }
+  },
+  {
+    "id": "logic.argument.valid-vs-sound",
+    "subject": "logic",
+    "path": "命题与论证",
+    "type": "concept",
+    "front": "「所有动物都住在火星上；人是动物；所以人住在火星上。」\n\n这个论证的毛病，出在推理形式还是前提？",
+    "back": {
+      "title": "有效 vs 可靠",
+      "term": "Validity vs Soundness",
+      "body": "有效，但不可靠。有效只看形式：前提真则结论必真；可靠还要前提为真。",
+      "example": "推理形式没问题，但首句前提为假，所以论证有效而不可靠。"
+    },
+    "apply": "评估论证分两步：先看推理形式，再查前提真不真。",
+    "source": {
+      "title": "Wikipedia: Validity (logic)",
+      "url": "https://en.wikipedia.org/wiki/Validity_(logic)"
+    }
+  },
+  {
+    "id": "logic.fallacy.straw-man",
+    "subject": "logic",
+    "path": "逻辑谬误",
+    "type": "choice",
+    "front": "A：「公司可以每周一天居家办公。」\nB：「你要取消办公室？以后怎么协作？」\n\nB 犯了哪种逻辑谬误？",
+    "options": [
+      "稻草人谬误",
+      "人身攻击",
+      "滑坡谬误",
+      "转移话题（红鲱鱼）"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "B 反驳的是主张，没有攻击 A 本人。",
+      "B 没一步步推导出极端后果，而是直接改了主张。",
+      "B 假装还在反驳原话，不是岔开去聊别的。"
+    ],
+    "explain": "稻草人谬误（Straw Man）：把对方观点歪曲成更极端、更好驳的版本，再去驳它。B 把「一天居家」说成了「取消办公室」。",
+    "apply": "反驳前先复述对方原话，去驳他最强的版本。",
+    "source": {
+      "title": "Wikipedia: Straw man",
+      "url": "https://en.wikipedia.org/wiki/Straw_man"
+    }
+  },
+  {
+    "id": "logic.formal.affirming-consequent",
+    "subject": "logic",
+    "path": "演绎推理",
+    "type": "choice",
+    "front": "「如果下雨，地面就湿。现在地面湿了，所以一定下过雨。」\n\n哪项判断准确？",
+    "options": [
+      "有效，结论一定成立",
+      "无效，犯了「肯定后件」",
+      "无效，犯了「否定前件」",
+      "有效，但前提可能是假的"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "地湿还可能是洒水车经过，推不出必然下雨。",
+      null,
+      "否定前件是「没下雨，所以地不湿」。",
+      "即使前提都真，结论仍可能假，错在推理形式。"
+    ],
+    "explain": "肯定后件（Affirming the Consequent）错把「若P则Q」倒推成「Q则P」。",
+    "apply": "想想除了 P，还有什么也能导致 Q。",
+    "source": {
+      "title": "Wikipedia: Affirming the consequent",
+      "url": "https://en.wikipedia.org/wiki/Affirming_the_consequent"
+    }
+  },
+  {
+    "id": "logic.puzzle.wason",
+    "subject": "logic",
+    "path": "演绎推理",
+    "type": "choice",
+    "front": "四张卡一面数字、一面颜色，朝上为：3、8、蓝、红。\n\n规则是「一面为偶数，另一面就是蓝色」。\n检验规则最少要翻哪几张？",
+    "options": [
+      "8 和 蓝",
+      "只翻 8",
+      "8、蓝 和 红",
+      "8 和 红"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "人习惯找证实规则的卡，蓝卡无用且漏了红卡。",
+      "漏了红卡，它背面若是偶数就违反规则。",
+      "蓝卡背面不管是什么数字，都不违反规则。",
+      null
+    ],
+    "explain": "只有 8 和红能推翻规则。沃森选择任务（Wason Selection Task）答对率不到 10%。",
+    "apply": "把抽象规则换成熟悉的社会规则来想，比如「喝酒的必须满 18 岁」。",
+    "source": {
+      "title": "Wikipedia: Wason selection task",
+      "url": "https://en.wikipedia.org/wiki/Wason_selection_task"
+    }
+  },
+  {
+    "id": "ux.law.hick",
+    "subject": "ux",
+    "path": "Laws of UX",
+    "type": "concept",
+    "front": "200 道菜的菜单半天点不完，8 道菜的菜单很快点好。\n\n这是哪条 UX 定律？",
+    "back": {
+      "title": "希克定律",
+      "term": "Hick's Law",
+      "body": "选项越多越复杂，决策时间越长。需要快速反应就得减少选项。",
+      "example": "设置页摆满开关，比只留几个开关更难做决定。"
+    },
+    "apply": "选项要少；复杂任务拆成几步；选项多时标出推荐项。",
+    "source": {
+      "title": "Laws of UX: Hick's Law",
+      "url": "https://lawsofux.com/hicks-law/"
+    }
+  },
+  {
+    "id": "ux.law.jakob",
+    "subject": "ux",
+    "path": "Laws of UX",
+    "type": "choice",
+    "front": "购物 App 改版，把底部导航栏的「购物车」挪进了「我的」页面，很多用户找不到。\n\n这违背了哪条原则？",
+    "options": [
+      "希克定律",
+      "菲茨定律",
+      "接近原则",
+      "雅各布定律"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "按钮数量没增加，不是选项过多的问题。",
+      "菲茨定律看点击大小和距离，这里是找不到。",
+      "接近原则决定元素如何分组，不是常规位置。",
+      null
+    ],
+    "explain": "雅各布定律（Jakob's Law）：用户希望你的产品和他常用的产品用法一样。常用的购物 App，购物车都在底部导航栏。",
+    "apply": "沿用用户熟悉的位置和用法；大改版时让老用户暂时还能用旧版。",
+    "source": {
+      "title": "Laws of UX: Jakob's Law",
+      "url": "https://lawsofux.com/jakobs-law/"
+    }
+  },
+  {
+    "id": "egg.waiting.houston-airport",
+    "subject": "egg",
+    "path": "心理学 × UX",
+    "type": "egg",
+    "title": "多走 6 倍路，机场取行李投诉几乎消失",
+    "body": "2012 年《纽约时报》专栏讲，休斯顿某机场乘客走 1 分钟到转盘，要干等 7 分钟。机场把到达口挪远，多走 6 倍路后，取行李投诉几乎消失。",
+    "insight": "有事可做比空等显得时间短，等待时给人找点事更管用。",
+    "caveat": "这是记者转述的故事，机场、年份和数据都无法核实。",
+    "source": {
+      "title": "The New York Times, 2012: Why Waiting Is Torture",
+      "url": "https://www.nytimes.com/2012/08/19/opinion/sunday/why-waiting-in-line-is-torture.html"
+    }
+  },
+  {
+    "id": "ux.law.doherty",
+    "subject": "ux",
+    "path": "Laws of UX",
+    "type": "concept",
+    "front": "结果还要等几秒时，点击按钮也会先变色或转圈。\n\n这个响应门槛叫什么？",
+    "back": {
+      "title": "多尔蒂阈值",
+      "term": "Doherty Threshold",
+      "body": "电脑在 400 毫秒内回应，人就不用等。",
+      "example": "1982 年 IBM 把目标从 2 秒缩到 400 毫秒。"
+    },
+    "apply": "400 毫秒内给反馈；要等久就放加载动画或进度条。",
+    "source": {
+      "title": "Laws of UX: Doherty Threshold",
+      "url": "https://lawsofux.com/doherty-threshold/"
+    }
+  },
+  {
+    "id": "ui.color.contrast-button",
+    "subject": "ui",
+    "path": "颜色与对比度",
+    "type": "ab",
+    "front": "两个登录按钮，哪个更好？",
+    "variable": "按钮底色（文字颜色、尺寸、位置都相同）",
+    "mock": {
+      "a": "<div class='mock'><div class='f'></div><div class='f'></div><div style='background:#222;color:#fff;font-size:12px;padding:7px 0;border-radius:6px;text-align:center;font-weight:600'>登录</div></div>",
+      "b": "<div class='mock'><div class='f'></div><div class='f'></div><div style='background:#d6d6d6;color:#fff;font-size:12px;padding:7px 0;border-radius:6px;text-align:center;font-weight:600'>登录</div></div>"
+    },
+    "answer": "a",
+    "term": "Color Contrast",
+    "explain": "B 对比度（Contrast Ratio）约 1.5:1，低于 WCAG 4.5:1，且浅灰像禁用。",
+    "apply": "文字和背景要拉开对比，普通字至少 4.5:1。",
+    "source": {
+      "title": "WCAG 2.2 · 1.4.3 Contrast (Minimum)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+    }
+  },
+  {
+    "id": "ui.layout.proximity-label",
+    "subject": "ui",
+    "path": "间距与对齐",
+    "type": "ab",
+    "front": "这两个表单，哪个更好？",
+    "variable": "标签-输入框间距与组间距的分配（总高度相同）",
+    "mock": {
+      "a": "<div class='mock' style='font-size:11px;color:#333'><div style='margin-bottom:9px'>用户名</div><div class='f' style='margin-bottom:9px'></div><div style='margin-bottom:9px'>邮箱</div><div class='f' style='margin:0'></div></div>",
+      "b": "<div class='mock' style='font-size:11px;color:#333'><div style='margin-bottom:3px'>用户名</div><div class='f' style='margin-bottom:21px'></div><div style='margin-bottom:3px'>邮箱</div><div class='f' style='margin:0'></div></div>"
+    },
+    "answer": "b",
+    "term": "Law of Proximity",
+    "explain": "接近原则（Law of Proximity）：靠得近的看着是一组。A 的「邮箱」上下等距，B 贴紧输入框。",
+    "apply": "标签紧贴它的输入框，组与组之间拉开距离。",
+    "source": {
+      "title": "Laws of UX: Law of Proximity",
+      "url": "https://lawsofux.com/law-of-proximity/"
+    }
+  },
+  {
+    "id": "ui.type.line-length",
+    "subject": "ui",
+    "path": "字体排版",
+    "type": "concept",
+    "front": "为什么阅读页面在宽屏上也不把正文铺满整行？",
+    "back": {
+      "title": "行长",
+      "term": "Line Length",
+      "body": "英文正文每行 50–75 字符最好读。太宽换行难找开头，太窄打断节奏。",
+      "example": "全屏读长文换行容易看串行，窗口窄一些更好读。"
+    },
+    "apply": "英文正文每行不超过 80 字符，用 CSS max-width 限制栏宽。",
+    "source": {
+      "title": "Baymard Institute: Line Length Readability",
+      "url": "https://baymard.com/blog/line-length-readability"
+    }
+  },
+  {
+    "id": "ui.color.contrast-rule",
+    "subject": "ui",
+    "path": "颜色与对比度",
+    "type": "choice",
+    "front": "设计师说：「灰色次要小字对比度 3:1 就够了。」\n\n按 WCAG 2.2 AA 标准，哪种判断对？",
+    "options": [
+      "对，次要文字没有对比度要求",
+      "不对，普通字至少 4.5:1",
+      "对，字号大于 12px 就行",
+      "不对，所有文字都必须 7:1"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "豁免仅限装饰字、未激活控件等，不含次要说明。",
+      null,
+      "大字门槛是 18pt（约 24px）或 14pt 粗体。",
+      "7:1 是更严的 AAA 级，非 AA 级。"
+    ],
+    "explain": "对比度（Contrast Ratio）AA 要求普通字 4.5:1，18pt 或 14pt 粗体 3:1。",
+    "apply": "次要说明文字也按 4.5:1 做，大字才能放宽到 3:1。",
+    "source": {
+      "title": "WCAG 2.2 · 1.4.3 Contrast (Minimum)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+    }
+  },
+  {
+    "id": "ai.term.hitstop",
+    "subject": "ai",
+    "path": "产品与手感术语",
+    "type": "concept",
+    "front": "动作游戏打中敌人瞬间，双方会一起定格几帧来强调力量。\n\n这个手法叫什么？",
+    "back": {
+      "title": "顿帧（俗称「卡肉」）",
+      "term": "Hitstop",
+      "body": "命中瞬间让双方短暂定格以强调力量，重招常配屏幕震动（Screen Shake）。",
+      "example": "对 AI 说「加顿帧和屏幕震动」，比只说「增强打击感」更能改对地方。"
+    },
+    "source": {
+      "title": "樱井政博 Fami 通专栏 vol.490（Source Gaming 英译）",
+      "url": "https://sourcegaming.info/2015/11/11/thoughts-on-hitstop-sakurais-famitsu-column-vol-490-1/"
+    }
+  },
+  {
+    "id": "ai.term.acceptance-criteria",
+    "subject": "ai",
+    "path": "AI 协作",
+    "type": "concept",
+    "front": "让 AI 开发前，先写一份交付必须满足的条件清单。\n\n这份清单叫什么？",
+    "back": {
+      "title": "验收标准",
+      "term": "Acceptance Criteria",
+      "body": "交付物通过前必须满足的一组条件。",
+      "example": "不说「做好登录」，换成「连错 3 次锁定 5 分钟，交录屏」。"
+    },
+    "source": {
+      "title": "Wikipedia: Acceptance testing",
+      "url": "https://en.wikipedia.org/wiki/Acceptance_testing"
+    }
+  },
+  {
+    "id": "ai.practice.read-back",
+    "subject": "ai",
+    "path": "AI 协作",
+    "type": "choice",
+    "front": "和 AI 聊完需求准备开工，哪步最能防止它理解错就动手？",
+    "options": [
+      "让它用自己的话复述需求",
+      "再补一份更细的规则文档",
+      "先直接开工，做完再看",
+      "把每一步都写出来给它"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "规则写再多，也看不出它哪里理解错了。",
+      "做完才发现理解错，前面工作就白做了。",
+      "手把手教太耗时，重点应在审核和验收。"
+    ],
+    "explain": "需求复述（Read-back）让 AI 先说出自己的理解，动手前就能发现理解偏差。",
+    "source": {
+      "title": "项目访谈：peteto 的 AI 协作建议（用户转述）",
+      "url": "docs/design.md"
+    }
+  },
+  {
+    "id": "egg.ai.error-pyramid",
+    "subject": "egg",
+    "path": "AI 协作 × 工程",
+    "type": "egg",
+    "title": "AI 总犯同一个错，先别急着加规则",
+    "body": "纠错按倒金字塔排优先级：改进架构让错写不出来，其次类型检查（Type Checking）与自动测试，再是实证验收，文字规则第四，人工检查最后。",
+    "insight": "能用代码拦住的规则转为程序检查，文字规则无效就删。",
+    "source": {
+      "title": "项目访谈：peteto 的 AI 协作建议（用户转述）",
+      "url": "docs/design.md"
+    }
+  }
+]

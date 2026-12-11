@@ -1,0 +1,4 @@
+# 出卡用的原文缓存：可能含有版权材料，不入库（见 docs/design.md）
+content/sources/
+
+__pycache__/

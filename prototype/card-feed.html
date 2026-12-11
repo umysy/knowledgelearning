@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识卡片流原型</title>
+<meta name="claude:search" content="手机知识卡片应用的交互原型。左边是一部手机，可以刷心理学、逻辑学、UX、UI 的学习卡片：点卡片翻面、答选择题、滑动换卡。顶部可以切换三种交互方案（左右滑评分、上下刷、左右翻页）来对比手感。">
+<style>
+.proto{
+  --paper:#f6f2ea;--ink:#221f1a;--soft:#7a7266;--line:#e3dccf;--card:#fffdf8;
+  --good:#3d7a55;--bad:#b4483c;--meh:#a87a22;
+  --psy:#8a4f7d;--logic:#2f5d8a;--ux:#3d7a55;--ui:#b0612a;--egg:#8a6d2a;--ai:#5b5b9a;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .proto{
+    --paper:#1d1b18;--ink:#ece6da;--soft:#a39a8b;--line:#3a352e;--card:#26231f;
+    --good:#6bb388;--bad:#e07a6d;--meh:#d8a94f;
+    --psy:#c98bbb;--logic:#7fa8d6;--ux:#6bb388;--ui:#e09a62;--egg:#d1b46b;--ai:#a9a9e0;
+  }
+}
+:root[data-theme="dark"] .proto{
+  --paper:#1d1b18;--ink:#ece6da;--soft:#a39a8b;--line:#3a352e;--card:#26231f;
+  --good:#6bb388;--bad:#e07a6d;--meh:#d8a94f;
+  --psy:#c98bbb;--logic:#7fa8d6;--ux:#6bb388;--ui:#e09a62;--egg:#d1b46b;--ai:#a9a9e0;
+}
+*{box-sizing:border-box}
+.wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.proto{width:360px;max-width:100%;height:720px;background:var(--paper);color:var(--ink);
+  border-radius:28px;border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;
+  position:relative;user-select:none;font-family:var(--serif)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 6px;font-size:13px;color:var(--soft);font-family:var(--font-sans,sans-serif)}
+.chip{display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%}
+.bar{height:2px;background:var(--line);margin:6px 22px 0;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.deck{position:relative;flex:1;margin:14px 16px 8px}
+.card{position:absolute;inset:0;background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:26px 22px;display:flex;flex-direction:column;overflow-y:auto;touch-action:pan-y;
+  transition:transform .28s ease,opacity .28s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card.behind{transform:scale(.95) translateY(10px);opacity:.6;pointer-events:none}
+.card.drag{transition:none}
+.kicker{font-size:12px;letter-spacing:.08em;color:var(--soft);margin-bottom:14px;font-family:var(--font-sans,sans-serif)}
+.q{font-size:21px;line-height:1.6;font-weight:600;white-space:pre-line}
+.q.small{font-size:14px;font-weight:400;color:var(--soft);line-height:1.6;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tap{margin-top:auto;text-align:center;font-size:13px;color:var(--soft)}
+.title{font-size:26px;font-weight:700;margin:0}
+.term{font-size:14px;color:var(--soft);font-style:italic;margin:4px 0 14px}
+.body{font-size:16px;line-height:1.85}
+.ex{margin-top:14px;padding-left:12px;border-left:3px solid var(--accentc);font-size:15px;line-height:1.8;color:var(--ink)}
+.src{margin-top:auto;padding-top:16px;font-size:11px;color:var(--soft);font-family:var(--font-sans,sans-serif)}
+.warn{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bad);color:var(--bad);margin-bottom:10px;font-family:var(--font-sans,sans-serif)}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.opt{font:inherit;font-size:15px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.opt.right{border-color:var(--good);color:var(--good);font-weight:600}
+.opt.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.explain{margin-top:14px;font-size:14px;line-height:1.8}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.abo{border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;background:transparent;font:inherit;color:var(--ink)}
+.abo.right{border-color:var(--good);border-width:2px}
+.abo.wrong{border-color:var(--bad);opacity:.7}
+.abl{font-size:12px;color:var(--soft);margin-bottom:8px;font-family:var(--font-sans,sans-serif)}
+.mock{background:#fff;border-radius:8px;padding:12px 10px;font-family:system-ui,sans-serif;text-align:left}
+.mock .f{height:22px;border:1px solid #ddd;border-radius:4px;margin-bottom:6px}
+.egg .big{font-size:23px;line-height:1.5;font-weight:700;margin-bottom:14px}
+.stamp{position:absolute;top:22px;font-size:20px;font-weight:700;padding:4px 12px;border:2px solid;border-radius:8px;opacity:0;font-family:var(--font-sans,sans-serif);pointer-events:none}
+.stamp.l{right:20px;color:var(--good);transform:rotate(8deg)}
+.stamp.r{left:20px;color:var(--bad);transform:rotate(-8deg)}
+.undo{position:absolute;left:16px;right:16px;bottom:96px;display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:var(--paper);
+  font-size:13px;padding:6px 6px 6px 14px;border-radius:12px;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none;font-family:var(--font-sans,sans-serif)}
+.undo.on{opacity:.94;transform:none;pointer-events:auto}
+.undo button{background:transparent;border:0;color:var(--paper);font:inherit;font-weight:600;padding:8px 10px;cursor:pointer}
+.peek{font-family:var(--font-sans,sans-serif);font-size:12.5px;color:var(--soft);background:color-mix(in srgb,var(--accentc) 10%,transparent);border-radius:10px;padding:8px 12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.peek button{font:inherit;font-weight:600;color:var(--ink);background:transparent;border:0;padding:6px 4px;cursor:pointer}
+.backbtn{font:inherit;font-size:13px;color:var(--soft);background:transparent;border:0;padding:8px 6px;margin:-8px 4px -8px 0;cursor:pointer;font-family:var(--font-sans,sans-serif)}
+.backbtn:disabled{opacity:.3;cursor:default}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.seg button{font:inherit;font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--foreground);cursor:pointer}
+.seg button.on{background:var(--foreground);color:var(--background)}
+.proto[data-mode="a"] .card,.proto[data-mode="b"] .card{touch-action:none}
+.stamp.n{left:50%;transform:translateX(-50%);color:var(--soft)}
+.foot{padding:0 16px 18px;min-height:74px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.hint{text-align:center;font-size:12px;color:var(--soft);font-family:var(--font-sans,sans-serif)}
+.rate{display:none;gap:8px}
+.rate.on{display:flex}
+.rate button{flex:1;font:inherit;font-size:14px;padding:10px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.rate button.sel{border-width:2px;border-color:currentColor;font-weight:600}
+.apply{margin-top:12px;font-size:14px;line-height:1.7;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05)}.apply b{margin-right:6px}
+.rate .a{color:var(--bad)}.rate .h{color:var(--meh)}.rate .g{color:var(--good)}
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-size:13px;
+  padding:8px 14px;border-radius:99px;opacity:0;transition:opacity .25s;white-space:nowrap;font-family:var(--font-sans,sans-serif);pointer-events:none}
+.toast.on{opacity:.92}
+.done{text-align:center;margin:auto}
+.side{flex:1;min-width:260px;display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.panel h3{margin:0 0 8px;font-size:14px}
+.panel p{margin:0 0 8px;font-size:13px;color:var(--muted-foreground);line-height:1.6}
+.panel pre{margin:0;font-family:var(--font-mono);font-size:11.5px;line-height:1.5;white-space:pre-wrap;word-break:break-all;background:var(--code-background);padding:10px;border-radius:8px;max-height:330px;overflow:auto}
+.log{font-family:var(--font-mono);font-size:12px;line-height:1.7;margin:0;padding-left:18px}
+.restart{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--foreground);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <div class="panel" style="flex-basis:100%">
+      <h3>交互方案：三种都刷几张，挑最顺手的</h3>
+      <div class="seg" id="modes"><button data-m="a">A 左右滑评分</button><button data-m="b">B 上下刷</button><button data-m="c">C 左右翻页（已选）</button></div>
+      <p id="modeDesc"></p>
+    </div>
+  <div class="proto" id="phone">
+    <div class="top"><span class="chip"><span class="dot" id="dot"></span><span id="crumb"></span></span><span><button class="backbtn" id="backBtn" aria-label="回看上一张">↑ 上一张</button><span id="count"></span></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="deck" id="deck"></div>
+    <div class="foot">
+      <div class="rate" id="rate">
+        <button class="a" data-r="again">忘了</button>
+        <button class="h" data-r="hard">模糊</button>
+        <button class="g" data-r="good">记得</button>
+      </div>
+      <div class="hint" id="hint"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="undo" id="undo"><span id="undoText"></span><button id="undoBtn">撤销</button></div>
+  </div>
+  <div class="side">
+    <div class="panel">
+      <h3>这张卡在卡片库里的样子（Q20）</h3>
+      <p>单张卡片的原始数据，应用按字段渲染成左侧的卡片。</p>
+      <pre id="json"></pre>
+    </div>
+    <div class="panel">
+      <h3>复习记录（Q19：交给 FSRS 计算下次时间）</h3>
+      <ol class="log" id="log"><li style="list-style:none;margin-left:-18px;color:var(--muted-foreground)">暂无记录，滑走一张卡片试试</li></ol>
+      <div style="margin-top:10px"><button class="restart" id="restart">重新开始</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUB={psy:["心理学","var(--psy)"],logic:["逻辑学","var(--logic)"],ux:["UX","var(--ux)"],ui:["UI","var(--ui)"],egg:["每日彩蛋","var(--egg)"],ai:["AI 协作","var(--ai)"]};
+const RAW=/*CARDS*/[{"id": "psy.bias.confirmation", "subject": "psy", "path": "认知偏差", "type": "choice", "front": "你觉得新同事不好相处。之后他每次没回消息你都注意到了，他帮你带饭你却没放在心上。\n\n这是哪种心理现象？", "options": ["后见之明偏误", "锚定效应", "确认偏误", "可得性启发式"], "answer": 2, "distractorWhy": ["后见之明是事后觉得「早就知道」，这题不是事后看结果。", "锚定是拿先到的信息当参照，这里是专挑符合看法的事记。", null, "可得性只凭容易想起的例子，这里是先有看法再挑着记。"], "explain": "确认偏误（Confirmation Bias）：只看印证自己原有想法的信息。先觉得他不好相处，就只记坏不记好。", "apply": "下结论前，专门去找和自己看法相反的证据。", "source": {"title": "OpenStax Psychology 2e §7.3", "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"}}, {"id": "psy.thinking.functional-fixedness", "subject": "psy", "path": "问题解决", "type": "concept", "front": "想开瓶啤酒，找不到开瓶器，桌上就有把勺子，你却一直没想到能用它撬开。\n\n这种思维障碍叫什么？", "back": {"title": "功能固着", "term": "Functional Fixedness", "body": "只认准东西原本的用途，想不到还能拿来干别的。", "example": "阿波罗 13 号遇险，工程师没被原用途框住，用塑料袋、胶带和软管拼出空气过滤器。"}, "apply": "把东西拆成零件来想：每个部分的材料、形状还能干什么。", "source": {"title": "OpenStax Psychology 2e §7.3", "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"}}, {"id": "logic.formal.denying-antecedent", "subject": "logic", "path": "演绎推理", "type": "choice", "front": "「如果你是老师，就有工作。你不是老师，所以没有工作。」\n\n哪项判断准确？", "options": ["有效，结论一定成立", "无效，犯了「肯定后件」", "有效，但前提可能是假的", "无效，犯了「否定前件」"], "answer": 3, "distractorWhy": ["不是老师也能做别的工作，推不出「没有工作」。", "肯定后件是从「有工作」反推「是老师」，不是这里犯的错。", "就算前提都真，结论也可能假，错在推理形式。", null], "explain": "否定前件（Denying the Antecedent）：「如果 P 就 Q」里，P 是前件，错在从「不是 P」推出「不是 Q」。", "apply": "找一个「不是 P，Q 照样成立」的反例，就能拆穿它。", "source": {"title": "Wikipedia: Denying the antecedent", "url": "https://en.wikipedia.org/wiki/Denying_the_antecedent"}}, {"id": "logic.fallacy.slippery-slope", "subject": "logic", "path": "逻辑谬误", "type": "concept", "front": "「今天允许学生带手机进教室，明天就有人上课打游戏，后天全班成绩都会垮。」\n\n这种论证方式叫什么？", "back": {"title": "滑坡谬误", "term": "Slippery Slope Fallacy", "body": "断言走出一小步就会接连引出坏结果，却拿不出真会这样的证据。", "example": "「作弊不管，以后会越来越多」，真有数据说明会这样，就不算谬误。"}, "apply": "追问每一步：真会接着发生吗？证据在哪？", "source": {"title": "Wikipedia: Slippery slope", "url": "https://en.wikipedia.org/wiki/Slippery_slope"}}, {"id": "ux.law.fitts", "subject": "ux", "path": "Laws of UX", "type": "choice", "front": "外卖 App 的「去结算」按钮做得很小，很多人要点两三次才点中。\n\n这跟哪条 UX 定律有关？", "options": ["菲茨定律", "希克定律", "雅各布定律", "接近原则"], "answer": 0, "distractorWhy": [null, "希克定律看选项多少，这里选项没变多。", "雅各布定律讲顺应常见用法，这里是点不准。", "接近原则讲元素怎么分组，这里是按钮难点中。"], "explain": "菲茨定律（Fitts's Law）：目标越大、离得越近，点中越快。", "apply": "按钮做大到能点准，彼此留足间距，放在容易点到的位置。", "source": {"title": "Laws of UX: Fitts's Law", "url": "https://lawsofux.com/fittss-law/"}}, {"id": "ux.heuristic.system-status", "subject": "ux", "path": "可用性原则", "type": "concept", "front": "点了「提交订单」，页面一点反应也没有。不知道成功没有，又点了一次，结果下了两单。\n\n这违背了哪条可用性原则？", "back": {"title": "系统状态可见", "term": "Visibility of System Status", "body": "系统要随时把当前状态告诉用户，在合理时间内给出恰当反馈。", "example": "按钮一点就变成「提交中」，用户就知道系统正在处理。"}, "apply": "操作后马上给反馈；会产生后果的操作，先告诉用户再执行。", "source": {"title": "NN/g: Visibility of System Status", "url": "https://www.nngroup.com/articles/visibility-system-status/"}}, {"id": "ui.emphasis.von-restorff", "subject": "ui", "path": "视觉层级", "type": "ab", "front": "「确认支付」是这个页面最重要的操作。哪个设计更好？", "variable": "「确认支付」是否和其他按钮区分开（尺寸、位置相同）", "mock": {"a": "<div class='mock' style='font-size:11px'><div style='display:flex;gap:6px'><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>取消<\/div><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>改地址<\/div><div style='flex:1;background:#222;border:1px solid #222;border-radius:6px;padding:7px 0;text-align:center;color:#fff;font-weight:600'>确认支付<\/div><\/div><\/div>", "b": "<div class='mock' style='font-size:11px'><div style='display:flex;gap:6px'><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>取消<\/div><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>改地址<\/div><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>确认支付<\/div><\/div><\/div>"}, "answer": "a", "term": "Von Restorff Effect", "explain": "冯·雷斯托夫效应（Von Restorff Effect）：相似的一堆里，不一样的那个最显眼、最好记。", "apply": "关键操作做得和别的不一样；别同时突出太多，也别只靠颜色区分。", "source": {"title": "Laws of UX: Von Restorff Effect", "url": "https://lawsofux.com/von-restorff-effect/"}}, {"id": "ui.layout.common-region", "subject": "ui", "path": "分组", "type": "choice", "front": "设置页有十几个开关，显得很乱。间距没动，只给每组加块浅灰底色，就清楚多了。\n\n这用的是哪条设计规律？", "options": ["接近原则", "共同区域原则", "冯·雷斯托夫效应", "希克定律"], "answer": 1, "distractorWhy": ["接近原则靠距离分组，这里间距没变。", null, "冯·雷斯托夫效应是突出单个元素，这里是把一组圈起来。", "希克定律讲选项数量，这里开关一个没少。"], "explain": "共同区域原则（Law of Common Region）：划在同一块清晰边界里的元素，看着就是一组。", "apply": "想让几项看成一组，给它们加边框或共同底色。", "source": {"title": "Laws of UX: Law of Common Region", "url": "https://lawsofux.com/law-of-common-region/"}}, {"id": "ai.term.hallucination", "subject": "ai", "path": "AI 协作", "type": "concept", "front": "你让 AI 列几篇参考文献，标题、作者、期刊都像模像样，一查才发现根本不存在。\n\n这种现象叫什么？", "back": {"title": "幻觉", "term": "Hallucination", "body": "AI 给出错误或误导人的内容，却当成事实说出来。", "example": "AI 编出假论文时，语气跟说真话一样笃定。"}, "source": {"title": "Wikipedia: Hallucination (artificial intelligence)", "url": "https://en.wikipedia.org/wiki/Hallucination_(artificial_intelligence)"}}, {"id": "egg.memory.peak-end", "subject": "egg", "path": "心理学 × UX", "type": "egg", "title": "多受 30 秒罪，人反而更愿意再来一次", "body": "1993 年有个实验：参与者先把一只手放进 14 °C 冷水泡 60 秒；再换只手，泡 60 秒后多泡 30 秒，水温升到 15 °C。他们更愿意重来后一种。", "insight": "峰终定律（Peak–End Rule）：评价一段经历，主要看最强烈的时刻和结尾。", "source": {"title": "Wikipedia: Peak–end rule", "url": "https://en.wikipedia.org/wiki/Peak%E2%80%93end_rule"}}, {"id": "psy.heuristic.availability", "subject": "psy", "path": "认知偏差", "type": "concept", "front": "刚看完空难新闻就改开车，只凭最容易想起的例子判断风险。\n\n这种思维捷径叫什么？", "back": {"title": "可得性启发式", "term": "Availability Heuristic", "body": "凭脑中最容易想起的例子或近期经历做判断，不管它是否可靠。", "example": "新闻常播空难，人就高估飞行风险；容易想起不代表高发。"}, "apply": "判断风险时去查实际数据，别只凭想得起来的例子。", "source": {"title": "OpenStax Psychology 2e §7.3", "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"}}, {"id": "psy.bias.anchoring", "subject": "psy", "path": "认知偏差", "type": "choice", "front": "店员先拿 3000 元的外套，再拿 800 元的，顾客觉得 800 元很划算。\n\n这属于哪种偏差？", "options": ["确认偏误", "后见之明偏误", "锚定效应", "可得性启发式"], "answer": 2, "distractorWhy": ["确认偏误是专挑支持已有观点的信息。", "后见之明发生在事后，让人觉得早就知道。", null, "可得性靠容易想起的例子，不是先报出的数字。"], "explain": "锚定效应（Anchoring）：判断时过度依赖先得到的信息。3000 元成了参照，800 元才显得划算。", "apply": "光知道有锚躲不开；要主动想想这个数为什么可能离谱。", "source": {"title": "OpenStax Psychology 2e §7.3", "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"}}, {"id": "psy.bias.hindsight", "subject": "psy", "path": "认知偏差", "type": "concept", "front": "赛前他说胜负五五开，赛后却说「早就知道会输」。\n\n这种偏误叫什么？", "back": {"title": "后见之明偏误", "term": "Hindsight Bias", "body": "事前料不到，结果出来却觉得「早就知道」。", "example": "看比赛前他没把握，知道胜负后才觉得结果很明显。"}, "apply": "复盘时先想想：结果本来还可能怎样，当时能看到哪些信号。", "source": {"title": "OpenStax Psychology 2e §7.3", "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"}}, {"id": "psy.contested.ego-depletion", "subject": "psy", "path": "动机与情绪", "type": "concept", "contested": true, "front": "「意志力会越用越少。」\n\n这个说法在大规模重复实验里得到了什么结果？", "back": {"title": "自我损耗", "term": "Ego Depletion", "body": "2141 人多实验室重复未发现该效应，Vohs 牵头的 36 实验室重复也仅 d = 0.06。", "example": "早期研究曾支持该说法，学界对实验流程仍有争议，但「意志力会耗尽」尚未获公认。"}, "apply": "别拿「意志力用完了」当放弃的定论，这个效应还没被证实。", "source": {"title": "Wikipedia: Ego depletion", "url": "https://en.wikipedia.org/wiki/Ego_depletion"}}, {"id": "logic.argument.valid-vs-sound", "subject": "logic", "path": "命题与论证", "type": "concept", "front": "「所有动物都住在火星上；人是动物；所以人住在火星上。」\n\n这个论证的毛病，出在推理形式还是前提？", "back": {"title": "有效 vs 可靠", "term": "Validity vs Soundness", "body": "有效，但不可靠。有效只看形式：前提真则结论必真；可靠还要前提为真。", "example": "推理形式没问题，但首句前提为假，所以论证有效而不可靠。"}, "apply": "评估论证分两步：先看推理形式，再查前提真不真。", "source": {"title": "Wikipedia: Validity (logic)", "url": "https://en.wikipedia.org/wiki/Validity_(logic)"}}, {"id": "logic.fallacy.straw-man", "subject": "logic", "path": "逻辑谬误", "type": "choice", "front": "A：「公司可以每周一天居家办公。」\nB：「你要取消办公室？以后怎么协作？」\n\nB 犯了哪种逻辑谬误？", "options": ["稻草人谬误", "人身攻击", "滑坡谬误", "转移话题（红鲱鱼）"], "answer": 0, "distractorWhy": [null, "B 反驳的是主张，没有攻击 A 本人。", "B 没一步步推导出极端后果，而是直接改了主张。", "B 假装还在反驳原话，不是岔开去聊别的。"], "explain": "稻草人谬误（Straw Man）：把对方观点歪曲成更极端、更好驳的版本，再去驳它。B 把「一天居家」说成了「取消办公室」。", "apply": "反驳前先复述对方原话，去驳他最强的版本。", "source": {"title": "Wikipedia: Straw man", "url": "https://en.wikipedia.org/wiki/Straw_man"}}, {"id": "logic.formal.affirming-consequent", "subject": "logic", "path": "演绎推理", "type": "choice", "front": "「如果下雨，地面就湿。现在地面湿了，所以一定下过雨。」\n\n哪项判断准确？", "options": ["有效，结论一定成立", "无效，犯了「肯定后件」", "无效，犯了「否定前件」", "有效，但前提可能是假的"], "answer": 1, "distractorWhy": ["地湿还可能是洒水车经过，推不出必然下雨。", null, "否定前件是「没下雨，所以地不湿」。", "即使前提都真，结论仍可能假，错在推理形式。"], "explain": "肯定后件（Affirming the Consequent）错把「若P则Q」倒推成「Q则P」。", "apply": "想想除了 P，还有什么也能导致 Q。", "source": {"title": "Wikipedia: Affirming the consequent", "url": "https://en.wikipedia.org/wiki/Affirming_the_consequent"}}, {"id": "logic.puzzle.wason", "subject": "logic", "path": "演绎推理", "type": "choice", "front": "四张卡一面数字、一面颜色，朝上为：3、8、蓝、红。\n\n规则是「一面为偶数，另一面就是蓝色」。\n检验规则最少要翻哪几张？", "options": ["8 和 蓝", "只翻 8", "8、蓝 和 红", "8 和 红"], "answer": 3, "distractorWhy": ["人习惯找证实规则的卡，蓝卡无用且漏了红卡。", "漏了红卡，它背面若是偶数就违反规则。", "蓝卡背面不管是什么数字，都不违反规则。", null], "explain": "只有 8 和红能推翻规则。沃森选择任务（Wason Selection Task）答对率不到 10%。", "apply": "把抽象规则换成熟悉的社会规则来想，比如「喝酒的必须满 18 岁」。", "source": {"title": "Wikipedia: Wason selection task", "url": "https://en.wikipedia.org/wiki/Wason_selection_task"}}, {"id": "ux.law.hick", "subject": "ux", "path": "Laws of UX", "type": "concept", "front": "200 道菜的菜单半天点不完，8 道菜的菜单很快点好。\n\n这是哪条 UX 定律？", "back": {"title": "希克定律", "term": "Hick's Law", "body": "选项越多越复杂，决策时间越长。需要快速反应就得减少选项。", "example": "设置页摆满开关，比只留几个开关更难做决定。"}, "apply": "选项要少；复杂任务拆成几步；选项多时标出推荐项。", "source": {"title": "Laws of UX: Hick's Law", "url": "https://lawsofux.com/hicks-law/"}}, {"id": "ux.law.jakob", "subject": "ux", "path": "Laws of UX", "type": "choice", "front": "购物 App 改版，把底部导航栏的「购物车」挪进了「我的」页面，很多用户找不到。\n\n这违背了哪条原则？", "options": ["希克定律", "菲茨定律", "接近原则", "雅各布定律"], "answer": 3, "distractorWhy": ["按钮数量没增加，不是选项过多的问题。", "菲茨定律看点击大小和距离，这里是找不到。", "接近原则决定元素如何分组，不是常规位置。", null], "explain": "雅各布定律（Jakob's Law）：用户希望你的产品和他常用的产品用法一样。常用的购物 App，购物车都在底部导航栏。", "apply": "沿用用户熟悉的位置和用法；大改版时让老用户暂时还能用旧版。", "source": {"title": "Laws of UX: Jakob's Law", "url": "https://lawsofux.com/jakobs-law/"}}, {"id": "egg.waiting.houston-airport", "subject": "egg", "path": "心理学 × UX", "type": "egg", "title": "多走 6 倍路，机场取行李投诉几乎消失", "body": "2012 年《纽约时报》专栏讲，休斯顿某机场乘客走 1 分钟到转盘，要干等 7 分钟。机场把到达口挪远，多走 6 倍路后，取行李投诉几乎消失。", "insight": "有事可做比空等显得时间短，等待时给人找点事更管用。", "caveat": "这是记者转述的故事，机场、年份和数据都无法核实。", "source": {"title": "The New York Times, 2012: Why Waiting Is Torture", "url": "https://www.nytimes.com/2012/08/19/opinion/sunday/why-waiting-in-line-is-torture.html"}}, {"id": "ux.law.doherty", "subject": "ux", "path": "Laws of UX", "type": "concept", "front": "结果还要等几秒时，点击按钮也会先变色或转圈。\n\n这个响应门槛叫什么？", "back": {"title": "多尔蒂阈值", "term": "Doherty Threshold", "body": "电脑在 400 毫秒内回应，人就不用等。", "example": "1982 年 IBM 把目标从 2 秒缩到 400 毫秒。"}, "apply": "400 毫秒内给反馈；要等久就放加载动画或进度条。", "source": {"title": "Laws of UX: Doherty Threshold", "url": "https://lawsofux.com/doherty-threshold/"}}, {"id": "ui.color.contrast-button", "subject": "ui", "path": "颜色与对比度", "type": "ab", "front": "两个登录按钮，哪个更好？", "variable": "按钮底色（文字颜色、尺寸、位置都相同）", "mock": {"a": "<div class='mock'><div class='f'><\/div><div class='f'><\/div><div style='background:#222;color:#fff;font-size:12px;padding:7px 0;border-radius:6px;text-align:center;font-weight:600'>登录<\/div><\/div>", "b": "<div class='mock'><div class='f'><\/div><div class='f'><\/div><div style='background:#d6d6d6;color:#fff;font-size:12px;padding:7px 0;border-radius:6px;text-align:center;font-weight:600'>登录<\/div><\/div>"}, "answer": "a", "term": "Color Contrast", "explain": "B 对比度（Contrast Ratio）约 1.5:1，低于 WCAG 4.5:1，且浅灰像禁用。", "apply": "文字和背景要拉开对比，普通字至少 4.5:1。", "source": {"title": "WCAG 2.2 · 1.4.3 Contrast (Minimum)", "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"}}, {"id": "ui.layout.proximity-label", "subject": "ui", "path": "间距与对齐", "type": "ab", "front": "这两个表单，哪个更好？", "variable": "标签-输入框间距与组间距的分配（总高度相同）", "mock": {"a": "<div class='mock' style='font-size:11px;color:#333'><div style='margin-bottom:9px'>用户名<\/div><div class='f' style='margin-bottom:9px'><\/div><div style='margin-bottom:9px'>邮箱<\/div><div class='f' style='margin:0'><\/div><\/div>", "b": "<div class='mock' style='font-size:11px;color:#333'><div style='margin-bottom:3px'>用户名<\/div><div class='f' style='margin-bottom:21px'><\/div><div style='margin-bottom:3px'>邮箱<\/div><div class='f' style='margin:0'><\/div><\/div>"}, "answer": "b", "term": "Law of Proximity", "explain": "接近原则（Law of Proximity）：靠得近的看着是一组。A 的「邮箱」上下等距，B 贴紧输入框。", "apply": "标签紧贴它的输入框，组与组之间拉开距离。", "source": {"title": "Laws of UX: Law of Proximity", "url": "https://lawsofux.com/law-of-proximity/"}}, {"id": "ui.type.line-length", "subject": "ui", "path": "字体排版", "type": "concept", "front": "为什么阅读页面在宽屏上也不把正文铺满整行？", "back": {"title": "行长", "term": "Line Length", "body": "英文正文每行 50–75 字符最好读。太宽换行难找开头，太窄打断节奏。", "example": "全屏读长文换行容易看串行，窗口窄一些更好读。"}, "apply": "英文正文每行不超过 80 字符，用 CSS max-width 限制栏宽。", "source": {"title": "Baymard Institute: Line Length Readability", "url": "https://baymard.com/blog/line-length-readability"}}, {"id": "ui.color.contrast-rule", "subject": "ui", "path": "颜色与对比度", "type": "choice", "front": "设计师说：「灰色次要小字对比度 3:1 就够了。」\n\n按 WCAG 2.2 AA 标准，哪种判断对？", "options": ["对，次要文字没有对比度要求", "不对，普通字至少 4.5:1", "对，字号大于 12px 就行", "不对，所有文字都必须 7:1"], "answer": 1, "distractorWhy": ["豁免仅限装饰字、未激活控件等，不含次要说明。", null, "大字门槛是 18pt（约 24px）或 14pt 粗体。", "7:1 是更严的 AAA 级，非 AA 级。"], "explain": "对比度（Contrast Ratio）AA 要求普通字 4.5:1，18pt 或 14pt 粗体 3:1。", "apply": "次要说明文字也按 4.5:1 做，大字才能放宽到 3:1。", "source": {"title": "WCAG 2.2 · 1.4.3 Contrast (Minimum)", "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"}}, {"id": "ai.term.hitstop", "subject": "ai", "path": "产品与手感术语", "type": "concept", "front": "动作游戏打中敌人瞬间，双方会一起定格几帧来强调力量。\n\n这个手法叫什么？", "back": {"title": "顿帧（俗称「卡肉」）", "term": "Hitstop", "body": "命中瞬间让双方短暂定格以强调力量，重招常配屏幕震动（Screen Shake）。", "example": "对 AI 说「加顿帧和屏幕震动」，比只说「增强打击感」更能改对地方。"}, "source": {"title": "樱井政博 Fami 通专栏 vol.490（Source Gaming 英译）", "url": "https://sourcegaming.info/2015/11/11/thoughts-on-hitstop-sakurais-famitsu-column-vol-490-1/"}}, {"id": "ai.term.acceptance-criteria", "subject": "ai", "path": "AI 协作", "type": "concept", "front": "让 AI 开发前，先写一份交付必须满足的条件清单。\n\n这份清单叫什么？", "back": {"title": "验收标准", "term": "Acceptance Criteria", "body": "交付物通过前必须满足的一组条件。", "example": "不说「做好登录」，换成「连错 3 次锁定 5 分钟，交录屏」。"}, "source": {"title": "Wikipedia: Acceptance testing", "url": "https://en.wikipedia.org/wiki/Acceptance_testing"}}, {"id": "ai.practice.read-back", "subject": "ai", "path": "AI 协作", "type": "choice", "front": "和 AI 聊完需求准备开工，哪步最能防止它理解错就动手？", "options": ["让它用自己的话复述需求", "再补一份更细的规则文档", "先直接开工，做完再看", "把每一步都写出来给它"], "answer": 0, "distractorWhy": [null, "规则写再多，也看不出它哪里理解错了。", "做完才发现理解错，前面工作就白做了。", "手把手教太耗时，重点应在审核和验收。"], "explain": "需求复述（Read-back）让 AI 先说出自己的理解，动手前就能发现理解偏差。", "source": {"title": "项目访谈：peteto 的 AI 协作建议（用户转述）", "url": "docs/design.md"}}, {"id": "egg.ai.error-pyramid", "subject": "egg", "path": "AI 协作 × 工程", "type": "egg", "title": "AI 总犯同一个错，先别急着加规则", "body": "纠错按倒金字塔排优先级：改进架构让错写不出来，其次类型检查（Type Checking）与自动测试，再是实证验收，文字规则第四，人工检查最后。", "insight": "能用代码拦住的规则转为程序检查，文字规则无效就删。", "source": {"title": "项目访谈：peteto 的 AI 协作建议（用户转述）", "url": "docs/design.md"}}]/*END*/;
+// 学科轮流出题：同一学科不连续出现
+const cards=(()=>{const g={};RAW.forEach(c=>(g[c.subject]??=[]).push(c));const ks=Object.keys(g),out=[];while(out.length<RAW.length)for(const k of ks)if(g[k].length)out.push(g[k].shift());return out;})();
+const NEXT={again:"10 分钟后",hard:"1 天后",good:"3 天后"};
+const LABEL={again:"忘了",hard:"模糊",good:"记得"};
+let i=0,flipped=false,picked=null,rated=null,reveal=false,log=[],hist=[],peek=null;
+let mode=["a","b","c"].includes(location.hash.slice(1))?location.hash.slice(1):"c";
+const MODE={
+  a:"现在的做法。概念卡翻面后，左滑=记得、右滑=忘了；其他卡往哪边滑都是下一张；往下拉看上一张。",
+  b:"像刷短视频。上滑下一张，下拉上一张。任何时候都能滑走；评分是可选的，默认记「记得」。",
+  c:"像翻书。左滑下一页，右滑上一页。任何时候都能翻；评分是可选的，默认记「记得」，没记住就点「忘了」再翻。"};
+const HINT={
+  a:{rate:"← 左滑记得　·　右滑忘了 →",go:"左右滑动，下一张",skip:"先选一项",peek:"下拉看更早　·　上滑回来"},
+  b:{rate:"默认「记得」，不对就点一下　·　上滑下一张",go:"上滑，下一张",skip:"选一项，或上滑跳过",peek:"下拉看更早　·　上滑回来"},
+  c:{rate:"默认「记得」，不对就点一下　·　← 左滑",go:"← 左滑，下一页",skip:"选一项，或 ← 左滑跳过",peek:"右滑看更早　·　左滑回来"}};
+const $=s=>document.querySelector(s);
+const deck=$("#deck"),phone=$("#phone");
+
+const ap=c=>c.apply?`<div class="apply"><b>怎么用</b>${c.apply}</div>`:"";
+function face(c){
+  const k=`<div class="kicker">${SUB[c.subject][0]} · ${c.path}</div>`;
+  if(c.type==="concept"){
+    const w=c.contested?`<div><span class="warn">争议结论</span></div>`:"";
+    if(!flipped) return k+w+`<div class="q">${c.front}</div><div class="tap">先在心里想一想，轻点翻面</div>`;
+    return k+w+`<div class="q small">${c.front}</div><h2 class="title">${c.back.title}</h2><div class="term">${c.back.term}</div>
+      <div class="body">${c.back.body}</div><div class="ex">${c.back.example}</div>${ap(c)}<div class="src">出处：${c.source.title}</div>`;
+  }
+  if(c.type==="choice"){
+    const o=c.options.map((t,j)=>{let cl="opt";if(picked!==null){if(j===c.answer)cl+=" right";else if(j===picked)cl+=" wrong";}
+      return `<button class="${cl}" data-o="${j}">${t}</button>`}).join("");
+    return k+`<div class="q">${c.front}</div><div class="opts">${o}</div>`+
+      (picked!==null?`<div class="explain">${c.explain}</div>${ap(c)}<div class="src">出处：${c.source.title}</div>`:"");
+  }
+  if(c.type==="ab"){
+    const b=["a","b"].map(x=>{let cl="abo";if(picked){if(x===c.answer)cl+=" right";else if(x===picked)cl+=" wrong";}
+      return `<button class="${cl}" data-ab="${x}"><div class="abl">${x.toUpperCase()}</div>${c.mock[x]}</button>`}).join("");
+    return k+`<div class="q">${c.front}</div><div class="ab">${b}</div>`+
+      (picked?`<div class="explain"><b>${c.term}</b>　${c.explain}</div>${ap(c)}<div class="src">出处：${c.source.title}</div>`:"");
+  }
+  return k+(c.caveat?`<div><span class="warn">未经核实</span></div>`:"")+`<div class="egg"><div class="big">${c.title}</div><div class="body">${c.body}</div><div class="ex">${c.insight}</div>${c.caveat?`<div class="explain" style="color:var(--soft)">${c.caveat}</div>`:""}</div><div class="src">出处：${c.source.title}</div>`;
+}
+const canRate=c=>c.type==="concept"&&flipped;
+const canGo=c=>canRate(c)||(c.type==="choice"&&picked!==null)||(c.type==="ab"&&!!picked)||c.type==="egg";
+
+function renderPeek(){
+  const h=hist[peek],c=cards[h.idx];
+  const sf=flipped,sp=picked;flipped=true;picked=h.picked;
+  const el=document.createElement("div");el.className="card";el.style.setProperty("--accentc",SUB[c.subject][1]);
+  el.innerHTML=`<div class="peek"><span>回看 · 当时${h.rec} · ${h.next}再看</span><button id="peekExit">回到当前</button></div>`+face(c);
+  flipped=sf;picked=sp;deck.append(el);bind(el,c);
+  $("#peekExit").onclick=()=>{peek=null;render();};
+  $("#dot").style.background=SUB[c.subject][1];$("#crumb").textContent=SUB[c.subject][0];
+  $("#count").textContent=`${h.idx+1} / ${cards.length}`;
+  $("#backBtn").disabled=peek===0;
+  $("#rate").classList.toggle("on",c.type==="concept");
+  selRate(c.type==="concept"?Object.keys(LABEL).find(k=>LABEL[k]===h.rec)||null:null);
+  $("#hint").textContent=(c.type==="concept"?"可改评分　·　":"")+HINT[mode].peek;
+  $("#json").textContent=JSON.stringify(h,null,2);
+}
+function goBack(){
+  if(peek===null){if(!hist.length){toast("这是第一张");return;}peek=hist.length-1;}
+  else if(peek>0)peek--;else{toast("没有更早的了");return;}
+  $("#undo").classList.remove("on");render();
+}
+function goForward(){if(peek===null)return;peek=peek<hist.length-1?peek+1:null;render();}
+function render(){
+  deck.innerHTML="";
+  if(peek!==null)return renderPeek();
+  $("#backBtn").disabled=!hist.length;
+  const c=cards[i];
+  $("#prog").style.width=(i/cards.length*100)+"%";
+  if(!c){
+    deck.innerHTML=`<div class="card"><div class="done"><div class="title">今天到这儿</div><p class="body" style="color:var(--soft)">共 ${cards.length} 张</p></div></div>`;
+    $("#crumb").textContent="";$("#count").textContent="";$("#dot").style.background="transparent";
+    $("#rate").classList.remove("on");$("#hint").textContent="";$("#json").textContent="—";return;
+  }
+  if(cards[i+1]){const b=document.createElement("div");b.className="card behind";b.style.setProperty("--accentc",SUB[cards[i+1].subject][1]);
+    const sf=flipped,sp=picked;flipped=false;picked=null;b.innerHTML=face(cards[i+1]);flipped=sf;picked=sp;deck.append(b);}
+  const el=document.createElement("div");el.className="card";el.style.setProperty("--accentc",SUB[c.subject][1]);
+  el.innerHTML=face(c)+(mode!=="a"?"":`<div class="stamp l">记得</div><div class="stamp r">忘了</div><div class="stamp n">下一张</div>`);
+  deck.append(el);bind(el,c);
+  if(reveal){reveal=false;const t=el.querySelector(".apply")||el.querySelector(".explain");if(t)el.scrollTop=Math.max(0,t.offsetTop+t.offsetHeight-el.clientHeight+20);}
+  $("#dot").style.background=SUB[c.subject][1];$("#crumb").textContent=SUB[c.subject][0];
+  $("#count").textContent=`${i+1} / ${cards.length}`;
+  $("#rate").classList.toggle("on",canRate(c));
+  $("#hint").textContent=
+    c.type==="concept"?(flipped?HINT[mode].rate:""):
+    canGo(c)?HINT[mode].go:HINT[mode].skip;
+  selRate(mode!=="a"&&canRate(c)?(rated||"good"):null);
+  const shown={...c};if(shown.mock)shown.mock="（正式版为渲染后的 PNG 图片）";$("#json").textContent=JSON.stringify(shown,null,2);
+}
+function selRate(r){document.querySelectorAll("#rate button").forEach(b=>b.classList.toggle("sel",b.dataset.r===r));}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1500);}
+let snap=null;
+function showUndo(t){$("#undoText").textContent=t;const u=$("#undo");u.classList.add("on");clearTimeout(showUndo.t);showUndo.t=setTimeout(()=>u.classList.remove("on"),3500);}
+function undo(){
+  if(!snap)return;$("#undo").classList.remove("on");
+  i=snap.i;flipped=snap.flipped;picked=snap.picked;log.pop();hist.pop();snap=null;
+  $("#log").innerHTML=log.length?log.map(x=>`<li>${x}</li>`).join(""):`<li style="list-style:none;margin-left:-18px;color:var(--muted-foreground)">暂无记录，滑走一张卡片试试</li>`;
+  render();toast("已撤销，可以重选");
+}
+function commit(c,rating,dir){
+  snap={i,flipped,picked};
+  let next,rec;
+  if(rating==="skip"){next="稍后";rec="跳过";}
+  else if(c.type==="concept"){next=NEXT[rating];rec=LABEL[rating];}
+  else if(c.type==="egg"){next="不复习";rec="已读";}
+  else{const ok=c.type==="choice"?picked===c.answer:picked===c.answer;rec=ok?"答对":"答错";next=ok?"4 天后":"10 分钟后";rating=ok?"good":"again";}
+  hist.push({idx:i,picked,rec,next});
+  log.push(`${c.id} → ${rec}（${c.type==="egg"?"-":rating}）· 下次 ${next}`);
+  $("#log").innerHTML=log.map(x=>`<li>${x}</li>`).join("");
+  const msg=(rec==="跳过"?"跳过了 · 稍后再出现":c.type==="egg"?"彩蛋已读":(c.type==="concept"?`已记为「${rec}」· ${next}再看`:rec==="答对"?`答对了 · ${next}再看`:`记下了 · ${next}再看`));
+  if(mode==="a")showUndo(msg);else toast(msg);
+  const el=deck.lastElementChild;el.style.transform=mode==="b"?"translateY(-760px)":mode==="c"?"translateX(-420px)":`translateX(${dir*420}px) rotate(${dir*18}deg)`;el.style.opacity=0;
+  setTimeout(()=>{i++;flipped=false;picked=null;rated=null;render();},230);
+}
+function forward(c){
+  if(peek!==null){goForward();return;}
+  if(!c)return;
+  if(c.type==="concept"){commit(c,flipped?(rated||"good"):"skip",-1);return;}
+  commit(c,canGo(c)?null:"skip",-1);
+}
+function bindNav(el,c){
+  let x0=null,y0=0,dx=0,dy=0;
+  const V=mode==="b";
+  el.addEventListener("click",e=>{
+    const o=e.target.closest("[data-o]"),ab=e.target.closest("[data-ab]");
+    if(peek!==null)return;
+    if(o&&picked===null){picked=+o.dataset.o;reveal=true;render();return;}
+    if(ab&&!picked){picked=ab.dataset.ab;reveal=true;render();return;}
+  });
+  el.addEventListener("pointerdown",e=>{
+    const r=phone.getBoundingClientRect();
+    if(!V&&(e.clientX-r.left<20||r.right-e.clientX<20)){toast("请从卡片中间滑动（边缘用于系统返回）");return;}
+    if(e.target.closest("button"))return;
+    x0=e.clientX;y0=e.clientY;dx=dy=0;el.setPointerCapture(e.pointerId);el.classList.add("drag");
+  });
+  el.addEventListener("pointermove",e=>{
+    if(x0===null)return;dx=e.clientX-x0;dy=e.clientY-y0;
+    el.style.transform=V?`translateY(${dy*.8}px)`:`translateX(${dx*.8}px)`;
+  });
+  const end=()=>{
+    if(x0===null)return;el.classList.remove("drag");x0=null;el.style.transform="";
+    const d=V?dy:dx,th=V?70:90;
+    if(Math.abs(dx)<6&&Math.abs(dy)<6){if(peek===null&&c.type==="concept"&&!flipped){flipped=true;render();}return;}
+    if(d>th){goBack();return;}
+    if(d<-th){forward(c);return;}
+  };
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+}
+function bind(el,c){
+  if(mode!=="a")return bindNav(el,c);
+  let x0=null,y0=0,dx=0,dy=0,id=null;
+  el.addEventListener("click",e=>{
+    const o=e.target.closest("[data-o]"),ab=e.target.closest("[data-ab]");
+    if(o&&picked===null){picked=+o.dataset.o;reveal=true;render();return;}
+    if(ab&&!picked){picked=ab.dataset.ab;reveal=true;render();return;}
+  });
+  el.addEventListener("pointerdown",e=>{
+    const r=phone.getBoundingClientRect();
+    if(e.clientX-r.left<20||r.right-e.clientX<20){toast("请从卡片中间滑动（边缘用于系统返回）");return;}
+    if(e.target.closest("button"))return;
+    x0=e.clientX;y0=e.clientY;dx=0;dy=0;id=e.pointerId;el.setPointerCapture(id);el.classList.add("drag");
+  });
+  el.addEventListener("pointermove",e=>{
+    if(x0===null)return;dx=e.clientX-x0;dy=e.clientY-y0;
+    if(Math.abs(dy)>Math.abs(dx)||peek!==null){el.style.transform=`translateY(${Math.max(-60,Math.min(60,dy/2))}px)`;return;}
+    el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;
+    const a=Math.min(Math.abs(dx)/90,1);
+    const [l,r,n]=el.querySelectorAll(".stamp");l.style.opacity=r.style.opacity=n.style.opacity=0;
+    if(!canGo(c))return;
+    if(canRate(c))(dx<0?l:r).style.opacity=a;else n.style.opacity=a;
+  });
+  const end=()=>{
+    if(x0===null)return;el.classList.remove("drag");x0=null;
+    if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>70){el.style.transform="";dy>0?goBack():goForward();return;}
+    if(peek!==null){el.style.transform="";if(Math.abs(dx)>90)toast("回看时不能评分滑动，上滑回来");return;}
+    if(Math.abs(dx)<6&&Math.abs(dy)<6){el.style.transform="";if(c.type==="concept"&&!flipped){flipped=true;render();}return;}
+    if(Math.abs(dx)>90){
+      if(!canGo(c)){el.style.transform="";toast(c.type==="concept"?"先翻面，再滑动":"先选一项再滑");return;}
+      commit(c,canRate(c)?(dx<0?"good":"again"):null,Math.sign(dx));return;
+    }
+    el.style.transform="";el.querySelectorAll(".stamp").forEach(s=>s.style.opacity=0);
+  };
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+}
+$("#rate").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=b.dataset.r;
+  if(peek!==null){const h=hist[peek];h.rec=LABEL[r];h.next=NEXT[r];log.push(`${cards[h.idx].id} → 改为${h.rec}（${r}）· 下次 ${h.next}`);
+    $("#log").innerHTML=log.map(x=>`<li>${x}</li>`).join("");toast(`已改为「${h.rec}」· ${h.next}再看`);render();return;}
+  if(mode!=="a"){rated=r;selRate(r);return;}
+  commit(cards[i],r,mode!=="a"||r==="good"?-1:1);});
+$("#undoBtn").addEventListener("click",undo);
+$("#backBtn").addEventListener("click",goBack);
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"&&mode==="a"){goBack();e.preventDefault();return;}
+  if(e.key==="ArrowUp"&&mode==="a"){goForward();e.preventDefault();return;}
+  if(peek!==null)return;
+  const c=cards[i];if(!c)return;
+  if(mode!=="a"){
+    if(e.key===" "&&c.type==="concept"&&!flipped){flipped=true;render();e.preventDefault();}
+    if(e.key==="ArrowRight"||e.key==="PageDown")forward(c);
+    if(e.key==="ArrowLeft"||e.key==="PageUp")goBack();
+    return;}
+  if(e.key===" "&&c.type==="concept"&&!flipped){flipped=true;render();e.preventDefault();}
+  if((e.key==="ArrowLeft"||e.key==="ArrowRight")&&canGo(c)){const d=e.key==="ArrowLeft"?-1:1;commit(c,canRate(c)?(d<0?"good":"again"):null,d);}
+});
+$("#restart").addEventListener("click",()=>{i=0;rated=null;hist=[];peek=null;flipped=false;picked=null;log=[];
+  $("#log").innerHTML=`<li style="list-style:none;margin-left:-18px;color:var(--muted-foreground)">暂无记录，滑走一张卡片试试</li>`;render();});
+function setMode(m){mode=m;peek=null;phone.dataset.mode=m;try{history.replaceState(null,"","#"+m)}catch(e){}
+  document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  $("#modeDesc").textContent=MODE[m];$("#undo").classList.remove("on");render();}
+$("#modes").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.m);});
+setMode(mode);
+</script>
+</body>
+</html>

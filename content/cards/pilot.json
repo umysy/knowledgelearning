@@ -1,0 +1,210 @@
+[
+  {
+    "id": "psy.bias.confirmation",
+    "subject": "psy",
+    "path": "认知偏差",
+    "type": "choice",
+    "front": "你觉得新同事不好相处。之后他每次没回消息你都注意到了，他帮你带饭你却没放在心上。\n\n这是哪种心理现象？",
+    "options": [
+      "后见之明偏误",
+      "锚定效应",
+      "确认偏误",
+      "可得性启发式"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "后见之明是事后觉得「早就知道」，这题不是事后看结果。",
+      "锚定是拿先到的信息当参照，这里是专挑符合看法的事记。",
+      null,
+      "可得性只凭容易想起的例子，这里是先有看法再挑着记。"
+    ],
+    "explain": "确认偏误（Confirmation Bias）：只看印证自己原有想法的信息。先觉得他不好相处，就只记坏不记好。",
+    "apply": "下结论前，专门去找和自己看法相反的证据。",
+    "source": {
+      "title": "OpenStax Psychology 2e §7.3",
+      "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"
+    }
+  },
+  {
+    "id": "psy.thinking.functional-fixedness",
+    "subject": "psy",
+    "path": "问题解决",
+    "type": "concept",
+    "front": "想开瓶啤酒，找不到开瓶器，桌上就有把勺子，你却一直没想到能用它撬开。\n\n这种思维障碍叫什么？",
+    "back": {
+      "title": "功能固着",
+      "term": "Functional Fixedness",
+      "body": "只认准东西原本的用途，想不到还能拿来干别的。",
+      "example": "阿波罗 13 号遇险，工程师没被原用途框住，用塑料袋、胶带和软管拼出空气过滤器。"
+    },
+    "apply": "把东西拆成零件来想：每个部分的材料、形状还能干什么。",
+    "source": {
+      "title": "OpenStax Psychology 2e §7.3",
+      "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"
+    }
+  },
+  {
+    "id": "logic.formal.denying-antecedent",
+    "subject": "logic",
+    "path": "演绎推理",
+    "type": "choice",
+    "front": "「如果你是老师，就有工作。你不是老师，所以没有工作。」\n\n哪项判断准确？",
+    "options": [
+      "有效，结论一定成立",
+      "无效，犯了「肯定后件」",
+      "有效，但前提可能是假的",
+      "无效，犯了「否定前件」"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "不是老师也能做别的工作，推不出「没有工作」。",
+      "肯定后件是从「有工作」反推「是老师」，不是这里犯的错。",
+      "就算前提都真，结论也可能假，错在推理形式。",
+      null
+    ],
+    "explain": "否定前件（Denying the Antecedent）：「如果 P 就 Q」里，P 是前件，错在从「不是 P」推出「不是 Q」。",
+    "apply": "找一个「不是 P，Q 照样成立」的反例，就能拆穿它。",
+    "source": {
+      "title": "Wikipedia: Denying the antecedent",
+      "url": "https://en.wikipedia.org/wiki/Denying_the_antecedent"
+    }
+  },
+  {
+    "id": "logic.fallacy.slippery-slope",
+    "subject": "logic",
+    "path": "逻辑谬误",
+    "type": "concept",
+    "front": "「今天允许学生带手机进教室，明天就有人上课打游戏，后天全班成绩都会垮。」\n\n这种论证方式叫什么？",
+    "back": {
+      "title": "滑坡谬误",
+      "term": "Slippery Slope Fallacy",
+      "body": "断言走出一小步就会接连引出坏结果，却拿不出真会这样的证据。",
+      "example": "「作弊不管，以后会越来越多」，真有数据说明会这样，就不算谬误。"
+    },
+    "apply": "追问每一步：真会接着发生吗？证据在哪？",
+    "source": {
+      "title": "Wikipedia: Slippery slope",
+      "url": "https://en.wikipedia.org/wiki/Slippery_slope"
+    }
+  },
+  {
+    "id": "ux.law.fitts",
+    "subject": "ux",
+    "path": "Laws of UX",
+    "type": "choice",
+    "front": "外卖 App 的「去结算」按钮做得很小，很多人要点两三次才点中。\n\n这跟哪条 UX 定律有关？",
+    "options": [
+      "菲茨定律",
+      "希克定律",
+      "雅各布定律",
+      "接近原则"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "希克定律看选项多少，这里选项没变多。",
+      "雅各布定律讲顺应常见用法，这里是点不准。",
+      "接近原则讲元素怎么分组，这里是按钮难点中。"
+    ],
+    "explain": "菲茨定律（Fitts's Law）：目标越大、离得越近，点中越快。",
+    "apply": "按钮做大到能点准，彼此留足间距，放在容易点到的位置。",
+    "source": {
+      "title": "Laws of UX: Fitts's Law",
+      "url": "https://lawsofux.com/fittss-law/"
+    }
+  },
+  {
+    "id": "ux.heuristic.system-status",
+    "subject": "ux",
+    "path": "可用性原则",
+    "type": "concept",
+    "front": "点了「提交订单」，页面一点反应也没有。不知道成功没有，又点了一次，结果下了两单。\n\n这违背了哪条可用性原则？",
+    "back": {
+      "title": "系统状态可见",
+      "term": "Visibility of System Status",
+      "body": "系统要随时把当前状态告诉用户，在合理时间内给出恰当反馈。",
+      "example": "按钮一点就变成「提交中」，用户就知道系统正在处理。"
+    },
+    "apply": "操作后马上给反馈；会产生后果的操作，先告诉用户再执行。",
+    "source": {
+      "title": "NN/g: Visibility of System Status",
+      "url": "https://www.nngroup.com/articles/visibility-system-status/"
+    }
+  },
+  {
+    "id": "ui.emphasis.von-restorff",
+    "subject": "ui",
+    "path": "视觉层级",
+    "type": "ab",
+    "front": "「确认支付」是这个页面最重要的操作。哪个设计更好？",
+    "variable": "「确认支付」是否和其他按钮区分开（尺寸、位置相同）",
+    "mock": {
+      "a": "<div class='mock' style='font-size:11px'><div style='display:flex;gap:6px'><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>取消</div><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>改地址</div><div style='flex:1;background:#222;border:1px solid #222;border-radius:6px;padding:7px 0;text-align:center;color:#fff;font-weight:600'>确认支付</div></div></div>",
+      "b": "<div class='mock' style='font-size:11px'><div style='display:flex;gap:6px'><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>取消</div><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>改地址</div><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>确认支付</div></div></div>"
+    },
+    "answer": "a",
+    "term": "Von Restorff Effect",
+    "explain": "冯·雷斯托夫效应（Von Restorff Effect）：相似的一堆里，不一样的那个最显眼、最好记。",
+    "apply": "关键操作做得和别的不一样；别同时突出太多，也别只靠颜色区分。",
+    "source": {
+      "title": "Laws of UX: Von Restorff Effect",
+      "url": "https://lawsofux.com/von-restorff-effect/"
+    }
+  },
+  {
+    "id": "ui.layout.common-region",
+    "subject": "ui",
+    "path": "分组",
+    "type": "choice",
+    "front": "设置页有十几个开关，显得很乱。间距没动，只给每组加块浅灰底色，就清楚多了。\n\n这用的是哪条设计规律？",
+    "options": [
+      "接近原则",
+      "共同区域原则",
+      "冯·雷斯托夫效应",
+      "希克定律"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "接近原则靠距离分组，这里间距没变。",
+      null,
+      "冯·雷斯托夫效应是突出单个元素，这里是把一组圈起来。",
+      "希克定律讲选项数量，这里开关一个没少。"
+    ],
+    "explain": "共同区域原则（Law of Common Region）：划在同一块清晰边界里的元素，看着就是一组。",
+    "apply": "想让几项看成一组，给它们加边框或共同底色。",
+    "source": {
+      "title": "Laws of UX: Law of Common Region",
+      "url": "https://lawsofux.com/law-of-common-region/"
+    }
+  },
+  {
+    "id": "ai.term.hallucination",
+    "subject": "ai",
+    "path": "AI 协作",
+    "type": "concept",
+    "front": "你让 AI 列几篇参考文献，标题、作者、期刊都像模像样，一查才发现根本不存在。\n\n这种现象叫什么？",
+    "back": {
+      "title": "幻觉",
+      "term": "Hallucination",
+      "body": "AI 给出错误或误导人的内容，却当成事实说出来。",
+      "example": "AI 编出假论文时，语气跟说真话一样笃定。"
+    },
+    "source": {
+      "title": "Wikipedia: Hallucination (artificial intelligence)",
+      "url": "https://en.wikipedia.org/wiki/Hallucination_(artificial_intelligence)"
+    }
+  },
+  {
+    "id": "egg.memory.peak-end",
+    "subject": "egg",
+    "path": "心理学 × UX",
+    "type": "egg",
+    "title": "多受 30 秒罪，人反而更愿意再来一次",
+    "body": "1993 年有个实验：参与者先把一只手放进 14 °C 冷水泡 60 秒；再换只手，泡 60 秒后多泡 30 秒，水温升到 15 °C。他们更愿意重来后一种。",
+    "insight": "峰终定律（Peak–End Rule）：评价一段经历，主要看最强烈的时刻和结尾。",
+    "source": {
+      "title": "Wikipedia: Peak–end rule",
+      "url": "https://en.wikipedia.org/wiki/Peak%E2%80%93end_rule"
+    }
+  }
+]
