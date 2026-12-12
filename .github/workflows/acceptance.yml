@@ -43,11 +43,14 @@ jobs:
           script: |
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             mkdir -p maestro-out
-            cd maestro-out && maestro test ../.maestro/flow.yaml --format junit --output report.xml --debug-output debug
+            maestro test .maestro/flow.yaml --format junit --output maestro-out/report.xml --debug-output maestro-out/debug --test-output-dir maestro-out/test
+            find . -path ./app -prune -o \( -name "*.mp4" -o -name "0*-*.png" -o -name "1*-*.png" \) -newer app/build/outputs/apk/debug/app-debug.apk -print -exec cp {} maestro-out/ \;
 
       - name: 上传录屏和截图
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: acceptance
-          path: maestro-out/
+          path: |
+            maestro-out/
+            ~/.maestro/tests/
