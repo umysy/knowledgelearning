@@ -1,0 +1,70 @@
+# 验收录屏：打开应用 → 刷几张（翻面、评分、答题、跳过）→ 回看改评分 → 长按收藏 → 设置页导出进度
+# 卡片出现的顺序带随机性，所以每一步按「屏幕上出现了什么」来决定怎么操作。
+appId: io.github.umysy.cards
+---
+- launchApp:
+    clearState: true
+- startRecording: acceptance
+- extendedWaitUntil:
+    visible: "上一张"
+    timeout: 15000
+- takeScreenshot: 01-打开应用
+- repeat:
+    times: 6
+    commands:
+      - runFlow:
+          when:
+            visible: "先在心里想一想，轻点翻面"
+          commands:
+            - tapOn: "先在心里想一想，轻点翻面"
+            - takeScreenshot: 02-概念卡翻面
+            - tapOn:
+                id: "grade-hard"
+      - runFlow:
+          when:
+            visible:
+              id: "option-1"
+          commands:
+            - tapOn:
+                id: "option-1"
+            - takeScreenshot: 03-选择题作答
+      - runFlow:
+          when:
+            visible:
+              id: "ab-a"
+          commands:
+            - tapOn:
+                id: "ab-a"
+            - takeScreenshot: 04-UI二选一作答
+      - swipe:
+          direction: LEFT
+      - waitForAnimationToEnd
+- takeScreenshot: 05-刷了几张之后
+- swipe:
+    direction: RIGHT
+- assertVisible: "回到当前"
+- takeScreenshot: 06-回看
+- runFlow:
+    when:
+      visible:
+        id: "grade-again"
+    commands:
+      - tapOn:
+          id: "grade-again"
+      - assertVisible: "已改为「忘了」.*"
+      - takeScreenshot: 07-回看改评分
+- tapOn: "回到当前"
+- longPressOn:
+    id: "card"
+- assertVisible: "⭐ 收藏"
+- takeScreenshot: 08-长按菜单
+- tapOn: "⭐ 收藏"
+- assertVisible: "已收藏"
+- tapOn: "设置"
+- assertVisible: "导出进度"
+- takeScreenshot: 09-设置页
+- tapOn: "导出进度"
+- waitForAnimationToEnd
+- takeScreenshot: 10-导出-系统保存界面
+- back
+- stopRecording

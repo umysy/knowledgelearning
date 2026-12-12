@@ -1,0 +1,193 @@
+package io.github.umysy.cards.ui
+
+import android.app.Application
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.umysy.cards.core.AbCard
+import io.github.umysy.cards.core.CardLibrary
+import io.github.umysy.cards.core.CardProgress
+import io.github.umysy.cards.core.ChoiceCard
+import io.github.umysy.cards.core.ConceptCard
+import io.github.umysy.cards.core.EggCard
+import io.github.umysy.cards.core.Grade
+import io.github.umysy.cards.core.KCard
+import io.github.umysy.cards.core.Outcome
+import io.github.umysy.cards.core.Session
+import io.github.umysy.cards.data.CardsDb
+import io.github.umysy.cards.data.RoomProgressStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** 屏幕上要画的全部东西。不含任何逻辑，截图测试直接构造它。 */
+data class FeedUi(
+    val loading: Boolean = true,
+    val card: KCard? = null,
+    /** 正在回看历史里的第几张；null 表示在看当前卡。 */
+    val peek: Int? = null,
+    /** 回看时这张卡当时的结果。 */
+    val peekOutcome: Outcome? = null,
+    val peekNext: String? = null,
+    val flipped: Boolean = false,
+    /** 选择题选了第几项（"0"–"3"），或 UI 二选一选了 "a" / "b"。 */
+    val picked: String? = null,
+    /** 概念卡翻面后选中的评分；没点过就是默认的「记得」。 */
+    val grade: Grade = Grade.GOOD,
+    val canGoBack: Boolean = false,
+    val starred: Boolean = false,
+    val flagged: Boolean = false,
+    val nextDue: String? = null,
+    val toast: Toast? = null,
+) {
+    /** 是否显示评分按钮：当前概念卡翻面后，或回看自评过的概念卡。 */
+    val showGrades get() = card is ConceptCard && (if (peek == null) flipped else peekOutcome is Outcome.Rated)
+}
+
+data class Toast(val text: String, val id: Long)
+
+interface FeedActions {
+    fun flip()
+    fun pick(choice: String)
+    fun grade(g: Grade)
+    fun next()
+    fun back()
+    fun exitPeek()
+    fun toggleStar()
+    fun toggleFlag()
+    fun refresh()
+
+    companion object {
+        val None = object : FeedActions {
+            override fun flip() {}
+            override fun pick(choice: String) {}
+            override fun grade(g: Grade) {}
+            override fun next() {}
+            override fun back() {}
+            override fun exitPeek() {}
+            override fun toggleStar() {}
+            override fun toggleFlag() {}
+            override fun refresh() {}
+        }
+    }
+}
+
+class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
+    private val session: Session = Session(
+        CardLibrary.parse(app.assets.list("cards")!!.sorted().map { name ->
+            app.assets.open("cards/$name").bufferedReader().use { it.readText() }
+        }),
+        RoomProgressStore(CardsDb.open(app)),
+    )
+
+    var ui by mutableStateOf(FeedUi()); private set
+    private var toastId = 0L
+
+    init { viewModelScope.launch { session.start(); show() } }
+
+    val progress: Map<String, CardProgress> get() = session.progress
+    val cards: List<KCard> get() = session.cards
+
+    override fun flip() { if (ui.peek == null && ui.card is ConceptCard) ui = ui.copy(flipped = true) }
+
+    override fun pick(choice: String) {
+        if (ui.peek == null && ui.picked == null && (ui.card is ChoiceCard || ui.card is AbCard)) ui = ui.copy(picked = choice)
+    }
+
+    override fun grade(g: Grade) {
+        val peek = ui.peek
+        if (peek == null) { ui = ui.copy(grade = g); return }
+        viewModelScope.launch { val msg = session.changeGrade(peek, g); showPeek(peek); toast(msg) }
+    }
+
+    override fun next() {
+        ui.peek?.let { p -> if (p < session.history.lastIndex) showPeek(p + 1) else show(); return }
+        val card = ui.card ?: return
+        val outcome = when (card) {
+            is ConceptCard -> if (ui.flipped) Outcome.Rated(ui.grade) else Outcome.Skipped
+            is ChoiceCard -> ui.picked?.let { Outcome.Answered(it.toInt() == card.answer, it) } ?: Outcome.Skipped
+            is AbCard -> ui.picked?.let { Outcome.Answered(it == card.answer.key, it) } ?: Outcome.Skipped
+            is EggCard -> Outcome.Read
+        }
+        viewModelScope.launch { val msg = session.commit(outcome); show(); toast(msg) }
+    }
+
+    override fun back() {
+        val p = ui.peek
+        when {
+            p == null && session.history.isEmpty() -> toast("这是第一张")
+            p == null -> showPeek(session.history.lastIndex)
+            p > 0 -> showPeek(p - 1)
+            else -> toast("没有更早的了")
+        }
+    }
+
+    override fun exitPeek() = show()
+
+    override fun toggleStar() {
+        val id = ui.card?.id ?: return
+        viewModelScope.launch {
+            session.toggleStar(id); refreshFlags()
+            toast(if (ui.starred) "已收藏" else "已取消收藏")
+        }
+    }
+
+    override fun toggleFlag() {
+        val id = ui.card?.id ?: return
+        viewModelScope.launch {
+            session.toggleFlag(id); refreshFlags()
+            toast(if (ui.flagged) "已标记，下次出卡时会修正" else "已取消标记")
+        }
+    }
+
+    override fun refresh() { viewModelScope.launch { session.start(); show() } }
+
+    suspend fun export(uri: Uri) {
+        val text = session.exportJson()
+        withContext(Dispatchers.IO) {
+            getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) }
+        }
+        toast("进度已导出")
+    }
+
+    suspend fun import(uri: Uri): Boolean = try {
+        val text = withContext(Dispatchers.IO) {
+            getApplication<Application>().contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
+        }
+        session.importJson(text); show(); toast("进度已导入"); true
+    } catch (e: Exception) {
+        toast("导入失败：文件格式不对"); false
+    }
+
+    private fun show() {
+        val c = session.current
+        val p = c?.let { session.progress[it.id] }
+        ui = FeedUi(
+            loading = false, card = c, canGoBack = session.history.isNotEmpty(),
+            starred = p?.starred == true, flagged = p?.flagged == true,
+            nextDue = if (c == null) session.nextDueText() else null, toast = ui.toast,
+        )
+    }
+
+    private fun showPeek(i: Int) {
+        val e = session.history[i]
+        val p = session.progress[e.card.id]
+        ui = FeedUi(
+            loading = false, card = e.card, peek = i, peekOutcome = e.outcome,
+            peekNext = e.after?.let { Session.until(it.due, java.time.Instant.ofEpochMilli(e.reviewedAt)) },
+            flipped = true, picked = (e.outcome as? Outcome.Answered)?.picked,
+            grade = (e.outcome as? Outcome.Rated)?.grade ?: Grade.GOOD,
+            canGoBack = i > 0, starred = p?.starred == true, flagged = p?.flagged == true, toast = ui.toast,
+        )
+    }
+
+    private fun refreshFlags() {
+        val p = ui.card?.let { session.progress[it.id] }
+        ui = ui.copy(starred = p?.starred == true, flagged = p?.flagged == true)
+    }
+
+    private fun toast(text: String) { ui = ui.copy(toast = Toast(text, ++toastId)) }
+}

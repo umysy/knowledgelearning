@@ -139,8 +139,8 @@
     "front": "「确认支付」是这个页面最重要的操作。哪个设计更好？",
     "variable": "「确认支付」是否和其他按钮区分开（尺寸、位置相同）",
     "mock": {
-      "a": "<div class='mock' style='font-size:11px'><div style='display:flex;gap:6px'><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>取消</div><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>改地址</div><div style='flex:1;background:#222;border:1px solid #222;border-radius:6px;padding:7px 0;text-align:center;color:#fff;font-weight:600'>确认支付</div></div></div>",
-      "b": "<div class='mock' style='font-size:11px'><div style='display:flex;gap:6px'><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>取消</div><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>改地址</div><div style='flex:1;border:1px solid #bbb;border-radius:6px;padding:7px 0;text-align:center;color:#333'>确认支付</div></div></div>"
+      "a": "<div class='mock' style='font-size:11px'><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>取消</div><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>改地址</div><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;background:#222;border:1px solid #222;color:#fff;font-weight:600'>确认支付</div></div>",
+      "b": "<div class='mock' style='font-size:11px'><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>取消</div><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>改地址</div><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>确认支付</div></div>"
     },
     "answer": "a",
     "term": "Von Restorff Effect",
