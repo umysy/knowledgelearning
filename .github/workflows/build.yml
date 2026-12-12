@@ -34,8 +34,17 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: 缓存截图测试用的安卓运行库
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle.kts') }}
+
       - name: 单元测试 + 截图测试 + 无障碍检查
-        run: ./gradlew recordRoborazziDebug -Pkotlin.compiler.execution.strategy=in-process
+        # 第一次跑要下载安卓运行库，网络偶尔失败，失败了重试一次
+        run: |
+          ./gradlew recordRoborazziDebug -Pkotlin.compiler.execution.strategy=in-process \
+            || ./gradlew recordRoborazziDebug -Pkotlin.compiler.execution.strategy=in-process
 
       - name: 上传截图
         if: always()
