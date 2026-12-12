@@ -91,7 +91,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
     val progress: Map<String, CardProgress> get() = session.progress
     val cards: List<KCard> get() = session.cards
 
-    override fun flip() { if (ui.peek == null && ui.card is ConceptCard) ui = ui.copy(flipped = true) }
+    override fun flip() { if (ui.peek == null && (ui.card is ConceptCard || ui.card is EggCard)) ui = ui.copy(flipped = true) }
 
     override fun pick(choice: String) {
         if (ui.peek == null && ui.picked == null && (ui.card is ChoiceCard || ui.card is AbCard)) ui = ui.copy(picked = choice)

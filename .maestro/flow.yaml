@@ -42,6 +42,12 @@ appId: io.github.umysy.cards
             - tapOn:
                 id: "ab-a"
             - takeScreenshot: 04-UI二选一作答
+      - runFlow:
+          when:
+            visible: "猜猜为什么，轻点翻面"
+          commands:
+            - tapOn: "猜猜为什么，轻点翻面"
+            - takeScreenshot: 04b-彩蛋翻面
       - swipe:
           direction: LEFT
       - waitForAnimationToEnd

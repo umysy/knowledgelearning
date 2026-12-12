@@ -12,7 +12,16 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.PointerEventPass
 import kotlinx.coroutines.withTimeoutOrNull
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.onSizeChanged
+import kotlin.math.abs
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -90,6 +99,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private val Serif = FontFamily.Serif
+internal const val EGG_FRONT_HINT = "猜猜为什么，轻点翻面"
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
@@ -126,41 +136,95 @@ private fun TopBar(ui: FeedUi, actions: FeedActions, onOpenSettings: () -> Unit)
     }
 }
 
+/** 拖过卡片宽度的这个比例，松手就翻页。 */
+internal const val SWIPE_DISTANCE_FRACTION = 0.25f
+/** 甩动速度超过这个值，拖得再短也翻页（和 ViewPager 的默认值同一量级）。 */
+internal val SWIPE_FLING_VELOCITY = 400.dp
+
+/**
+ * 左右滑翻页，手感对齐常见的翻页控件：
+ * - 卡片 1:1 跟手；
+ * - 拖过 1/4 宽，或者轻快地甩一下，都算翻页；
+ * - 斜着滑只要横向多于纵向就算翻页，不会被卡片内的上下滚动抢走；
+ * - 按在选项按钮上起滑也能翻页；
+ * - 翻页时旧卡滑出去，新卡从另一侧滑进来；
+ * - 没有更早的卡时右滑有阻尼，松手弹回。
+ */
 @Composable
 private fun Deck(ui: FeedUi, actions: FeedActions) {
     val card = ui.card!!
-    val density = LocalDensity.current
-    val edge = with(density) { 20.dp.toPx() }
-    val threshold = with(density) { 90.dp.toPx() }
     val scope = rememberCoroutineScope()
-    // 换卡时 key 变化，位移归零
-    val offset = remember(card.id, ui.peek, ui.canGoBack) { Animatable(0f) }
+    val offset = remember { Animatable(0f) }
+    // 滑走的方向：-1 往左（下一张），1 往右（上一张）；新卡从反方向进来
+    var leaving by remember { mutableStateOf(0) }
+    var width by remember { mutableStateOf(1f) }
+    LaunchedEffect(card.id, ui.peek) {
+        val from = -leaving
+        leaving = 0
+        if (from == 0) { offset.snapTo(0f); return@LaunchedEffect }
+        offset.snapTo(from * width)
+        offset.animateTo(0f, tween(220, easing = LinearOutSlowInEasing))
+    }
+    val latestUi by rememberUpdatedState(ui)
     Box(
-        Modifier.fillMaxSize().pointerInput(card.id, ui.peek) {
-            var active = false
-            detectHorizontalDragGestures(
-                // 屏幕左右边缘留给安卓的返回手势
-                onDragStart = { pos -> active = pos.x > edge && pos.x < size.width - edge },
-                onDragEnd = {
-                    if (!active) return@detectHorizontalDragGestures
-                    val v = offset.value
-                    scope.launch {
+        Modifier.fillMaxSize().onSizeChanged { width = it.width.toFloat() }.pointerInput(Unit) {
+            val fling = SWIPE_FLING_VELOCITY.toPx()
+            awaitEachGesture {
+                // Initial 阶段先于卡片里的按钮和滚动看到手势，确认是横滑后由这里接管
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                val tracker = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
+                var total = Offset.Zero
+                var dragging = false
+                while (true) {
+                    val c = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                    tracker.addPosition(c.uptimeMillis, c.position)
+                    if (!c.pressed) break
+                    val d = c.position - c.previousPosition
+                    if (!dragging) {
+                        total += d
                         when {
-                            v < -threshold -> { offset.animateTo(-size.width.toFloat(), tween(180)); actions.next() }
-                            v > threshold -> { offset.animateTo(0f, tween(150)); actions.back() }
-                            else -> offset.animateTo(0f, tween(150))
+                            abs(total.x) > viewConfiguration.touchSlop && abs(total.x) > abs(total.y) -> dragging = true
+                            abs(total.y) > viewConfiguration.touchSlop -> return@awaitEachGesture // 上下滚动
+                            c.uptimeMillis - down.uptimeMillis > viewConfiguration.longPressTimeoutMillis -> return@awaitEachGesture // 长按
+                        }
+                        if (!dragging) continue
+                    }
+                    c.consume()
+                    val canBack = latestUi.canGoBack
+                    val next = offset.value + d.x
+                    // 往右拖但没有更早的卡：阻尼，只跟三分之一
+                    val damped = if (next > 0 && !canBack) offset.value + d.x / 3 else next
+                    scope.launch { offset.snapTo(damped) }
+                }
+                if (!dragging) return@awaitEachGesture
+                val v = tracker.calculateVelocity().x
+                val x = offset.value
+                val far = width * SWIPE_DISTANCE_FRACTION
+                val goNext = x < 0 && (v < -fling || (x < -far && v < fling))
+                val goBack = x > 0 && (v > fling || (x > far && v > -fling))
+                scope.launch {
+                    when {
+                        goNext -> leave(-1, offset, width) { leaving = -1; actions.next() }
+                        goBack && latestUi.canGoBack -> leave(1, offset, width) { leaving = 1; actions.back() }
+                        else -> {
+                            if (goBack) actions.back() // 没有更早的卡，让它提示一下
+                            offset.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow))
                         }
                     }
-                },
-                onDragCancel = { scope.launch { offset.animateTo(0f) } },
-                onHorizontalDrag = { change, dx ->
-                    if (active) { change.consume(); scope.launch { offset.snapTo(offset.value + dx * 0.8f) } }
-                },
-            )
+                }
+            }
         },
     ) {
         CardView(ui, actions, Modifier.offset { IntOffset(offset.value.roundToInt(), 0) })
     }
+}
+
+private suspend fun leave(dir: Int, offset: Animatable<Float, AnimationVector1D>, width: Float, then: () -> Unit) {
+    offset.animateTo(dir * width, tween(140, easing = FastOutLinearInEasing))
+    then()
+    // 万一换完还是同一张卡（键没变，进场动画不会触发），别让它停在屏幕外
+    delay(600)
+    if (abs(offset.value) >= width) offset.animateTo(0f, tween(200))
 }
 
 @Composable
@@ -169,7 +233,7 @@ private fun CardView(ui: FeedUi, actions: FeedActions, modifier: Modifier) {
     val card = ui.card!!
     var menu by remember(card.id) { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
-    val canFlip = ui.peek == null && card is ConceptCard && !ui.flipped
+    val canFlip = ui.peek == null && (card is ConceptCard || card is EggCard) && !ui.flipped
     Box(
         modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)
             .background(pal.card, RoundedCornerShape(20.dp))
@@ -204,12 +268,12 @@ private fun CardView(ui: FeedUi, actions: FeedActions, modifier: Modifier) {
                 is ConceptCard -> ConceptFace(card, ui.flipped || ui.peek != null)
                 is ChoiceCard -> ChoiceFace(card, ui.picked, ui.peek != null, actions)
                 is AbCard -> AbFace(card, ui.picked, ui.peek != null, actions)
-                is EggCard -> EggFace(card)
+                is EggCard -> EggFace(card, ui.flipped || ui.peek != null)
             }
             val revealed = when (card) {
                 is ConceptCard -> ui.flipped || ui.peek != null
                 is ChoiceCard, is AbCard -> ui.picked != null
-                is EggCard -> true
+                is EggCard -> ui.flipped || ui.peek != null
             }
             if (revealed) {
                 card.apply?.let { ApplyBox(it) }
@@ -382,10 +446,15 @@ private fun MockImage(asset: String, description: String) {
 }
 
 @Composable
-private fun EggFace(c: EggCard) {
+private fun EggFace(c: EggCard, back: Boolean) {
     val pal = LocalPalette.current
     if (c.caveat != null) Badge("未经核实")
     Text(c.title, color = pal.ink, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 34.sp)
+    if (!back) {
+        Spacer(Modifier.height(24.dp))
+        Text(EGG_FRONT_HINT, color = pal.soft, fontSize = 14.sp)
+        return
+    }
     Spacer(Modifier.height(16.dp))
     Text(c.body, color = pal.ink, fontFamily = Serif, fontSize = 17.sp, lineHeight = 29.sp)
     Spacer(Modifier.height(14.dp))
@@ -423,7 +492,7 @@ internal fun hint(ui: FeedUi): String {
     return when (c) {
         is ConceptCard -> if (ui.flipped) "默认「记得」，不对就点一下　·　← 左滑" else "← 左滑跳过"
         is ChoiceCard, is AbCard -> if (ui.picked == null) "选一项，或 ← 左滑跳过" else "← 左滑，下一页"
-        is EggCard -> "← 左滑，下一页"
+        is EggCard -> if (ui.flipped) "← 左滑，下一页" else "轻点翻面　·　← 左滑下一页"
     }
 }
 

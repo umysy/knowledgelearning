@@ -9,6 +9,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.geometry.Offset
+import io.github.umysy.cards.ui.EGG_FRONT_HINT
+import kotlin.test.assertEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -77,7 +81,8 @@ class ScreenshotTest {
     @Test fun a06_choiceRight() = shot("06-选择题-答对", choiceFresh.copy(picked = "0", canGoBack = true))
     @Test fun a07_abFresh() = shot("07-UI二选一-未作答", FeedUi(loading = false, card = card<AbCard>("ui.emphasis.von-restorff")))
     @Test fun a08_abAnswered() = shot("08-UI二选一-答后", FeedUi(loading = false, card = card<AbCard>("ui.emphasis.von-restorff"), picked = "b"))
-    @Test fun a09_egg() = shot("09-彩蛋-未核实", FeedUi(loading = false, card = card<EggCard>("egg.waiting.houston-airport")))
+    @Test fun a09_egg() = shot("09-彩蛋-正面", FeedUi(loading = false, card = card<EggCard>("egg.waiting.houston-airport")))
+    @Test fun a09b_eggBack() = shot("09b-彩蛋-翻面-未核实", FeedUi(loading = false, card = card<EggCard>("egg.waiting.houston-airport"), flipped = true))
     @Test fun a10_contested() = shot("10-争议结论", FeedUi(loading = false, card = card<ConceptCard>("psy.contested.ego-depletion"), flipped = true))
     @Test fun a11_peek() = shot("11-回看-可改评分", conceptBack.copy(peek = 2, peekOutcome = Outcome.Rated(Grade.HARD), peekNext = "1 天后", grade = Grade.HARD))
     @Test fun a12_peekChoice() = shot("12-回看-选择题", choiceWrong.copy(peek = 0, peekOutcome = Outcome.Answered(false, "0"), peekNext = "10 分钟后", canGoBack = false))
@@ -123,6 +128,56 @@ class ScreenshotTest {
         rule.onNodeWithTag("option-1").performTouchInput { longClick() }
         rule.onNodeWithText("⭐ 收藏").assertExists()
         assertTrue(picks.isEmpty(), "长按不该选中选项：$picks")
+    }
+
+    private class Recorder : FeedActions by FeedActions.None {
+        val log = mutableListOf<String>()
+        override fun next() { log += "next" }
+        override fun back() { log += "back" }
+        override fun pick(choice: String) { log += "pick$choice" }
+        override fun flip() { log += "flip" }
+    }
+
+    /** 在卡片上按手势滑一次：dx/dy 是总位移（dp），steps 步，每步 stepMs 毫秒。 */
+    private fun swipe(ui: FeedUi, dxDp: Float, dyDp: Float = 0f, steps: Int = 10, stepMs: Long = 16, startTag: String = "card"): List<String> {
+        val rec = Recorder()
+        rule.setContent { Themed(false) { FeedScreen(ui, rec, onOpenSettings = {}) } }
+        rule.onNodeWithTag(startTag).performTouchInput {
+            val dx = with(density) { dxDp.dp.toPx() } / steps
+            val dy = with(density) { dyDp.dp.toPx() } / steps
+            down(center)
+            repeat(steps) { advanceEventTime(stepMs); moveBy(Offset(dx, dy)) }
+            up()
+        }
+        rule.waitForIdle()
+        return rec.log
+    }
+
+    /** 轻快地甩一下，距离很短也要翻页。 */
+    @Test fun h01_quickShortFlickTurnsPage() = assertEquals(listOf("next"), swipe(conceptBack, -60f, steps = 5, stepMs = 10))
+
+    /** 慢慢拖一小段再松手，不翻页（可能只是手抖）。 */
+    @Test fun h02_slowShortDragDoesNot() = assertEquals(emptyList(), swipe(conceptBack, -50f, steps = 25, stepMs = 40))
+
+    /** 慢慢拖过卡片宽度的 1/4，松手翻页。 */
+    @Test fun h03_slowLongDragTurnsPage() = assertEquals(listOf("next"), swipe(conceptBack, -120f, steps = 30, stepMs = 40))
+
+    /** 斜着滑（横向多于纵向）也算翻页，而且从选项按钮上起滑不会选中它。 */
+    @Test fun h04_diagonalFromOptionTurnsPage() =
+        assertEquals(listOf("next"), swipe(choiceFresh, -150f, dyDp = 80f, steps = 8, startTag = "option-1"))
+
+    /** 往右甩回看上一张。 */
+    @Test fun h05_rightFlickGoesBack() = assertEquals(listOf("back"), swipe(conceptBack, 80f, steps = 5, stepMs = 10))
+
+    /** 以纵向为主的滑动留给卡片内滚动，不翻页。 */
+    @Test fun h06_verticalScrollDoesNotTurn() = assertEquals(emptyList(), swipe(choiceFresh, -40f, dyDp = -200f, steps = 8))
+
+    /** 彩蛋卡可以轻点翻面。 */
+    @Test fun h07_eggFlips() {
+        val rec = Recorder()
+        rule.setContent { Themed(false) { FeedScreen(FeedUi(loading = false, card = card<EggCard>("egg.memory.peak-end")), rec, onOpenSettings = {}) } }
+        rule.onNodeWithText(EGG_FRONT_HINT).performClick()
+        assertEquals(listOf("flip"), rec.log)
     }
 
     /** 所有能点的东西，触摸区域至少 48dp（Android 无障碍要求）。 */
