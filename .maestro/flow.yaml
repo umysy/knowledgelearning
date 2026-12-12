@@ -6,7 +6,7 @@ appId: io.github.umysy.cards
     clearState: true
 - startRecording: acceptance
 - extendedWaitUntil:
-    visible: "上一张"
+    visible: ".*上一张"
     timeout: 15000
 - takeScreenshot: 01-打开应用
 - repeat:
