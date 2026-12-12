@@ -4,11 +4,14 @@ import android.graphics.BitmapFactory
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -160,7 +163,6 @@ private fun Deck(ui: FeedUi, actions: FeedActions) {
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CardView(ui: FeedUi, actions: FeedActions, modifier: Modifier) {
     val pal = LocalPalette.current
@@ -181,12 +183,11 @@ private fun CardView(ui: FeedUi, actions: FeedActions, modifier: Modifier) {
                     CustomAccessibilityAction(if (ui.flagged) "取消标记" else "标记这张有问题") { actions.toggleFlag(); true },
                 )
             }
-            .combinedClickable(
+            .longPressAnywhere(card.id) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); menu = true }
+            .clickable(
                 interactionSource = remember { MutableInteractionSource() }, indication = null,
                 onClickLabel = if (canFlip) "翻面" else null,
-                onLongClickLabel = "收藏或标记",
                 onClick = { if (canFlip) actions.flip() },
-                onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); menu = true },
             ),
     ) {
         val scroll = rememberScrollState()
@@ -453,5 +454,29 @@ private fun ToastHost(toast: Toast?, modifier: Modifier) {
             it.text, color = pal.paper, fontSize = 14.sp,
             modifier = modifier.background(pal.ink.copy(alpha = 0.88f), RoundedCornerShape(99.dp)).padding(horizontal = 16.dp, vertical = 9.dp),
         )
+    }
+}
+
+/**
+ * 整张卡上任何位置长按都弹菜单，包括按在选项按钮上。
+ * 在 Initial 阶段先于子控件看到手势；长按触发后吃掉剩下的事件，松手时不会顺带点中按钮。
+ */
+private fun Modifier.longPressAnywhere(key: Any, onLongPress: () -> Unit) = pointerInput(key) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+            while (true) {
+                val c = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                if (!c.pressed || (c.position - down.position).getDistance() > viewConfiguration.touchSlop) break
+            }
+        }
+        if (ended == null) {
+            onLongPress()
+            while (true) {
+                val e = awaitPointerEvent(PointerEventPass.Initial)
+                e.changes.forEach { it.consume() }
+                if (e.changes.none { it.pressed }) break
+            }
+        }
     }
 }

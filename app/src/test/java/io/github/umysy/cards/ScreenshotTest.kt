@@ -5,6 +5,10 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -109,6 +113,16 @@ class ScreenshotTest {
             }
         }
         captureScreenRoboImage("$OUT/61-设置页.png")
+    }
+
+    /** 长按落在选项按钮上也要弹菜单，而且松手时不能顺带选中这个选项。 */
+    @Test fun g02_longPressOnOptionOpensMenu() {
+        val picks = mutableListOf<String>()
+        val actions = object : FeedActions by FeedActions.None { override fun pick(choice: String) { picks += choice } }
+        rule.setContent { Themed(false) { FeedScreen(choiceFresh, actions, onOpenSettings = {}) } }
+        rule.onNodeWithTag("option-1").performTouchInput { longClick() }
+        rule.onNodeWithText("⭐ 收藏").assertExists()
+        assertTrue(picks.isEmpty(), "长按不该选中选项：$picks")
     }
 
     /** 所有能点的东西，触摸区域至少 48dp（Android 无障碍要求）。 */
