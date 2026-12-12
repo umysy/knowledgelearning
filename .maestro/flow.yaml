@@ -5,6 +5,12 @@ appId: io.github.umysy.cards
 - launchApp:
     clearState: true
 - startRecording: acceptance
+# 云端模拟器偶尔弹出系统程序「无响应」，点「Wait」关掉
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
 - extendedWaitUntil:
     visible: ".*上一张"
     timeout: 15000
