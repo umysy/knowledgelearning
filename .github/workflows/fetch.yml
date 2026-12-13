@@ -12,7 +12,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python content/fetch_source.py $(cat urls.txt)
-      - uses: actions/upload-artifact@v4
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: raw
           path: content/sources/raw/
