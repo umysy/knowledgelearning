@@ -1,0 +1,475 @@
+[
+  {
+    "id": "ux.law.miller-chunking",
+    "subject": "ux",
+    "path": "Laws of UX",
+    "goal": "把长串信息分组显示，方便记和核对。",
+    "type": "choice",
+    "front": "转账要手动输 19 位银行卡号。数字连成一长串，很多人核对时容易看错位。\n\n最该怎么改？",
+    "options": [
+      "把数字的字号再调大些",
+      "提交前弹窗再确认一次",
+      "把卡号改成蓝色加粗显示",
+      "每 4 位数字空一格"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "字大了看得清，可还是 19 位连成一串，照样难对。",
+      "多了一步，核对的还是连成一串的数字。",
+      "改颜色和粗细，一次要看的位数没变。",
+      null
+    ],
+    "explain": "米勒定律（Miller's Law）：人的工作记忆一次大约只能装下 7±2 项。分成小组，每组算一项。",
+    "apply": "长串数字、长段内容分成小组显示，比如卡号、手机号分段。",
+    "source": {
+      "title": "Laws of UX: Miller's Law",
+      "url": "https://lawsofux.com/millers-law/"
+    }
+  },
+  {
+    "id": "ux.law.tesler",
+    "subject": "ux",
+    "path": "Laws of UX",
+    "goal": "知道有些复杂度去不掉，要由系统替用户承担。",
+    "type": "concept",
+    "front": "报销填发票：一款 App 要你手动输抬头和税号；另一款拍张照，自动识别填好。要填的信息一样多，只是换了谁来填。\n\n这对应哪条 UX 定律？",
+    "back": {
+      "title": "泰斯勒定律",
+      "term": "Tesler's Law",
+      "body": "每个流程都有一份去不掉的复杂度，不是系统承担，就是用户承担。",
+      "example": "打车时 App 自动定位上车点，乘客不用自己输地址。"
+    },
+    "apply": "去不掉的麻烦在设计和开发时解决，别留给用户。",
+    "source": {
+      "title": "Laws of UX: Tesler's Law",
+      "url": "https://lawsofux.com/teslers-law/"
+    }
+  },
+  {
+    "id": "ux.law.aesthetic-usability",
+    "subject": "ux",
+    "path": "Laws of UX",
+    "goal": "知道好看的界面会掩盖可用性问题。",
+    "type": "choice",
+    "front": "新版 App 界面很漂亮。测试时，好几位用户找了半天返回按钮，测完打分却都很高。\n\n这是哪种现象？",
+    "options": [
+      "雅各布定律",
+      "美即好用效应",
+      "冯·雷斯托夫效应",
+      "蔡格尼克效应"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "雅各布定律讲沿用常见做法，这里是界面好看才打了高分。",
+      null,
+      "冯·雷斯托夫效应讲显眼的更容易被记住，这里是打分偏高。",
+      "蔡格尼克效应讲没做完的事记得牢，这里测试已经做完了。"
+    ],
+    "explain": "美即好用效应（Aesthetic-Usability Effect）：人容易觉得好看的设计更好用，对小毛病也更宽容。",
+    "apply": "测试时看用户实际卡在哪里，别光看打分。",
+    "source": {
+      "title": "Laws of UX: Aesthetic-Usability Effect",
+      "url": "https://lawsofux.com/aesthetic-usability-effect/"
+    }
+  },
+  {
+    "id": "ux.law.goal-gradient",
+    "subject": "ux",
+    "path": "Laws of UX",
+    "goal": "知道离目标越近人越有动力，显示进度推一把。",
+    "type": "choice",
+    "front": "奶茶店的集点卡攒满 10 点送一杯。小王攒到第 8、9 点时，来买得明显更勤了。\n\n这是哪种现象？",
+    "options": [
+      "蔡格尼克效应",
+      "系列位置效应",
+      "目标梯度效应",
+      "峰终定律"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "蔡格尼克效应讲没做完的事记得牢，不讲越近越快。",
+      "系列位置效应讲一串内容里头尾记得牢，不讲行动快慢。",
+      null,
+      "峰终定律讲怎么评价一段经历，不讲行动快慢。"
+    ],
+    "explain": "目标梯度效应（Goal-Gradient Effect）：越接近目标，人行动得越快。",
+    "apply": "显示离完成还差多少；开局可以先送一点进度。",
+    "source": {
+      "title": "Laws of UX: Goal-Gradient Effect",
+      "url": "https://lawsofux.com/goal-gradient-effect/"
+    }
+  },
+  {
+    "id": "ux.law.zeigarnik",
+    "subject": "ux",
+    "path": "Laws of UX",
+    "goal": "知道没做完的事更容易被记住。",
+    "type": "choice",
+    "front": "一集电视剧停在主角刚接起电话的那一刻。第二天，观众还清楚记得最后那一幕，惦记着后面发生了什么。\n\n这是哪种现象？",
+    "options": [
+      "目标梯度效应",
+      "蔡格尼克效应",
+      "系列位置效应",
+      "峰终定律"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "目标梯度效应讲离目标越近行动越快，这里谈不上进度。",
+      null,
+      "系列位置效应讲一串内容里头尾记得牢，这里是剧情没结束。",
+      "峰终定律讲按高峰和结尾评价经历，这里是惦记没看完的部分。"
+    ],
+    "explain": "蔡格尼克效应（Zeigarnik Effect）：没做完或中途停下的事，比做完的事记得更牢。",
+    "apply": "内容没展示完时给出明显提示，比如「下一集」「展开更多」。",
+    "source": {
+      "title": "Laws of UX: Zeigarnik Effect",
+      "url": "https://lawsofux.com/zeigarnik-effect/"
+    }
+  },
+  {
+    "id": "ux.law.serial-position",
+    "subject": "ux",
+    "path": "Laws of UX",
+    "goal": "列表里重要的放头尾，次要的放中间。",
+    "type": "choice",
+    "front": "服务员一口气报了 8 道特价菜。点菜时，你只记得第一道和最后一道。\n\n这是哪种现象？",
+    "options": [
+      "系列位置效应",
+      "峰终定律",
+      "蔡格尼克效应",
+      "米勒定律"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "峰终定律讲怎么评价一段经历，不讲记住哪几项。",
+      "蔡格尼克效应讲没做完的事记得牢，这里菜已经报完了。",
+      "米勒定律讲一次能记几项，解释不了为什么偏偏记住头尾。"
+    ],
+    "explain": "系列位置效应（Serial Position Effect）：一串内容里，开头和结尾的最容易记住，中间的最容易忘。",
+    "apply": "最重要的选项放在列表开头或结尾，最不重要的放中间。",
+    "source": {
+      "title": "Laws of UX: Serial Position Effect",
+      "url": "https://lawsofux.com/serial-position-effect/"
+    }
+  },
+  {
+    "id": "ux.load.extraneous",
+    "subject": "ux",
+    "path": "Laws of UX",
+    "goal": "分清任务本身的难度和界面额外加的负担。",
+    "type": "concept",
+    "front": "网上报税本来就要核对收入和扣除项，页面边上还一直滚动着公告，让人更难专心。\n\n滚动公告带来的这份负担叫什么？",
+    "back": {
+      "title": "外在认知负荷",
+      "term": "Extraneous Cognitive Load",
+      "body": "占用脑力、却不帮用户理解内容的负担。任务本身必须花的那部分脑力，叫内在认知负荷。",
+      "example": "填快递单时，页面角落不停弹出优惠券动画。"
+    },
+    "apply": "删掉和当前任务无关、分散注意力的元素。",
+    "source": {
+      "title": "Laws of UX: Cognitive Load",
+      "url": "https://lawsofux.com/cognitive-load/"
+    }
+  },
+  {
+    "id": "ux.law.active-user",
+    "subject": "ux",
+    "path": "Laws of UX",
+    "goal": "帮助做成用到时才出现的提示，不靠说明书。",
+    "type": "choice",
+    "front": "新上线的记账 App，第一次打开会弹出 6 页功能介绍。大多数人直接点「跳过」，到了记账页又卡住。\n\n最该怎么改？",
+    "options": [
+      "用到时在功能旁弹一句提示",
+      "把 6 页介绍精简成 3 页",
+      "去掉跳过，必须看完才能用",
+      "把介绍改成一段短视频"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "还是让人先看说明再上手，用户照样会跳过。",
+      "没用过的功能看了也记不住，还把人挡在门外。",
+      "视频一样得在上手前看。"
+    ],
+    "explain": "主动用户悖论（Paradox of the Active User）：用户不读说明书，直接上手用，哪怕会出错、卡住。",
+    "apply": "把帮助放进使用过程里，比如功能旁边的提示。",
+    "source": {
+      "title": "Laws of UX: Paradox of the Active User",
+      "url": "https://lawsofux.com/paradox-of-the-active-user/"
+    }
+  },
+  {
+    "id": "ux.heuristic.user-control",
+    "subject": "ux",
+    "path": "可用性原则",
+    "goal": "给用户留撤销和退出的路。",
+    "type": "concept",
+    "front": "在网盘里把一批文件移错了文件夹，找不到「撤销」，只能一个个拖回来。\n\n这违背了哪条可用性原则？",
+    "back": {
+      "title": "用户控制与自由",
+      "term": "User Control and Freedom",
+      "body": "用户常会误操作，需要明显的「紧急出口」：能撤销上一步，也能随时退出流程。",
+      "example": "改完一项设置，底部弹出「已修改 · 撤销」，几秒内可以点回去。"
+    },
+    "apply": "支持撤销；多步流程每一步都放「取消」。",
+    "source": {
+      "title": "NN/g: User Control and Freedom",
+      "url": "https://www.nngroup.com/articles/user-control-and-freedom/"
+    }
+  },
+  {
+    "id": "ux.heuristic.error-prevention",
+    "subject": "ux",
+    "path": "可用性原则",
+    "goal": "用限制和默认值，在用户出错前拦住。",
+    "type": "choice",
+    "front": "订酒店时，有人把退房日期选在了入住日期之前，提交后才看到报错。\n\n最该怎么改？",
+    "options": [
+      "退房日只能选入住日之后",
+      "把报错文字写得更清楚",
+      "提交按钮旁加「请核对日期」",
+      "报错后清空日期，让人重选"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "写得再清楚，也是错了以后才纠正。",
+      "靠用户自己记得核对，很容易看漏。",
+      "还是出错后才拦住，又多一步重选。"
+    ],
+    "explain": "防错（Error Prevention）：去掉容易出错的环节，用限制和合适的默认值避免手滑。",
+    "apply": "不该选的值直接设成不能选；有风险的操作，执行前让用户确认。",
+    "source": {
+      "title": "NN/g: 10 Usability Heuristics",
+      "url": "https://www.nngroup.com/articles/ten-usability-heuristics/"
+    }
+  },
+  {
+    "id": "ux.heuristic.recognition",
+    "subject": "ux",
+    "path": "可用性原则",
+    "goal": "把选项摆出来让用户认，别让他凭记忆输。",
+    "type": "choice",
+    "front": "公司报销系统要手动输入 8 位项目编号。员工记不住，每次都得翻邮件去找。\n\n最该怎么改？",
+    "options": [
+      "输入框上写「编号见邮件」",
+      "输错时提示「编号不存在」",
+      "把编号缩短成 6 位",
+      "改成从项目列表里点选"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "还是要翻邮件，再凭记忆输进来。",
+      "错了才提醒，编号照样得自己想。",
+      "短了也要记，还是凭记忆输入。",
+      null
+    ],
+    "explain": "识别而非回忆（Recognition Rather than Recall）：从列表里认出正确选项，比凭空想起来容易。",
+    "apply": "把选项、操作和需要的信息摆在界面上，少让用户记。",
+    "source": {
+      "title": "NN/g: Recognition and Recall",
+      "url": "https://www.nngroup.com/articles/recognition-and-recall/"
+    }
+  },
+  {
+    "id": "ux.writing.error-message",
+    "subject": "ux",
+    "path": "界面文字",
+    "goal": "出错提示要放在出错处，说清怎么改，不怪用户。",
+    "type": "choice",
+    "front": "注册时密码不合要求，页面顶部只显示一行「输入非法」。\n\n换成哪条最好？",
+    "options": [
+      "顶部改成红字「密码错误！」",
+      "弹窗写「错误代码 E1023」",
+      "清空密码框，请重新输入",
+      "框下写「至少 8 位含数字」"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "只说错了，没说哪里错、怎么改。",
+      "错误代码用户看不懂，也不知道怎么改。",
+      "清掉了用户填的内容，还没说哪里不对。",
+      null
+    ],
+    "explain": "出错提示（Error Message）要放在出错的地方旁边，用好懂的话说清怎么改，不用「非法」「无效」这类怪用户的词。",
+    "apply": "写清怎么改，保留用户已经填好的内容。",
+    "source": {
+      "title": "NN/g: Error-Message Guidelines",
+      "url": "https://www.nngroup.com/articles/error-message-guidelines/"
+    }
+  },
+  {
+    "id": "ux.heuristic.real-world",
+    "subject": "ux",
+    "path": "可用性原则",
+    "goal": "界面用用户熟悉的词，不用内部行话。",
+    "type": "choice",
+    "front": "快递 App 的物流状态写着「已至分拨中心，待二次分拣」。很多人看不懂，转头去问客服。\n\n这违背了哪条可用性原则？",
+    "options": [
+      "系统状态可见",
+      "一致性与标准",
+      "贴近现实世界",
+      "识别而非回忆"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "状态已经显示了，问题是用词看不懂。",
+      "一致性讲同一个东西各处说法一致，这里是词本身太陌生。",
+      null,
+      "识别而非回忆讲把选项摆出来少让人记，这里不是记不住。"
+    ],
+    "explain": "贴近现实世界（Match Between the System and the Real World）：用用户熟悉的词和概念，不用内部行话。",
+    "apply": "写界面文字前，先弄清用户平时怎么称呼这件事。",
+    "source": {
+      "title": "NN/g: 10 Usability Heuristics",
+      "url": "https://www.nngroup.com/articles/ten-usability-heuristics/"
+    }
+  },
+  {
+    "id": "ux.perf.progress-10s",
+    "subject": "ux",
+    "path": "交互设计",
+    "goal": "超过约 10 秒的操作，要显示完成了百分之多少。",
+    "type": "concept",
+    "front": "导出一份年度账单要等半分钟左右，页面上只有一个一直在转的圈。\n\n等待超过多久，就该显示完成了百分之多少？",
+    "back": {
+      "title": "约 10 秒",
+      "term": "Response Time Limits",
+      "body": "0.1 秒内感觉即时响应；1 秒内思路不断；10 秒是集中注意力的极限。",
+      "example": "导出时显示「已完成 40%，还剩约 20 秒」。"
+    },
+    "apply": "超过 10 秒的操作显示百分比；算不出总量时，显示已经处理了多少。",
+    "source": {
+      "title": "NN/g: Response Times: The 3 Important Limits",
+      "url": "https://www.nngroup.com/articles/response-times-3-important-limits/"
+    }
+  },
+  {
+    "id": "ux.pattern.progressive-disclosure",
+    "subject": "ux",
+    "path": "交互设计",
+    "goal": "把高级、少用的功能收到第二层。",
+    "type": "choice",
+    "front": "修图 App 一打开就是 30 个调节滑块。新手不知道从哪下手，常把参数调乱。\n\n最该怎么改？",
+    "options": [
+      "把 30 个滑块按名称排好序",
+      "每个滑块旁加一行文字说明",
+      "常用项放外面，其余收起来",
+      "滑块做小一点，一屏放下全部"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "排好序还是 30 个，新手照样无从下手。",
+      "说明一多，屏幕更挤。",
+      null,
+      "全部挤在一屏，更容易调乱。"
+    ],
+    "explain": "渐进披露（Progressive Disclosure）：把高级或少用的功能收进第二层，界面更好学，也更少出错。",
+    "apply": "首屏只放大多数人要用的功能，其余的等用户点了再显示。",
+    "source": {
+      "title": "NN/g: Progressive Disclosure",
+      "url": "https://www.nngroup.com/articles/progressive-disclosure/"
+    }
+  },
+  {
+    "id": "ux.a11y.touch-target",
+    "subject": "ux",
+    "path": "交互设计",
+    "goal": "记住手机可点区域的最小尺寸：48dp。",
+    "type": "concept",
+    "front": "一排小图标挨得很近，手指一点常碰到旁边那个。\n\n安卓建议每个可点区域至少多大？",
+    "back": {
+      "title": "48×48dp",
+      "term": "Touch Target Size",
+      "body": "安卓建议可点区域至少 48×48dp，约 9 毫米见方，间隔 8dp 以上。",
+      "example": "图标只画 24dp，四周加透明边距，凑够 48dp 的可点范围。"
+    },
+    "apply": "可点区域做到 48dp 见方，图标小就加边距补足。",
+    "source": {
+      "title": "Android 无障碍帮助：触摸目标大小",
+      "url": "https://support.google.com/accessibility/android/answer/7101858"
+    }
+  },
+  {
+    "id": "ux.writing.scannable",
+    "subject": "ux",
+    "path": "界面文字",
+    "goal": "用户扫读不细读，文字要写成能扫的样子。",
+    "type": "choice",
+    "front": "活动规则挤成一整段，有六百多字。客服每天都在回答规则里写过的问题。\n\n最该怎么改？",
+    "options": [
+      "小标题加列表，结论先说",
+      "把正文字号调大，更醒目",
+      "页首加一句「请仔细阅读」",
+      "把整段原文截成一张图片"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "字大了还是一整段，扫不到重点。",
+      "用户本来就不细读，加提醒也没用。",
+      "截成图片照样是一大段字，还搜不到。"
+    ],
+    "explain": "扫读（Scanning）：NN/g 1997 年的研究里，79% 的测试用户总是扫读新页面，只有 16% 逐字读。",
+    "apply": "突出关键词，一段只讲一个意思，结论放最前。",
+    "source": {
+      "title": "NN/g: How Users Read on the Web",
+      "url": "https://www.nngroup.com/articles/how-users-read-on-the-web/"
+    }
+  },
+  {
+    "id": "ux.heuristic.flexibility",
+    "subject": "ux",
+    "path": "可用性原则",
+    "goal": "给熟手加快捷方式，新手照常用菜单。",
+    "type": "choice",
+    "front": "读书 App 里，熟手双击文字就能直接划线；新手照常长按，再从菜单里选「划线」。\n\n这体现了哪条可用性原则？",
+    "options": [
+      "识别而非回忆",
+      "灵活性与效率",
+      "一致性与标准",
+      "用户控制与自由"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "识别而非回忆讲把选项摆出来少让人记，快捷方式反而要记。",
+      null,
+      "一致性讲同类操作处处统一，这里是给熟手多一条路。",
+      "控制与自由讲能撤销、能退出，这里是更快完成。"
+    ],
+    "explain": "灵活性与效率（Flexibility and Efficiency of Use）：给熟手准备快捷方式，新手看不到，也不碍事。",
+    "apply": "常用操作加快捷手势或快捷键，保留原来的菜单入口。",
+    "source": {
+      "title": "NN/g: 10 Usability Heuristics",
+      "url": "https://www.nngroup.com/articles/ten-usability-heuristics/"
+    }
+  },
+  {
+    "id": "ux.attention.banner-blindness",
+    "subject": "ux",
+    "path": "交互设计",
+    "goal": "重要内容别做得像广告。",
+    "type": "choice",
+    "front": "银行 App 把「账户安全升级」的通知做成首页顶部一张色彩鲜艳的轮播大图。不少用户说从没注意到。\n\n这是哪种现象？",
+    "options": [
+      "孤立效应",
+      "系列位置效应",
+      "横幅盲区",
+      "美即好用效应"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "孤立效应说显眼的东西更容易被记住，这里显眼反而被忽略。",
+      "系列位置效应讲一串内容里头尾记得牢，这里放在最前面也没人看。",
+      null,
+      "美即好用效应讲好看让人觉得好用，跟被当成广告忽略无关。"
+    ],
+    "explain": "横幅盲区（Banner Blindness）：用户已经习惯忽略长得像广告、挨着广告或放在广告常见位置的内容。",
+    "apply": "重要通知做成正文的样子，放进内容里，别做成广告图。",
+    "source": {
+      "title": "NN/g: Banner Blindness Revisited",
+      "url": "https://www.nngroup.com/articles/banner-blindness-old-and-new-findings/"
+    }
+  }
+]

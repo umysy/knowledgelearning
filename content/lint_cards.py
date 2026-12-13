@@ -227,6 +227,21 @@ def text_errors(card):
     return out
 
 
+BRANDS = ("12306", "微信", "支付宝", "淘宝", "天猫", "京东", "拼多多", "美团", "饿了么", "抖音", "快手", "小红书", "B站", "哔哩哔哩", "知乎", "微博", "滴滴", "高德", "百度", "QQ", "钉钉", "飞书", "网易云")
+CN_DIGITS = str.maketrans("0123456789", "零一二三四五六七八九")
+
+
+def shared_run(a, b):
+    """a 里最长的、也出现在 b 里的连续片段有几个字。"""
+    best = 0
+    for i in range(len(a)):
+        j = i + best + 1
+        while j <= len(a) and a[i:j] in b:
+            best = j - i
+            j += 1
+    return best
+
+
 def warnings(card):
     w = []
     if card.get("type") == "choice":
@@ -237,10 +252,15 @@ def warnings(card):
             w.append(f"正确选项最长 {lens}，确认不是靠长度能猜出来")
         if lens[ans] < min(others):
             w.append(f"正确选项最短 {lens}，确认不是靠长度能猜出来")
-        stem = re.sub(r"[，。？！「」、\s]", "", card.get("front", ""))
-        hits = [o for o in opts if len(o) >= 2 and any(o[i:i + 2] in stem for i in range(len(o) - 1))]
-        if hits == [opts[ans]]:
-            w.append(f"只有正确选项「{opts[ans]}」和题干有相同的词，确认不是靠字面呼应猜出来")
+        flat = lambda t: re.sub(r"[，。？！「」、\s]", "", t).translate(CN_DIGITS)
+        runs = [shared_run(flat(o), flat(card.get("front", ""))) for o in opts]
+        rest = max(r for j, r in enumerate(runs) if j != ans)
+        if runs[ans] >= 3 and runs[ans] >= rest + 2:
+            w.append(f"正确选项「{opts[ans]}」和题干字面重合最多（连续 {runs[ans]} 字相同，其他选项最多 {rest} 字），确认不是靠字面呼应猜出来")
+    scene = card.get("front", "") + (card.get("back") or {}).get("example", "")
+    named = [b for b in BRANDS if b in scene]
+    if named:
+        w.append(f"情景提到真实产品「{'、'.join(named)}」，确认写的是它真有的样子，没把虚构的毛病安在它身上")
     if card.get("type") == "ab":
         for side in ("a", "b"):
             if ";" in card["mock"][side].strip().rstrip(";"):
@@ -380,6 +400,11 @@ def library_checks(cards):
     longest = sum(1 for c in choice if len(c["options"][c["answer"]]) >= max(len(o) for o in c["options"]))
     if len(choice) >= 12 and longest / len(choice) > 0.4:
         warn.append(f"{longest}/{len(choice)} 道选择题的正确选项是最长的（含并列），读者会学会挑最长的")
+    right = Counter(c["options"][c["answer"]] for c in choice)
+    wrong = Counter(o for c in choice for j, o in enumerate(c["options"]) if j != c["answer"])
+    for o, n in wrong.items():
+        if n >= 4 * max(1, right[o]):
+            warn.append(f"「{o}」当了 {n} 次错误选项、{right[o]} 次正确答案，读者会学会排除它；换成更接近的干扰项")
     ab = Counter(c.get("answer") for c in cards if c.get("type") == "ab")
     if sum(ab.values()) >= 6 and max(ab.values()) / sum(ab.values()) > 0.65:
         warn.append(f"AB 卡好图位置不均 {dict(ab)}")

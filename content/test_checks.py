@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_polish as P  # noqa: E402
 import lint_cards as L  # noqa: E402
-from arrange_answers import move  # noqa: E402
+from arrange_answers import move, renumber  # noqa: E402
 
 URL = "https://example.org/doherty"
 RAW = "Provide system feedback within 400 ms in order to keep users' attention. 用户等待时给一点事做，会觉得时间过得快很多很多很多。"
@@ -148,6 +148,12 @@ class LibraryAndMockTest(unittest.TestCase):
         _, warn = L.library_checks(cards)
         self.assertTrue(any("答案位置不均" in x for x in warn))
 
+    def test_overused_distractor_is_flagged(self):
+        cards = [dict(CHOICE, id=f"ui.t.c{i}") for i in range(4)]
+        wrong = CHOICE["options"][(CHOICE["answer"] + 1) % 4]
+        _, warn = L.library_checks(cards)
+        self.assertTrue(any(f"「{wrong}」当了 4 次错误选项" in x for x in warn), warn)
+
     def test_ab_mock_must_be_a_template(self):
         ab = {"id": "ui.t.ab", "subject": "ui", "path": "x", "goal": "g", "type": "ab", "front": "哪个好？",
               "variable": "底色", "answer": "a", "term": "T", "explain": "e", "apply": "a", "source": {"title": "t", "url": URL},
@@ -167,6 +173,23 @@ class LibraryAndMockTest(unittest.TestCase):
                 L.MOCKS = old
 
 
+class EchoTest(unittest.TestCase):
+    def card(self, opts, ans):
+        return {"type": "choice", "front": "注册时手机号少输了一位。哪条出错提示写得最好？", "options": opts, "answer": ans}
+
+    def test_answer_echoing_the_stem_is_flagged(self):
+        w = L.warnings(self.card(["输入内容非法，请检查后重试", "错误代码 E1023", "号码少了 1 位，请补全", "哎呀，又手滑了吧～"], 2))
+        self.assertTrue(any("字面" in x for x in w), w)
+
+    def test_shared_words_in_every_option_pass(self):
+        w = L.warnings(self.card(["手机号格式不对", "手机号应为 11 位", "手机号输入有误", "请检查手机号"], 1))
+        self.assertFalse(any("字面" in x for x in w), w)
+
+    def test_real_brand_in_scene_is_flagged(self):
+        c = self.card(["甲", "乙", "丙", "丁"], 0)
+        c["front"] = "在 12306 买票，选完座位没有返回键。"
+        self.assertTrue(any("真实产品" in x for x in L.warnings(c)))
+
 class ArrangeTest(unittest.TestCase):
     def test_option_and_reason_move_together(self):
         c = copy.deepcopy(CHOICE)
@@ -177,6 +200,13 @@ class ArrangeTest(unittest.TestCase):
         self.assertEqual(why, dict(zip(c["options"], c["distractorWhy"])))
         self.assertIsNone(c["distractorWhy"][3])
 
+
+    def test_basis_index_follows_the_option(self):
+        card = {"options": ["对", "错1", "错2", "错3"], "answer": 0, "distractorWhy": [None, "一", "二", "三"]}
+        items = [{"field": "distractorWhy[1]"}, {"field": "explain"}]
+        renumber(items, move(card, 2))
+        self.assertEqual(card["distractorWhy"][int(items[0]["field"][-2])], "一")
+        self.assertEqual(items[1]["field"], "explain")
 
 class RealLibraryTest(unittest.TestCase):
     """正式卡片全部通过（不含依据检查：原文不入库，云端没有）。"""
