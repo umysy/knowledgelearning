@@ -34,17 +34,21 @@ sealed interface KCard {
     val source: Source
     val apply: String?
     val contested: Boolean
+    /** 依据没法核实时给读者的提醒；有它就显示「未经核实」。 */
+    val caveat: String?
 }
 
 data class ConceptCard(
     override val id: String, override val subject: Subject, override val path: String,
     override val source: Source, override val apply: String?, override val contested: Boolean,
+    override val caveat: String?,
     val front: String, val title: String, val term: String, val body: String, val example: String,
 ) : KCard
 
 data class ChoiceCard(
     override val id: String, override val subject: Subject, override val path: String,
     override val source: Source, override val apply: String?, override val contested: Boolean,
+    override val caveat: String?,
     val front: String, val options: List<String>, val answer: Int,
     val distractorWhy: List<String?>, val explain: String,
 ) : KCard
@@ -52,6 +56,7 @@ data class ChoiceCard(
 data class AbCard(
     override val id: String, override val subject: Subject, override val path: String,
     override val source: Source, override val apply: String?, override val contested: Boolean,
+    override val caveat: String?,
     val front: String, val answer: AbSide, val term: String, val explain: String,
 ) : KCard {
     fun mockAsset(side: AbSide) = "mocks/$id-${side.key}.png"
@@ -62,7 +67,8 @@ enum class AbSide(val key: String) { A("a"), B("b") }
 data class EggCard(
     override val id: String, override val subject: Subject, override val path: String,
     override val source: Source, override val apply: String?, override val contested: Boolean,
-    val title: String, val body: String, val insight: String, val caveat: String?,
+    override val caveat: String?,
+    val title: String, val body: String, val insight: String,
 ) : KCard
 
 /** 由卡片 JSON 文本解析出卡片库。格式不对直接抛异常：卡片数据在出卡时已经过检查脚本，这里出错说明打包出了问题。 */
@@ -86,22 +92,23 @@ object CardLibrary {
         val src = o["source"]!!.jsonObject
         val source = Source(s("title", src), s("url", src))
         val apply = opt("apply")
+        val caveat = opt("caveat")
         val contested = (o["contested"] as? JsonPrimitive)?.booleanOrNull ?: false
         return when (val type = s("type")) {
             "concept" -> {
                 val b = o["back"]!!.jsonObject
-                ConceptCard(id, subject, path, source, apply, contested, s("front"),
+                ConceptCard(id, subject, path, source, apply, contested, caveat, s("front"),
                     s("title", b), s("term", b), s("body", b), s("example", b))
             }
-            "choice" -> ChoiceCard(id, subject, path, source, apply, contested, s("front"),
+            "choice" -> ChoiceCard(id, subject, path, source, apply, contested, caveat, s("front"),
                 o["options"]!!.jsonArray.map { it.jsonPrimitive.content },
                 o["answer"]!!.jsonPrimitive.intOrNull ?: error("$id answer 不是数字"),
                 o["distractorWhy"]!!.jsonArray.map { if (it is JsonNull) null else it.jsonPrimitive.content },
                 s("explain"))
-            "ab" -> AbCard(id, subject, path, source, apply, contested, s("front"),
+            "ab" -> AbCard(id, subject, path, source, apply, contested, caveat, s("front"),
                 AbSide.entries.first { it.key == s("answer") }, s("term"), s("explain"))
-            "egg" -> EggCard(id, subject, path, source, apply, contested,
-                s("title"), s("body"), s("insight"), opt("caveat"))
+            "egg" -> EggCard(id, subject, path, source, apply, contested, caveat,
+                s("title"), s("body"), s("insight"))
             else -> error("$id 未知卡型 $type")
         }
     }

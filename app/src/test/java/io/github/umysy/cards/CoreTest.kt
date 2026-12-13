@@ -27,20 +27,23 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** 仓库里真实的卡片数据。 */
-fun realCards(): List<KCard> {
-    val dir = File(System.getProperty("contentDir") ?: "../content", "cards")
-    return CardLibrary.parse(dir.listFiles { f -> f.extension == "json" }!!.sorted().map { it.readText() })
-}
+fun cardFiles(): List<File> =
+    File(System.getProperty("contentDir") ?: "../content", "cards").listFiles { f -> f.extension == "json" }!!.sorted()
+
+fun realCards(): List<KCard> = CardLibrary.parse(cardFiles().map { it.readText() })
 
 fun concept(id: String, subject: Subject = Subject.PSY) =
-    ConceptCard(id, subject, "测试", Source("s", "u"), null, false, "正面$id", "标题", "Term", "定义", "例子")
+    ConceptCard(id, subject, "测试", Source("s", "u"), null, false, null, "正面$id", "标题", "Term", "定义", "例子")
 
-fun egg(id: String) = EggCard(id, Subject.EGG, "彩蛋", Source("s", "u"), null, false, "标题", "正文", "启示", null)
+fun egg(id: String) = EggCard(id, Subject.EGG, "彩蛋", Source("s", "u"), null, false, null, "标题", "正文", "启示")
 
 class CardLibraryTest {
     @Test fun parsesAllRealCards() {
         val cards = realCards()
-        assertEquals(30, cards.size)
+        // 卡片总数随出卡增长：和 JSON 文件里的卡数一致，说明一张都没漏解析
+        val raw = cardFiles().sumOf { Regex("\"id\"\\s*:").findAll(it.readText()).count() }
+        assertTrue(cards.size >= 30, "${cards.size}")
+        assertEquals(raw, cards.size)
         assertEquals(cards.size, cards.map { it.id }.toSet().size)
         assertTrue(cards.any { it is AbCard } && cards.any { it is EggCard })
     }
@@ -105,6 +108,19 @@ class FeedPlannerTest {
             .groupingBy { if (it is EggCard) "egg" else if (it.id.contains(".n.")) "new" else "due" }.eachCount()
         assertTrue(counts["new"]!! in 430..570 && counts["due"]!! in 230..370 && counts["egg"]!! in 140..260, "$counts")
     }
+
+    /** 500 张卡按学科分文件（每科 100 张排在一起），刷起来也要几个学科轮着出。 */
+    @Test fun subjectsInterleaveEvenWhenFilesAreGroupedBySubject() = runTest {
+        val subjects = listOf(Subject.PSY, Subject.LOGIC, Subject.UX, Subject.UI, Subject.AI)
+        val cards = subjects.flatMap { sub -> (1..100).map { concept("${sub.key}.t.$it", sub) } }
+        val s = Session(cards, InMemoryProgressStore(), Fsrs(fuzz = false), { Instant.parse("2026-12-12T08:00:00Z") }, Random(11))
+        s.start()
+        val seen = (1..150).map { s.current!!.subject.also { s.commit(Outcome.Rated(Grade.GOOD)) } }
+        seen.chunked(30).forEach { block ->
+            val counts = block.groupingBy { it }.eachCount()
+            assertTrue(counts.size == 5 && counts.values.all { it in 2..12 }, "每 30 张里五个学科都该出现且不偏科：$counts")
+        }
+    }
 }
 
 class SessionTest {
@@ -121,7 +137,8 @@ class SessionTest {
         val seen = mutableListOf<String>()
         repeat(Session.SKIP_GAP - 1) { seen += s.current!!.id; s.commit(Outcome.Rated(Grade.GOOD)) }
         assertFalse(first.id in seen, "跳过的卡不该马上回来")
-        assertEquals(first.id, s.current!!.id, "隔几张后跳过的卡应该回来")
+        val later = (1..cards.size).mapNotNull { s.current?.id?.also { s.commit(Outcome.Rated(Grade.GOOD)) } }
+        assertTrue(first.id in later, "隔几张后跳过的卡应该回来：$later")
     }
 
     @Test fun ratingRecordsReviewAndToastSaysWhen() = runTest {

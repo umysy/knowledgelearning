@@ -24,8 +24,10 @@ jobs:
           python-version: "3.12"
 
       - name: 检查卡片数据
-        # 原文摘录不入库，云端只检查格式、字数、泄题等，不检查溯源
-        run: python content/lint_cards.py content/cards/calibration.json && python content/lint_cards.py content/cards/pilot.json
+        # 全部正式卡片 + 检查脚本自己的测试。原文不入库，依据核对只在本地出卡时做
+        run: |
+          python content/lint_cards.py
+          python -m unittest discover -s content -p "test_*.py"
 
       - uses: actions/setup-java@v4
         with:

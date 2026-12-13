@@ -1,15 +1,29 @@
-"""卡片检查：数据格式 + 文字 + 出处 + 整批分布。
+"""卡片检查：数据格式、文字、依据、AB 图、全库分布。
 
-用法: python content/lint_cards.py content/cards/xxx.json [--sources content/sources]
-「错误」必须改到 0（退出码 1）；「警告」交给审题角色逐条确认。
-出处检查需要本地原文摘录目录（gitignore，不入库）；目录不存在时跳过。
+用法:
+  python content/lint_cards.py                      # 检查 content/cards/ 下的全部正式卡片
+  python content/lint_cards.py 某批.json ...         # 只看这几个文件（全库检查仍然带上正式卡片）
+  python content/lint_cards.py --require-sources    # 出卡时用：没有本地依据目录就报错
+
+「错误」必须改到 0（退出码 1）；「警告」每条都要在审题记录里写明处理结果。
+依据检查需要本地的 content/sources/（版权原因不入库）。云端没有这个目录，只跑其余检查。
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
+import unicodedata
 from collections import Counter
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from render_mocks import CSS, mock_sides  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent
+CARDS_DIR = ROOT / "cards"
+SOURCES = ROOT / "sources"
+MOCKS = ROOT / "mocks"
 
 SUBJECTS = {"psy", "logic", "ux", "ui", "ai", "egg"}
 TYPES = {"concept", "choice", "ab", "egg"}
@@ -41,10 +55,7 @@ AI_FLAVOR = [
     (r"贼|一抹黑|踩坑|拉扯|怼|一顿|打脸|穿帮|劝退|这波", "网络梗/方言"),
 ]
 
-# 卡面行话：换成大白话。
-JARGON = [
-    (r"被试|受试者", "行话，改成「参与者」"),
-]
+JARGON = [(r"被试|受试者", "行话，改成「参与者」")]
 
 # 这些学科的卡必须写 apply（怎么用）。
 APPLY_SUBJECTS = {"ux", "ui", "psy", "logic"}
@@ -53,16 +64,24 @@ APPLY_SUBJECTS = {"ux", "ui", "psy", "logic"}
 MAX_LEN = {
     "front": 70, "title": 20, "body": 80, "insight": 30, "caveat": 30,
     "explain": 50, "back.body": 40, "back.example": 40,
-    "distractorWhy": 30, "options": 15, "apply": 40,
+    "distractorWhy": 30, "options": 15, "apply": 40, "goal": 40,
 }
-
-# 数字出现在这些字段里时，必须能在原文摘录里找到（情景和例子里的数字可以自拟）。
-FACT_FIELDS = {"body", "back.body", "explain", "insight", "title", "caveat", "apply"}
 
 TEXT_FIELDS = ["front", "title", "body", "insight", "caveat", "explain", "apply"]
 
+# 讲事实的字段：每一段都要在依据清单里登记出处（例子可以登记成自拟情景），里面的数字要有着落。
+# 题干和选项是出题用的情景，可以自拟；caveat 是我们自己的提醒。
+FACT_FIELDS = {"back.body", "back.example", "explain", "apply", "body", "insight", "title", "distractorWhy"}
+
+# 数字连同单位一起看：「400 毫秒」改成「400 秒」也算事实变了。
+NUM_RE = re.compile(r"\d+(?:\.\d+)?(?:\s*(?:毫秒|ms|秒|分钟|小时|天|周|个月|年代|年|%|％|倍|px|dp|pt|°C|℃|岁|人|个|次|字|项|张|:1|：1))?")
+
+KINDS = {"quote", "derived", "scenario", "unverified"}
+COPY_RUN = 20  # 和原文连续相同的字数上限
+
 
 def texts(card):
+    """卡片上所有给人看的文字：(字段, 文字)。"""
     for f in TEXT_FIELDS:
         if isinstance(card.get(f), str):
             yield f, card[f]
@@ -74,15 +93,30 @@ def texts(card):
         if s:
             yield f"distractorWhy[{i}]", s
     for i, s in enumerate(card.get("options") or []):
-        yield f"options[{i}]", s
+        if isinstance(s, str):
+            yield f"options[{i}]", s
+
+
+def base(field):
+    return field.split("[")[0]
 
 
 def is_str(x):
     return isinstance(x, str) and x.strip() != ""
 
 
+def norm(s):
+    """比对原句用：全角半角统一、引号统一、去掉空白、小写。"""
+    s = unicodedata.normalize("NFKC", s).replace("­", "")
+    s = re.sub(r"[‘’′`]", "'", s)
+    s = re.sub(r"[“”″]", '"', s)
+    s = re.sub(r"[‐‑‒–—―]", "-", s)
+    return re.sub(r"\s+", "", s).lower()
+
+
+# ---------- 单张卡 ----------
+
 def schema(card):
-    """数据格式：缺字段、字段类型不对、答案越界。"""
     e = []
     cid = card.get("id", "")
     if not re.fullmatch(r"[a-z]+(\.[a-z0-9-]+)+", cid):
@@ -98,6 +132,8 @@ def schema(card):
         e.append("彩蛋卡的 type 和 subject 都必须是 egg")
     if not is_str(card.get("path")):
         e.append("缺 path（学科下的分类）")
+    if not is_str(card.get("goal")):
+        e.append("缺 goal：一句话写清「刷完这张卡，应该会什么」")
     src = card.get("source") or {}
     if not (is_str(src.get("title")) and is_str(src.get("url"))):
         e.append("source 必须有 title 和 url")
@@ -115,11 +151,11 @@ def schema(card):
     elif t == "choice":
         opts, ans, why = card.get("options"), card.get("answer"), card.get("distractorWhy")
         if not (isinstance(opts, list) and len(opts) == 4 and all(is_str(o) for o in opts)):
-            e.append("选择题必须有 4 个非空选项")
-            return e
+            return e + ["选择题必须有 4 个非空选项"]
+        if len(set(opts)) < 4:
+            e.append("选项有重复")
         if not (isinstance(ans, int) and 0 <= ans < 4):
-            e.append("answer 必须是 0–3 的下标")
-            return e
+            return e + ["answer 必须是 0–3 的下标"]
         if not (isinstance(why, list) and len(why) == 4):
             e.append("distractorWhy 必须和选项一一对应（4 项）")
         else:
@@ -132,8 +168,12 @@ def schema(card):
             e.append("缺 explain")
     elif t == "ab":
         mock = card.get("mock") or {}
-        if not (is_str(mock.get("a")) and is_str(mock.get("b"))):
-            e.append("AB 卡必须有 mock.a 和 mock.b")
+        if not (is_str(mock.get("html")) and is_str(mock.get("a")) and is_str(mock.get("b"))):
+            e.append("AB 卡的 mock 要有 html（共同的界面，变化处写 {{v}}）和 a、b 两个取值")
+        elif "{{v}}" not in mock["html"]:
+            e.append("mock.html 里没有 {{v}}：两张图要从同一段 HTML 生成")
+        elif mock["a"] == mock["b"]:
+            e.append("mock.a 和 mock.b 一样，两张图没有区别")
         if card.get("answer") not in ("a", "b"):
             e.append("AB 卡 answer 必须是 \"a\" 或 \"b\"")
         for f in ("variable", "term", "explain"):
@@ -148,16 +188,19 @@ def schema(card):
 
 def text_errors(card):
     out = []
-    for field, s in texts(card):
-        for pat, why in TRANSLATIONESE + AI_FLAVOR + JARGON:
-            for m in re.finditer(pat, s):
-                out.append(f"{field}: 「{m.group(0)}」{why}")
-        limit = MAX_LEN.get(field.split("[")[0])
+    for field, s in list(texts(card)) + [("goal", card.get("goal", ""))]:
+        if field != "goal":
+            for pat, why in TRANSLATIONESE + AI_FLAVOR + JARGON:
+                for m in re.finditer(pat, s):
+                    out.append(f"{field}: 「{m.group(0)}」{why}")
+        limit = MAX_LEN.get(base(field))
         if limit and card.get("contested"):
             limit = int(limit * 1.5)
         n = len(re.sub(r"（[A-Za-z][^）]*）", "", s))
         if limit and n > limit:
             out.append(f"{field}: {n} 字，超过上限 {limit}")
+        if field == "goal":
+            continue
         for clause in re.split(r"[，。；：！？、\n]", s):
             if clause.count("的") >= 3:
                 out.append(f"{field}: 一个分句里 3 个以上「的」：{clause}")
@@ -168,7 +211,7 @@ def text_errors(card):
         out.append("front: 以「吗？」结尾的是非题")
     if card.get("type") == "choice" and not re.search(r"（[A-Za-z]", card.get("explain", "")):
         out.append("explain: 专业名词首次出现要附英文，格式「中文（English）」")
-    if card.get("type") == "choice" and isinstance(card.get("answer"), int):
+    if card.get("type") == "choice":
         m = re.search(r"哪(?:种|条|个|一项)([^？]{1,6})？\s*$", front)
         if m:
             kind = m.group(1)
@@ -186,90 +229,222 @@ def text_errors(card):
 
 def warnings(card):
     w = []
-    if card.get("type") == "choice" and isinstance(card.get("answer"), int):
-        lens = [len(o) for o in card["options"]]
-        ans = card["answer"]
-        if lens[ans] > max(l for j, l in enumerate(lens) if j != ans):
+    if card.get("type") == "choice":
+        opts, ans = card["options"], card["answer"]
+        lens = [len(o) for o in opts]
+        others = [l for j, l in enumerate(lens) if j != ans]
+        if lens[ans] > max(others):
             w.append(f"正确选项最长 {lens}，确认不是靠长度能猜出来")
+        if lens[ans] < min(others):
+            w.append(f"正确选项最短 {lens}，确认不是靠长度能猜出来")
+        stem = re.sub(r"[，。？！「」、\s]", "", card.get("front", ""))
+        hits = [o for o in opts if len(o) >= 2 and any(o[i:i + 2] in stem for i in range(len(o) - 1))]
+        if hits == [opts[ans]]:
+            w.append(f"只有正确选项「{opts[ans]}」和题干有相同的词，确认不是靠字面呼应猜出来")
+    if card.get("type") == "ab":
+        for side in ("a", "b"):
+            if ";" in card["mock"][side].strip().rstrip(";"):
+                w.append(f"mock.{side} 改了不止一个样式（{card['mock'][side]}），确认 variable 写的就是这几项合起来")
+                break
     return w
 
 
-def load_sources(d):
-    blocks = []
-    for f in sorted(Path(d).glob("**/*.md")):
-        txt = f.read_text(encoding="utf-8")
-        blocks += [b for b in re.split(r"\n(?=## )", txt) if b.strip()]
-    return blocks
+# ---------- 依据 ----------
+
+def load_raw():
+    """本地抓取的原文：url → 正文。由 content/fetch_source.py 写入 content/sources/raw/。"""
+    out = {}
+    for f in (SOURCES / "raw").glob("*.txt"):
+        head, _, body = f.read_text(encoding="utf-8").partition("\n\n")
+        meta = dict(line.split(": ", 1) for line in head.splitlines() if ": " in line)
+        out[meta.get("URL", "")] = (norm(body), meta)
+    return out
 
 
-def source_checks(card, blocks):
+def load_basis():
+    out = {}
+    for f in (SOURCES / "basis").glob("*.json"):
+        for cid, items in json.loads(f.read_text(encoding="utf-8")).items():
+            out[cid] = items
+    return out
+
+
+def raw_for(url, raw):
+    if url.startswith("docs/") or url.startswith(".claude/"):
+        p = ROOT.parent / url
+        return (norm(p.read_text(encoding="utf-8")), {"Via": "repo"}) if p.exists() else None
+    return raw.get(url)
+
+
+def basis_checks(card, items, raw):
     err, warn = [], []
-    url = (card.get("source") or {}).get("url", "")
-    if url.startswith("docs/"):  # 项目内文档作出处
-        return err, warn
-    block = "\n".join(b for b in blocks if url and url in b)  # 同一出处可能摘在多个文件里
-    if not block:
-        return [f"出处 {url} 在原文摘录里找不到，先摘录再出卡"], warn
-    heads = [b.split("\n", 1)[0] for b in blocks if url in b]
-    if any(re.search(r"未抓取|需核实", h) for h in heads) and not card.get("caveat"):
-        err.append("出处摘录标着「未抓取/需核实」，卡上必须有 caveat")
-    for field, s in texts(card):
-        if field.split("[")[0] not in FACT_FIELDS:
+    if not items:
+        return ["依据清单里没有这张卡（content/sources/basis/）"], warn
+    fields = dict(texts(card))
+    covered = Counter()
+    nums_ok = {}  # 字段 → 有出处支撑的数字
+    bodies = set()  # 用到的原文，最后统一查照抄
+    for i, it in enumerate(items):
+        tag = f"依据[{i}]"
+        kind, field, claim = it.get("kind"), it.get("field", ""), it.get("claim", "")
+        if kind not in KINDS:
+            err.append(f"{tag} kind 必须是 {sorted(KINDS)} 之一")
             continue
-        for num in re.findall(r"\d+(?:\.\d+)?", s):
-            if num not in block:
-                warn.append(f"{field}: 数字 {num} 在出处摘录里找不到")
+        if field not in fields:
+            err.append(f"{tag} 字段 {field} 不存在")
+            continue
+        if not is_str(claim) or norm(claim) not in norm(fields[field]):
+            err.append(f"{tag} claim 不是 {field} 里的原话：{claim}")
+            continue
+        covered[base(field) if base(field) != "distractorWhy" else field] += 1
+        if kind == "unverified":
+            if not is_str(card.get("caveat")):
+                err.append(f"{tag} 标了未核实，卡上必须有 caveat 告诉读者")
+            nums_ok.setdefault(field, set()).update(re.findall(r"\d+(?:\.\d+)?", claim))
+            continue
+        if kind == "scenario":  # 自拟的情景，数字也是编的
+            nums_ok.setdefault(field, set()).update(re.findall(r"\d+(?:\.\d+)?", claim))
+            continue
+        url, quote = it.get("url", ""), it.get("quote", "")
+        if not (is_str(url) and is_str(quote)):
+            err.append(f"{tag} {kind} 要写 url 和 quote（原文里的原句）")
+            continue
+        r = raw_for(url, raw)
+        if r is None:
+            err.append(f"{tag} 没抓过这个网址的原文，先运行 python content/fetch_source.py {url}")
+            continue
+        body, meta = r
+        if norm(quote) not in body:
+            err.append(f"{tag} quote 在抓下来的原文里找不到：{quote[:60]}")
+            continue
+        if meta.get("Via") == "manual":
+            warn.append(f"{tag} 原文是人工保存的（{url}），确认来源可靠")
+        if kind == "derived" and not is_str(it.get("how")):
+            err.append(f"{tag} derived 要写 how：怎么从原句推出这句话")
+        qd = set(re.findall(r"\d+(?:\.\d+)?", quote + (it.get("how", "") if kind == "derived" else "")))
+        nums_ok.setdefault(field, set()).update(n for n in re.findall(r"\d+(?:\.\d+)?", claim) if n in qd)
+        bodies.add(url)
+    for field, s in fields.items():
+        t = norm(re.sub(r"（[A-Za-z][^）]*）", "", s))  # 英文术语附注本来就和原文一样
+        hit = next((u for u in bodies for k in range(max(0, len(t) - COPY_RUN + 1)) if t[k:k + COPY_RUN] in raw_for(u, raw)[0]), None)
+        if hit:
+            err.append(f"{field}: 有连续 {COPY_RUN} 字和原文相同（{hit}），用自己的话写")
+        if base(field) not in FACT_FIELDS:
+            continue
+        key = base(field) if base(field) != "distractorWhy" else field
+        # 误选理由多是针对这道题的推理，交给独立审题；里面有数字时仍要有出处（下面的数字检查）
+        if not covered[key] and base(field) != "distractorWhy":
+            err.append(f"{field} 讲的是事实，依据清单里没有对应条目")
+        for n in re.findall(r"\d+(?:\.\d+)?", s):
+            if n not in nums_ok.get(field, set()):
+                err.append(f"{field}: 数字 {n} 没有原句支撑（依据清单里要有含这个数字的 quote）")
     return err, warn
 
 
-def batch_warnings(cards):
-    w = []
-    pos = Counter(c["answer"] for c in cards if c.get("type") == "choice" and isinstance(c.get("answer"), int))
-    n = sum(pos.values())
-    if n >= 8 and max(pos.values()) / n > 0.4:
-        w.append(f"选择题答案位置分布不均 {dict(sorted(pos.items()))}")
-    ab = Counter(c.get("answer") for c in cards if c.get("type") == "ab")
-    m = sum(ab.values())
-    if m >= 4 and max(ab.values()) / m > 0.7:
-        w.append(f"AB 卡好图位置分布不均 {dict(ab)}")
-    subs = [c.get("subject") for c in cards]
+# ---------- AB 图 ----------
+
+def mock_checks(card, stamps, css=CSS):
+    err = []
+    sides = mock_sides(card["mock"])
+    for side, html in sides.items():
+        name = f"{card['id']}-{side}.png"
+        if not (MOCKS / name).exists():
+            err.append(f"缺图 content/mocks/{name}，运行 python content/render_mocks.py")
+        elif stamps.get(name) != hashlib.sha256((css + html).encode()).hexdigest()[:16]:
+            err.append(f"图 {name} 和 mock 对不上（改过 HTML 没重新出图），运行 python content/render_mocks.py")
+    return err
+
+
+# ---------- 全库 ----------
+
+def bigrams(s):
+    s = re.sub(r"[^\w]", "", s)
+    return {s[i:i + 2] for i in range(len(s) - 1)}
+
+
+def library_checks(cards):
+    err, warn = [], []
     dup = [k for k, v in Counter(c.get("id") for c in cards).items() if v > 1]
     if dup:
-        w.append(f"id 重复：{dup}")
-    return w, subs
+        err.append(f"id 重复：{dup}")
+    goals = [(c["id"], bigrams(c.get("goal", ""))) for c in cards if c.get("goal")]
+    for i in range(len(goals)):
+        for j in range(i + 1, len(goals)):
+            a, b = goals[i][1], goals[j][1]
+            if a and b and len(a & b) / len(a | b) >= 0.5:
+                warn.append(f"考点相近：{goals[i][0]} 和 {goals[j][0]}，确认考的不是同一件事")
+    choice = [c for c in cards if c.get("type") == "choice"]
+    pos = Counter(c["answer"] for c in choice)
+    if len(choice) >= 12 and max(pos.values()) / len(choice) > 0.35:
+        warn.append(f"选择题答案位置不均 {dict(sorted(pos.items()))}，运行 python content/arrange_answers.py")
+    longest = sum(1 for c in choice if len(c["options"][c["answer"]]) >= max(len(o) for o in c["options"]))
+    if len(choice) >= 12 and longest / len(choice) > 0.4:
+        warn.append(f"{longest}/{len(choice)} 道选择题的正确选项是最长的（含并列），读者会学会挑最长的")
+    ab = Counter(c.get("answer") for c in cards if c.get("type") == "ab")
+    if sum(ab.values()) >= 6 and max(ab.values()) / sum(ab.values()) > 0.65:
+        warn.append(f"AB 卡好图位置不均 {dict(ab)}")
+    return err, warn
+
+
+def load_cards(path):
+    return [(path, c) for c in json.loads(path.read_text(encoding="utf-8"))]
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cards")
-    ap.add_argument("--sources", default="content/sources")
+    ap.add_argument("files", nargs="*", type=Path, help="只报告这些文件；默认 content/cards/ 全部")
+    ap.add_argument("--require-sources", action="store_true", help="没有本地依据目录就报错")
     a = ap.parse_args()
-    cards = json.loads(Path(a.cards).read_text(encoding="utf-8"))
-    blocks = load_sources(a.sources) if Path(a.sources).is_dir() else None
-    n_err = n_warn = 0
-    for c in cards:
-        cid = c.get("id", "?")
-        errs = schema(c)
-        if not errs:
-            errs += text_errors(c)
-        warns = warnings(c) if not errs else []
-        if blocks is not None and not schema(c):
-            se, sw = source_checks(c, blocks)
-            errs += se
-            warns += sw
-        for p in errs:
-            print(f"错误  {cid}  {p}")
-        for p in warns:
-            print(f"警告  {cid}  {p}")
-        n_err += len(errs)
-        n_warn += len(warns)
-    bw, _ = batch_warnings(cards)
-    for p in bw:
-        print(f"警告  整批  {p}")
-    n_warn += len(bw)
-    if blocks is None:
-        print(f"（没有找到原文摘录目录 {a.sources}，跳过出处检查）")
-    print(f"\n{len(cards)} 张卡，{n_err} 个错误，{n_warn} 个警告")
+
+    formal = sorted(CARDS_DIR.glob("*.json"))
+    targets = [p.resolve() for p in a.files] or formal
+    pool = {p.resolve(): load_cards(p) for p in set(formal) | set(targets)}
+    have_sources = (SOURCES / "basis").is_dir()
+    if a.require_sources and not have_sources:
+        print("错误  没有 content/sources/basis/，出卡时必须有依据清单")
+        return 1
+    raw, basis = (load_raw(), load_basis()) if have_sources else ({}, {})
+    stamps_file = MOCKS / "hashes.json"
+    stamps = json.loads(stamps_file.read_text(encoding="utf-8")) if stamps_file.exists() else {}
+    n_err = n_warn = n_cards = 0
+
+    def report(level, who, msg):
+        nonlocal n_err, n_warn
+        print(f"{level}  {who}  {msg}")
+        if level == "错误":
+            n_err += 1
+        else:
+            n_warn += 1
+
+    for path in targets:
+        for _, c in pool[path]:
+            n_cards += 1
+            cid = c.get("id", "?")
+            errs = schema(c)
+            warns = []
+            if not errs:
+                errs += text_errors(c)
+                warns += warnings(c)
+                if c["type"] == "ab":
+                    errs += mock_checks(c, stamps, CSS)
+                if have_sources:
+                    be, bw = basis_checks(c, basis.get(cid), raw)
+                    errs += be
+                    warns += bw
+            for m in errs:
+                report("错误", cid, m)
+            for m in warns:
+                report("警告", cid, m)
+
+    everything = [c for cards in pool.values() for _, c in cards]
+    le, lw = library_checks([c for c in everything if not schema(c)])
+    for m in le:
+        report("错误", "全库", m)
+    for m in lw:
+        report("警告", "全库", m)
+    if not have_sources:
+        print("（没有本地依据目录 content/sources/basis/，跳过依据检查）")
+    print(f"\n检查 {n_cards} 张卡（全库 {len(everything)} 张），{n_err} 个错误，{n_warn} 个警告")
     return 1 if n_err else 0
 
 

@@ -3,6 +3,7 @@
     "id": "psy.bias.confirmation",
     "subject": "psy",
     "path": "认知偏差",
+    "goal": "认出只留意符合自己看法的信息。",
     "type": "choice",
     "front": "你觉得新同事不好相处。之后他每次没回消息你都注意到了，他帮你带饭你却没放在心上。\n\n这是哪种心理现象？",
     "options": [
@@ -29,6 +30,7 @@
     "id": "psy.thinking.functional-fixedness",
     "subject": "psy",
     "path": "问题解决",
+    "goal": "认出只按原用途看东西的思维障碍。",
     "type": "concept",
     "front": "想开瓶啤酒，找不到开瓶器，桌上就有把勺子，你却一直没想到能用它撬开。\n\n这种思维障碍叫什么？",
     "back": {
@@ -47,6 +49,7 @@
     "id": "logic.formal.denying-antecedent",
     "subject": "logic",
     "path": "演绎推理",
+    "goal": "认出从「不是 P」推出「不是 Q」的错误。",
     "type": "choice",
     "front": "「如果你是老师，就有工作。你不是老师，所以没有工作。」\n\n哪项判断准确？",
     "options": [
@@ -73,6 +76,7 @@
     "id": "logic.fallacy.slippery-slope",
     "subject": "logic",
     "path": "逻辑谬误",
+    "goal": "认出没有证据的连锁坏结果推论。",
     "type": "concept",
     "front": "「今天允许学生带手机进教室，明天就有人上课打游戏，后天全班成绩都会垮。」\n\n这种论证方式叫什么？",
     "back": {
@@ -91,6 +95,7 @@
     "id": "ux.law.fitts",
     "subject": "ux",
     "path": "Laws of UX",
+    "goal": "知道按钮越大越近越好点中。",
     "type": "choice",
     "front": "外卖 App 的「去结算」按钮做得很小，很多人要点两三次才点中。\n\n这跟哪条 UX 定律有关？",
     "options": [
@@ -117,6 +122,7 @@
     "id": "ux.heuristic.system-status",
     "subject": "ux",
     "path": "可用性原则",
+    "goal": "操作后要及时告诉用户系统在干什么。",
     "type": "concept",
     "front": "点了「提交订单」，页面一点反应也没有。不知道成功没有，又点了一次，结果下了两单。\n\n这违背了哪条可用性原则？",
     "back": {
@@ -135,12 +141,14 @@
     "id": "ui.emphasis.von-restorff",
     "subject": "ui",
     "path": "视觉层级",
+    "goal": "让最重要的操作和其他元素区分开。",
     "type": "ab",
     "front": "「确认支付」是这个页面最重要的操作。哪个设计更好？",
     "variable": "「确认支付」是否和其他按钮区分开（尺寸、位置相同）",
     "mock": {
-      "a": "<div class='mock' style='font-size:11px'><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>取消</div><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>改地址</div><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;background:#222;border:1px solid #222;color:#fff;font-weight:600'>确认支付</div></div>",
-      "b": "<div class='mock' style='font-size:11px'><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>取消</div><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>改地址</div><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>确认支付</div></div>"
+      "html": "<div class='mock' style='font-size:11px'><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>取消</div><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>改地址</div><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;{{v}}'>确认支付</div></div>",
+      "a": "background:#222;border:1px solid #222;color:#fff;font-weight:600",
+      "b": "border:1px solid #bbb;color:#333"
     },
     "answer": "a",
     "term": "Von Restorff Effect",
@@ -155,6 +163,7 @@
     "id": "ui.layout.common-region",
     "subject": "ui",
     "path": "分组",
+    "goal": "用边框或底色把一组元素圈起来。",
     "type": "choice",
     "front": "设置页有十几个开关，显得很乱。间距没动，只给每组加块浅灰底色，就清楚多了。\n\n这用的是哪条设计规律？",
     "options": [
@@ -181,6 +190,7 @@
     "id": "ai.term.hallucination",
     "subject": "ai",
     "path": "AI 协作",
+    "goal": "知道 AI 会把编造的内容当事实说。",
     "type": "concept",
     "front": "你让 AI 列几篇参考文献，标题、作者、期刊都像模像样，一查才发现根本不存在。\n\n这种现象叫什么？",
     "back": {
@@ -198,6 +208,7 @@
     "id": "egg.memory.peak-end",
     "subject": "egg",
     "path": "心理学 × UX",
+    "goal": "知道人对经历的评价看峰值和结尾。",
     "type": "egg",
     "title": "多受 30 秒罪，人反而更愿意再来一次",
     "body": "1993 年有个实验：参与者先把一只手放进 14 °C 冷水泡 60 秒；再换只手，泡 60 秒后多泡 30 秒，水温升到 15 °C。他们更愿意重来后一种。",

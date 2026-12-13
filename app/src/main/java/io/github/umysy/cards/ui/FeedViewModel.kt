@@ -85,11 +85,16 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
 
     var ui by mutableStateOf(FeedUi()); private set
     private var toastId = 0L
+    /** 去回看之前，当前卡翻没翻面、选了什么、点了什么评分。回来时原样恢复。 */
+    private var currentState: FeedUi? = null
+    /** 正在保存上一张：这期间再滑一次不能把同一张卡记两遍。 */
+    private var committing = false
 
     init { viewModelScope.launch { session.start(); show() } }
 
     val progress: Map<String, CardProgress> get() = session.progress
     val cards: List<KCard> get() = session.cards
+    internal val historySize get() = session.history.size
 
     override fun flip() { if (ui.peek == null && (ui.card is ConceptCard || ui.card is EggCard)) ui = ui.copy(flipped = true) }
 
@@ -104,7 +109,8 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
     }
 
     override fun next() {
-        ui.peek?.let { p -> if (p < session.history.lastIndex) showPeek(p + 1) else show(); return }
+        ui.peek?.let { p -> if (p < session.history.lastIndex) showPeek(p + 1) else backToCurrent(); return }
+        if (committing) return
         val card = ui.card ?: return
         val outcome = when (card) {
             is ConceptCard -> if (ui.flipped) Outcome.Rated(ui.grade) else Outcome.Skipped
@@ -112,20 +118,31 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
             is AbCard -> ui.picked?.let { Outcome.Answered(it == card.answer.key, it) } ?: Outcome.Skipped
             is EggCard -> Outcome.Read
         }
-        viewModelScope.launch { val msg = session.commit(outcome); show(); toast(msg) }
+        committing = true
+        viewModelScope.launch {
+            try { val msg = session.commit(outcome); show(); toast(msg) } finally { committing = false }
+        }
     }
 
     override fun back() {
         val p = ui.peek
         when {
             p == null && session.history.isEmpty() -> toast("这是第一张")
-            p == null -> showPeek(session.history.lastIndex)
+            p == null -> { currentState = ui; showPeek(session.history.lastIndex) }
             p > 0 -> showPeek(p - 1)
             else -> toast("没有更早的了")
         }
     }
 
-    override fun exitPeek() = show()
+    override fun exitPeek() = backToCurrent()
+
+    private fun backToCurrent() {
+        val saved = currentState?.takeIf { it.card?.id == session.current?.id }
+        if (saved == null) { show(); return }
+        currentState = null
+        val p = saved.card?.let { session.progress[it.id] }
+        ui = saved.copy(starred = p?.starred == true, flagged = p?.flagged == true, toast = ui.toast)
+    }
 
     override fun toggleStar() {
         val id = ui.card?.id ?: return
@@ -163,6 +180,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
     }
 
     private fun show() {
+        currentState = null
         val c = session.current
         val p = c?.let { session.progress[it.id] }
         ui = FeedUi(

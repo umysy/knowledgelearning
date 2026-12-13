@@ -41,6 +41,10 @@ interface ProgressStore {
     suspend fun put(p: CardProgress)
     suspend fun addLog(r: ReviewRecord): Long
     suspend fun updateLog(r: ReviewRecord)
+    /** 记一次复习：卡片新状态和复习记录在同一个事务里写入，返回记录 id。 */
+    suspend fun review(p: CardProgress, r: ReviewRecord): Long
+    /** 改评分：替换那条复习记录；p 不为空时同时更新卡片状态。同一事务。 */
+    suspend fun regrade(p: CardProgress?, r: ReviewRecord)
     suspend fun logs(): List<ReviewRecord>
     suspend fun replaceAll(progress: List<CardProgress>, logs: List<ReviewRecord>)
 }
@@ -56,6 +60,8 @@ class InMemoryProgressStore : ProgressStore {
     }
     override suspend fun updateLog(r: ReviewRecord) { logs.replaceAll { if (it.id == r.id) r else it } }
     override suspend fun logs() = logs.toList()
+    override suspend fun review(p: CardProgress, r: ReviewRecord): Long { put(p); return addLog(r) }
+    override suspend fun regrade(p: CardProgress?, r: ReviewRecord) { p?.let { put(it) }; updateLog(r) }
     override suspend fun replaceAll(progress: List<CardProgress>, logs: List<ReviewRecord>) {
         this.progress.clear(); progress.forEach { this.progress[it.cardId] = it }
         this.logs.clear(); this.logs += logs

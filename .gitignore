@@ -8,3 +8,6 @@ local.properties
 *.jks
 *.keystore
 .kotlin/
+
+# 出卡草稿、润色稿：不进正式卡库
+content/drafts/

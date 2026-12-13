@@ -83,6 +83,8 @@ class RoomProgressStore(private val db: CardsDb) : ProgressStore {
     override suspend fun addLog(r: ReviewRecord) = dao.addLog(LogRow.of(r.copy(id = 0)))
     override suspend fun updateLog(r: ReviewRecord) = dao.updateLog(LogRow.of(r))
     override suspend fun logs() = dao.logs().map { it.toModel() }
+    override suspend fun review(p: CardProgress, r: ReviewRecord): Long = db.withTransaction { put(p); addLog(r) }
+    override suspend fun regrade(p: CardProgress?, r: ReviewRecord) = db.withTransaction { p?.let { put(it) }; updateLog(r) }
     override suspend fun replaceAll(progress: List<CardProgress>, logs: List<ReviewRecord>) = db.withTransaction {
         dao.clearProgress(); dao.clearLogs()
         dao.putAll(progress.map(ProgressRow::of)); dao.addLogs(logs.map(LogRow::of))

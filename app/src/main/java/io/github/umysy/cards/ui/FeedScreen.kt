@@ -264,6 +264,7 @@ private fun CardView(ui: FeedUi, actions: FeedActions, modifier: Modifier) {
             }
             Spacer(Modifier.height(14.dp))
             if (card.contested) Badge("争议结论")
+            if (card.caveat != null) Badge("未经核实")
             when (card) {
                 is ConceptCard -> ConceptFace(card, ui.flipped || ui.peek != null)
                 is ChoiceCard -> ChoiceFace(card, ui.picked, ui.peek != null, actions)
@@ -272,11 +273,12 @@ private fun CardView(ui: FeedUi, actions: FeedActions, modifier: Modifier) {
             }
             val revealed = when (card) {
                 is ConceptCard -> ui.flipped || ui.peek != null
-                is ChoiceCard, is AbCard -> ui.picked != null
+                is ChoiceCard, is AbCard -> ui.picked != null || ui.peek != null
                 is EggCard -> ui.flipped || ui.peek != null
             }
             if (revealed) {
                 card.apply?.let { ApplyBox(it) }
+                card.caveat?.let { Text(it, color = pal.soft, fontSize = 14.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 12.dp)) }
                 Spacer(Modifier.height(14.dp))
                 Text("出处：${card.source.title}", color = pal.soft, fontSize = 12.sp)
             }
@@ -372,9 +374,11 @@ private fun ChoiceFace(c: ChoiceCard, picked: String?, peek: Boolean, actions: F
     val pal = LocalPalette.current
     Question(c.front)
     Spacer(Modifier.height(18.dp))
+    // 回看时（包括当时跳过的题）直接亮出答案和讲解
+    val reveal = picked != null || peek
     c.options.forEachIndexed { i, opt ->
         val p = picked?.toInt()
-        val right = p != null && i == c.answer
+        val right = reveal && i == c.answer
         val wrong = p != null && i == p && i != c.answer
         val color = when { right -> pal.good; wrong -> pal.bad; else -> pal.line }
         OutlinedButton(
@@ -393,10 +397,10 @@ private fun ChoiceFace(c: ChoiceCard, picked: String?, peek: Boolean, actions: F
             )
         }
     }
-    if (picked != null) {
-        val p = picked.toInt()
+    if (reveal) {
+        val p = picked?.toInt()
         Spacer(Modifier.height(12.dp))
-        if (p != c.answer) c.distractorWhy[p]?.let { Text("你选的「${c.options[p]}」：$it", color = pal.bad, fontSize = 14.sp, lineHeight = 23.sp) }
+        if (p != null && p != c.answer) c.distractorWhy[p]?.let { Text("你选的「${c.options[p]}」：$it", color = pal.bad, fontSize = 14.sp, lineHeight = 23.sp) }
         Spacer(Modifier.height(6.dp))
         Text(c.explain, color = pal.ink, fontSize = 15.sp, lineHeight = 25.sp)
     }
@@ -409,7 +413,7 @@ private fun AbFace(c: AbCard, picked: String?, peek: Boolean, actions: FeedActio
     Spacer(Modifier.height(18.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         AbSide.entries.forEach { side ->
-            val right = picked != null && side == c.answer
+            val right = (picked != null || peek) && side == c.answer
             val wrong = picked == side.key && side != c.answer
             val color = when { right -> pal.good; wrong -> pal.bad; else -> pal.line }
             OutlinedButton(
@@ -428,7 +432,7 @@ private fun AbFace(c: AbCard, picked: String?, peek: Boolean, actions: FeedActio
             }
         }
     }
-    if (picked != null) {
+    if (picked != null || peek) {
         Spacer(Modifier.height(14.dp))
         Text(c.term, color = pal.subjects.getValue(c.subject), fontSize = 14.sp, fontWeight = FontWeight.Bold)
         Text(c.explain, color = pal.ink, fontSize = 15.sp, lineHeight = 25.sp)
@@ -448,7 +452,6 @@ private fun MockImage(asset: String, description: String) {
 @Composable
 private fun EggFace(c: EggCard, back: Boolean) {
     val pal = LocalPalette.current
-    if (c.caveat != null) Badge("未经核实")
     Text(c.title, color = pal.ink, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 34.sp)
     if (!back) {
         Spacer(Modifier.height(24.dp))
@@ -459,7 +462,6 @@ private fun EggFace(c: EggCard, back: Boolean) {
     Text(c.body, color = pal.ink, fontFamily = Serif, fontSize = 17.sp, lineHeight = 29.sp)
     Spacer(Modifier.height(14.dp))
     Example(c.insight)
-    c.caveat?.let { Text(it, color = pal.soft, fontSize = 14.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 12.dp)) }
 }
 
 @Composable

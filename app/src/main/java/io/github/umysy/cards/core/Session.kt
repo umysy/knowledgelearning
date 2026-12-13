@@ -63,7 +63,8 @@ object FeedPlanner {
         if (live.isEmpty()) return null
         var r = random.nextInt(live.sumOf { it.second })
         val pool = live.first { r -= it.second; r < 0 }.first
-        return pools[pool]!!.first()
+        // 到期卡先出最早到期的；新卡和彩蛋随机抽，免得按文件顺序一个学科刷到底
+        return pools[pool]!!.let { if (pool == Pool.DUE) it.first() else it.random(random) }
     }
 
     /** 没有可刷的卡时，下一张最早什么时候到期（学习中的卡几分钟后就会回来）。 */
@@ -106,8 +107,10 @@ class Session(
         when {
             grade != null -> {
                 after = fsrs.review(before, grade, now)
-                save(p.copy(fsrs = after))
-                logId = store.addLog(ReviewRecord(cardId = card.id, grade = grade, at = now.toEpochMilli()))
+                val np = p.copy(fsrs = after)
+                // 卡片状态和复习记录一起写，不会只写进去一半
+                logId = store.review(np, ReviewRecord(cardId = card.id, grade = grade, at = now.toEpochMilli()))
+                progress = progress + (np.cardId to np)
             }
             outcome == Outcome.Read -> save(p.copy(seen = true))
             outcome == Outcome.Skipped -> skippedAt[card.id] = history.size
@@ -130,8 +133,9 @@ class Session(
         val after = fsrs.review(e.before, grade, at)
         // 改的是最近一次复习时才写回卡片状态；之后又复习过的话，以后面那次为准。
         val latest = history.indexOfLast { it.card.id == e.card.id && it.logId != null } == index
-        if (latest) save((progress[e.card.id] ?: CardProgress(e.card.id)).copy(fsrs = after))
-        store.updateLog(ReviewRecord(e.logId, e.card.id, grade, e.reviewedAt))
+        val np = if (latest) (progress[e.card.id] ?: CardProgress(e.card.id)).copy(fsrs = after) else null
+        store.regrade(np, ReviewRecord(e.logId, e.card.id, grade, e.reviewedAt))
+        if (np != null) progress = progress + (np.cardId to np)
         history[index] = e.copy(outcome = Outcome.Rated(grade), after = after)
         return "已改为「${grade.label}」· ${until(after.due, at)}再看"
     }

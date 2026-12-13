@@ -89,6 +89,8 @@ class ScreenshotTest {
     @Test fun a13_empty() = shot("13-空状态", FeedUi(loading = false, card = null, nextDue = "8 分钟后", canGoBack = true))
     @Test fun a14_toast() = shot("14-提示条", conceptBack.copy(toast = Toast("已记为「记得」· 3 天后再看", 1)))
     @Test fun a15_starredFlagged() = shot("15-已收藏已标记", conceptBack.copy(starred = true, flagged = true))
+    @Test fun a16_peekSkippedChoice() = shot("16-回看-当时跳过的选择题", choiceFresh.copy(peek = 0, peekOutcome = Outcome.Skipped, canGoBack = false))
+    @Test fun a17_unverifiedConcept() = shot("17-普通卡-未经核实", conceptBack.copy(card = card<ConceptCard>("psy.thinking.functional-fixedness").copy(caveat = "这个例子来自转述，细节无法核实。")))
 
     @Test fun b01_dark() = shot("21-深色-概念卡翻面", conceptBack, dark = true)
     @Test fun b02_darkChoice() = shot("22-深色-选择题答错", choiceWrong, dark = true)

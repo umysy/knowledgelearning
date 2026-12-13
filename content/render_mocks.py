@@ -14,8 +14,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image
-
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "mocks"
 WIDTH = 150   # 卡片里每张图大约占 150dp 宽
@@ -26,6 +24,11 @@ html,body{margin:0;background:transparent}
 .mock{background:#fff;border-radius:8px;padding:12px 10px;font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-align:left}
 .mock .f{height:22px;border:1px solid #ddd;border-radius:4px;margin-bottom:6px}
 """
+
+
+def mock_sides(mock):
+    """同一段 HTML，把 {{v}} 分别换成 a、b 的取值。两张图只差这一处。"""
+    return {side: mock["html"].replace("{{v}}", mock[side]) for side in ("a", "b")}
 
 
 def find_browser():
@@ -41,6 +44,7 @@ def find_browser():
 
 
 def render(browser, html, out_png):
+    from PIL import Image  # 只有出图时才需要 Pillow；检查脚本只借用上面的 CSS
     with tempfile.TemporaryDirectory() as d:
         page = Path(d) / "m.html"
         page.write_text(f"<!DOCTYPE html><meta charset=utf-8><style>{CSS}</style><div style='width:{WIDTH}px'>{html}</div>", encoding="utf-8")
@@ -65,13 +69,13 @@ def main():
         for c in json.loads(f.read_text(encoding="utf-8")):
             if c.get("type") != "ab":
                 continue
-            for side in ("a", "b"):
+            for side, html in mock_sides(c["mock"]).items():
                 name = f"{c['id']}-{side}.png"
                 wanted.add(name)
-                h = hashlib.sha256((CSS + c["mock"][side]).encode()).hexdigest()[:16]
+                h = hashlib.sha256((CSS + html).encode()).hexdigest()[:16]
                 if stamps.get(name) == h and (OUT / name).exists():
                     continue
-                render(browser, c["mock"][side], OUT / name)
+                render(browser, html, OUT / name)
                 stamps[name] = h
                 print("渲染", name)
     for p in OUT.glob("*.png"):
