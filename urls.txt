@@ -1,5 +1,2 @@
-https://en.wikipedia.org/wiki/Confirmation_bias
-https://en.wikipedia.org/wiki/Functional_fixedness
-https://en.wikipedia.org/wiki/Anchoring_effect
-https://en.wikipedia.org/wiki/Hindsight_bias
-https://en.wikipedia.org/wiki/Availability_heuristic
+https://en.wikipedia.org/wiki/Doherty_threshold
+https://en.wikipedia.org/wiki/Law_of_Pr%C3%A4gnanz
