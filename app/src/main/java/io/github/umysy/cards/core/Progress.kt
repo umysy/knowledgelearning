@@ -32,6 +32,8 @@ data class CardProgress(
     val seen: Boolean = false,
     /** 上次复习时这张卡的答案（见 KCard.answerKey）。和现在的答案不同，说明卡改过答案。 */
     val answerKey: String? = null,
+    /** 答案改过、进度重置的时间。顽固卡只数这之后忘的次数：修好的卡不再挂在单子上。 */
+    val lapsesSince: Long? = null,
 )
 
 @Serializable
@@ -89,29 +91,37 @@ class Fsrs(fuzz: Boolean = true) {
     }
 }
 
+private const val DAY = 24 * 3600 * 1000L
+
+/**
+ * 真正考记忆的复习：同一张卡离上一次复习至少一天。第一次学和几分钟内的重学不算，
+ * 那时候答对只说明刚看过。保持率和顽固卡都按这个口径数。
+ */
+fun memoryChecks(logs: List<ReviewRecord>): List<ReviewRecord> =
+    logs.groupBy { it.cardId }.values.flatMap { card ->
+        card.sortedBy { it.at }.zipWithNext().filter { (prev, r) -> r.at - prev.at >= DAY }.map { it.second }
+    }
+
 /** 实际保持率：最近一段时间里，隔了至少一天的复习有几成还记得（没选「忘了」、没答错）。 */
 data class Retention(val reviews: Int, val remembered: Int) {
     val rate: Double? get() = if (reviews == 0) null else remembered.toDouble() / reviews
 
     companion object {
-        private const val DAY = 24 * 3600 * 1000L
-
-        /**
-         * 只算真正考记忆的复习：同一张卡离上一次复习至少一天。第一次学和几分钟内的重学不算，
-         * 那时候答对只说明刚看过。
-         */
         fun of(logs: List<ReviewRecord>, now: Long, days: Int = 30): Retention {
-            var reviews = 0
-            var remembered = 0
-            logs.groupBy { it.cardId }.values.forEach { card ->
-                card.sortedBy { it.at }.zipWithNext().forEach { (prev, r) ->
-                    if (r.at >= now - days * DAY && r.at - prev.at >= DAY) {
-                        reviews++
-                        if (r.grade != Grade.AGAIN) remembered++
-                    }
-                }
-            }
-            return Retention(reviews, remembered)
+            val recent = memoryChecks(logs).filter { it.at >= now - days * DAY }
+            return Retention(recent.size, recent.count { it.grade != Grade.AGAIN })
         }
     }
+}
+
+/** 顽固卡：隔天复习时忘了很多次的卡，多半是题出得不好，送回出卡流程修正。 */
+object Leeches {
+    const val THRESHOLD = 8
+
+    /** 卡片 id → 忘了几次，只列达到门槛的。 */
+    fun of(logs: List<ReviewRecord>, progress: Map<String, CardProgress>): Map<String, Int> =
+        memoryChecks(logs)
+            .filter { it.grade == Grade.AGAIN && it.at >= (progress[it.cardId]?.lapsesSince ?: 0) }
+            .groupingBy { it.cardId }.eachCount()
+            .filterValues { it >= THRESHOLD }
 }

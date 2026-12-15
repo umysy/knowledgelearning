@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.umysy.cards.core.DESIRED_RETENTION
+import io.github.umysy.cards.core.Leeches
 import io.github.umysy.cards.core.Retention
 
 /** 设置页要显示的数据。 */
@@ -43,6 +44,8 @@ data class SettingsUi(
     val version: String,
     /** 最近 30 天的实际保持率；还没算出来时为 null。 */
     val retention: Retention? = null,
+    /** 顽固卡：id 和一句预览（预览里带忘了几次）。 */
+    val leeches: List<Pair<String, String>> = emptyList(),
 )
 
 /** 实际保持率至少要这么多次隔天的复习才有参考价值。 */
@@ -66,7 +69,7 @@ fun SettingsScreen(ui: SettingsUi, onBack: () -> Unit, onExport: () -> Unit, onI
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Section("进度")
-            Text("复习过 ${ui.reviewed} 张 · 收藏 ${ui.starred} 张 · 标记有问题 ${ui.flagged.size} 张", color = pal.ink, fontSize = 15.sp)
+            Text("复习过 ${ui.reviewed} 张 · 收藏 ${ui.starred} 张 · 要修正 ${ui.flagged.size + ui.leeches.size} 张", color = pal.ink, fontSize = 15.sp)
             Text(retentionText(ui.retention), color = pal.ink, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
             Text("记住的比例明显低于目标，说明卡太难或者太久没刷；明显高于目标，说明复习排得偏勤。", color = pal.soft, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(12.dp))
@@ -76,9 +79,11 @@ fun SettingsScreen(ui: SettingsUi, onBack: () -> Unit, onExport: () -> Unit, onI
             }
             Text("换手机或重装前先导出，进度文件里也带着收藏和标记。", color = pal.soft, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
 
-            Section("标记有问题的卡")
-            if (ui.flagged.isEmpty()) Text("还没有。刷卡时长按卡片，选「🚩 这张有问题」。", color = pal.soft, fontSize = 14.sp)
-            ui.flagged.forEach { (id, preview) ->
+            Section("要修正的卡")
+            if (ui.flagged.isEmpty() && ui.leeches.isEmpty()) {
+                Text("还没有。刷卡时长按卡片，选「🚩 这张有问题」；隔天复习忘了 ${Leeches.THRESHOLD} 次的卡也会自动列在这里。", color = pal.soft, fontSize = 14.sp)
+            }
+            (ui.flagged + ui.leeches).forEach { (id, preview) ->
                 Column(Modifier.padding(vertical = 6.dp)) {
                     Text(preview, color = pal.ink, fontSize = 15.sp)
                     Text(id, color = pal.soft, fontSize = 12.sp)

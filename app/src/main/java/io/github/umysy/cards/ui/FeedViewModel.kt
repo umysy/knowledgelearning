@@ -95,6 +95,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
     val progress: Map<String, CardProgress> get() = session.progress
     val cards: List<KCard> get() = session.cards
     suspend fun retention() = session.retention()
+    suspend fun leeches() = session.leeches()
     internal val historySize get() = session.history.size
 
     override fun flip() { if (ui.peek == null && (ui.card is ConceptCard || ui.card is EggCard)) ui = ui.copy(flipped = true) }

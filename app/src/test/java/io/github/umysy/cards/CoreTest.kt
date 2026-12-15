@@ -13,6 +13,7 @@ import io.github.umysy.cards.core.FsrsState
 import io.github.umysy.cards.core.Grade
 import io.github.umysy.cards.core.InMemoryProgressStore
 import io.github.umysy.cards.core.KCard
+import io.github.umysy.cards.core.Leeches
 import io.github.umysy.cards.core.Outcome
 import io.github.umysy.cards.core.Retention
 import io.github.umysy.cards.core.ReviewRecord
@@ -272,4 +273,34 @@ class RetentionTest {
     }
 
     @Test fun noReviewsMeansNoRate() = assertNull(Retention.of(emptyList(), now).rate)
+}
+
+class LeechTest {
+    private val day = 24 * 3600 * 1000L
+
+    /** 先学一次，然后隔天复习 n 次，每次都忘了。 */
+    private fun forgot(id: String, n: Int, from: Long = 0) =
+        listOf(ReviewRecord(cardId = id, grade = Grade.GOOD, at = from)) +
+            (1..n).map { ReviewRecord(cardId = id, grade = Grade.AGAIN, at = from + it * 2 * day) }
+
+    @Test fun eightLapsesMakeALeechSevenDoNot() {
+        val logs = forgot("a", 8) + forgot("b", 7)
+        assertEquals(mapOf("a" to 8), Leeches.of(logs, emptyMap()))
+    }
+
+    @Test fun forgettingMinutesAfterLearningIsNotALapse() {
+        val logs = listOf(ReviewRecord(cardId = "a", grade = Grade.GOOD, at = 0)) +
+            (1..10).map { ReviewRecord(cardId = "a", grade = Grade.AGAIN, at = it * 60_000L) }
+        assertEquals(emptyMap(), Leeches.of(logs, emptyMap()))
+    }
+
+    @Test fun fixedCardCountsLapsesOnlyAfterItsReset() = runTest {
+        val now = Instant.parse("2026-12-16T08:00:00Z")
+        val store = InMemoryProgressStore()
+        forgot("psy.x", 9, now.toEpochMilli() - 30 * day).forEach { store.addLog(it) }
+        store.put(CardProgress("psy.x", FsrsState("REVIEW", null, 1.0, 9.0, now.toEpochMilli(), 0), answerKey = "旧答案"))
+        val s = Session(listOf(concept("psy.x")), store, Fsrs(fuzz = false), { now }, Random(1))
+        s.start()
+        assertEquals(emptyMap(), s.leeches(), "改过答案的卡，之前忘的次数不再算")
+    }
 }

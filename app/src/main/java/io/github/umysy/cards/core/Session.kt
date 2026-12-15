@@ -105,13 +105,16 @@ class Session(
             when (p.answerKey) {
                 card.answerKey -> Unit
                 null -> save(p.copy(answerKey = card.answerKey))
-                else -> save(p.copy(fsrs = null, answerKey = null))
+                else -> save(p.copy(fsrs = null, answerKey = null, lapsesSince = clock().toEpochMilli()))
             }
         }
     }
 
     /** 最近 30 天的实际保持率，设置页显示。 */
     suspend fun retention(): Retention = Retention.of(store.logs(), clock().toEpochMilli())
+
+    /** 顽固卡：卡片 id → 忘了几次。 */
+    suspend fun leeches(): Map<String, Int> = Leeches.of(store.logs(), progress)
 
     /** 当前卡翻走，记下结果，换下一张。返回给用户看的一句提示。 */
     suspend fun commit(outcome: Outcome): String {

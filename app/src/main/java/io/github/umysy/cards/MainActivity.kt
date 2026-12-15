@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
                     BackHandler { settings = false }
                     val p = vm.progress
                     val retention by produceState<Retention?>(null) { value = vm.retention() }
+                    val leeches by produceState(emptyMap<String, Int>()) { value = vm.leeches() }
                     SettingsScreen(
                         SettingsUi(
                             reviewed = p.values.count { it.fsrs != null },
@@ -54,6 +55,8 @@ class MainActivity : ComponentActivity() {
                             flagged = vm.cards.filter { p[it.id]?.flagged == true }.map { it.id to preview(it) },
                             version = BuildConfigVersion.name(this),
                             retention = retention,
+                            leeches = vm.cards.filter { it.id in leeches && p[it.id]?.flagged != true }
+                                .map { it.id to "总记不住（忘了 ${leeches[it.id]} 次）· ${preview(it)}" },
                         ),
                         onBack = { settings = false },
                         onExport = { exporter.launch("知识卡进度-${LocalDate.now()}.json") },

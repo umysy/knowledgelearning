@@ -33,17 +33,19 @@ data class ProgressRow(
     val seen: Boolean,
     /** 版本 2 加的列：上次复习时的答案，见 CardProgress.answerKey。 */
     val answerKey: String? = null,
+    /** 版本 3 加的列，见 CardProgress.lapsesSince。 */
+    val lapsesSince: Long? = null,
 ) {
     fun toModel() = CardProgress(
         cardId,
         fsrsState?.let { FsrsState(it, step, stability, difficulty, due!!, lastReview) },
-        starred, flagged, seen, answerKey,
+        starred, flagged, seen, answerKey, lapsesSince,
     )
 
     companion object {
         fun of(p: CardProgress) = ProgressRow(
             p.cardId, p.fsrs?.state, p.fsrs?.step, p.fsrs?.stability, p.fsrs?.difficulty,
-            p.fsrs?.due, p.fsrs?.lastReview, p.starred, p.flagged, p.seen, p.answerKey,
+            p.fsrs?.due, p.fsrs?.lastReview, p.starred, p.flagged, p.seen, p.answerKey, p.lapsesSince,
         )
     }
 }
@@ -72,8 +74,8 @@ interface ProgressDao {
 
 @Database(
     entities = [ProgressRow::class, LogRow::class],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class CardsDb : RoomDatabase() {
     abstract fun dao(): ProgressDao
