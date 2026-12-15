@@ -154,6 +154,10 @@ class LibraryAndMockTest(unittest.TestCase):
         _, warn = L.library_checks(cards)
         self.assertTrue(any(f"「{wrong}」当了 4 次错误选项" in x for x in warn), warn)
 
+    def test_banned_source_is_an_error(self):
+        card = dict(CHOICE, source={"title": "x", "url": "https://openstax.org/books/psychology-2e/pages/1-1"})
+        self.assertTrue(any("不能用这个来源" in x for x in L.text_errors(card)))
+
     def test_ab_mock_must_be_a_template(self):
         ab = {"id": "ui.t.ab", "subject": "ui", "path": "x", "goal": "g", "type": "ab", "front": "哪个好？",
               "variable": "底色", "answer": "a", "term": "T", "explain": "e", "apply": "a", "source": {"title": "t", "url": URL},

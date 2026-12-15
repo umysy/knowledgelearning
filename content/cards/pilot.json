@@ -22,8 +22,8 @@
     "explain": "确认偏误（Confirmation Bias）：只看印证自己原有想法的信息。先觉得他不好相处，就只记坏不记好。",
     "apply": "下结论前，专门去找和自己看法相反的证据。",
     "source": {
-      "title": "OpenStax Psychology 2e §7.3",
-      "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"
+      "title": "Wikipedia: Confirmation bias",
+      "url": "https://en.wikipedia.org/wiki/Confirmation_bias"
     }
   },
   {
@@ -37,12 +37,12 @@
       "title": "功能固着",
       "term": "Functional Fixedness",
       "body": "只认准东西原本的用途，想不到还能拿来干别的。",
-      "example": "阿波罗 13 号遇险，工程师没被原用途框住，用塑料袋、胶带和软管拼出空气过滤器。"
+      "example": "蜡烛实验里，很少有人想到把装图钉的盒子倒空，钉在墙上当烛台。"
     },
     "apply": "把东西拆成零件来想：每个部分的材料、形状还能干什么。",
     "source": {
-      "title": "OpenStax Psychology 2e §7.3",
-      "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"
+      "title": "Wikipedia: Functional fixedness",
+      "url": "https://en.wikipedia.org/wiki/Functional_fixedness"
     }
   },
   {

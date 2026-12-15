@@ -186,8 +186,21 @@ def schema(card):
     return e
 
 
+# 不能用的来源：域名 → 原因
+BANNED_SOURCES = {
+    "openstax.org": "OpenStax 每页注明未经书面许可不得输入大语言模型或生成式 AI",
+}
+
+
+def banned(url):
+    return next((why for host, why in BANNED_SOURCES.items() if host in (url or "")), None)
+
+
 def text_errors(card):
     out = []
+    why = banned((card.get("source") or {}).get("url"))
+    if why:
+        out.append(f"source: 不能用这个来源，{why}")
     for field, s in list(texts(card)) + [("goal", card.get("goal", ""))]:
         if field != "goal":
             for pat, why in TRANSLATIONESE + AI_FLAVOR + JARGON:
@@ -306,6 +319,10 @@ def basis_checks(card, items, raw):
     err, warn = [], []
     if not items:
         return ["依据清单里没有这张卡（content/sources/basis/）"], warn
+    for n, it in enumerate(items):
+        why = banned(it.get("url"))
+        if why:
+            err.append(f"依据[{n}] 不能用这个来源，{why}")
     fields = dict(texts(card))
     covered = Counter()
     nums_ok = {}  # 字段 → 有出处支撑的数字

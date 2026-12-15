@@ -14,8 +14,8 @@
     },
     "apply": "判断风险时去查实际数据，别只凭想得起来的例子。",
     "source": {
-      "title": "OpenStax Psychology 2e §7.3",
-      "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"
+      "title": "Wikipedia: Availability heuristic",
+      "url": "https://en.wikipedia.org/wiki/Availability_heuristic"
     }
   },
   {
@@ -41,8 +41,8 @@
     "explain": "锚定效应（Anchoring）：判断时过度依赖先得到的信息。3000 元成了参照，800 元才显得划算。",
     "apply": "光知道有锚躲不开；要主动想想这个数为什么可能离谱。",
     "source": {
-      "title": "OpenStax Psychology 2e §7.3",
-      "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"
+      "title": "Wikipedia: Anchoring effect",
+      "url": "https://en.wikipedia.org/wiki/Anchoring_effect"
     }
   },
   {
@@ -60,8 +60,8 @@
     },
     "apply": "复盘时先想想：结果本来还可能是什么样。",
     "source": {
-      "title": "OpenStax Psychology 2e §7.3",
-      "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving"
+      "title": "Wikipedia: Hindsight bias",
+      "url": "https://en.wikipedia.org/wiki/Hindsight_bias"
     }
   },
   {
