@@ -1,6 +1,7 @@
 package io.github.umysy.cards.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -30,17 +31,19 @@ data class ProgressRow(
     val starred: Boolean,
     val flagged: Boolean,
     val seen: Boolean,
+    /** 版本 2 加的列：上次复习时的答案，见 CardProgress.answerKey。 */
+    val answerKey: String? = null,
 ) {
     fun toModel() = CardProgress(
         cardId,
         fsrsState?.let { FsrsState(it, step, stability, difficulty, due!!, lastReview) },
-        starred, flagged, seen,
+        starred, flagged, seen, answerKey,
     )
 
     companion object {
         fun of(p: CardProgress) = ProgressRow(
             p.cardId, p.fsrs?.state, p.fsrs?.step, p.fsrs?.stability, p.fsrs?.difficulty,
-            p.fsrs?.due, p.fsrs?.lastReview, p.starred, p.flagged, p.seen,
+            p.fsrs?.due, p.fsrs?.lastReview, p.starred, p.flagged, p.seen, p.answerKey,
         )
     }
 }
@@ -67,7 +70,11 @@ interface ProgressDao {
     @Query("DELETE FROM review_log") suspend fun clearLogs()
 }
 
-@Database(entities = [ProgressRow::class, LogRow::class], version = 1)
+@Database(
+    entities = [ProgressRow::class, LogRow::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class CardsDb : RoomDatabase() {
     abstract fun dao(): ProgressDao
 

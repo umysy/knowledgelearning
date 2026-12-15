@@ -3,14 +3,19 @@ package io.github.umysy.cards
 import io.github.umysy.cards.core.AbCard
 import io.github.umysy.cards.core.AbSide
 import io.github.umysy.cards.core.CardLibrary
+import io.github.umysy.cards.core.CardProgress
+import io.github.umysy.cards.core.ChoiceCard
 import io.github.umysy.cards.core.ConceptCard
 import io.github.umysy.cards.core.EggCard
 import io.github.umysy.cards.core.FeedPlanner
 import io.github.umysy.cards.core.Fsrs
+import io.github.umysy.cards.core.FsrsState
 import io.github.umysy.cards.core.Grade
 import io.github.umysy.cards.core.InMemoryProgressStore
 import io.github.umysy.cards.core.KCard
 import io.github.umysy.cards.core.Outcome
+import io.github.umysy.cards.core.Retention
+import io.github.umysy.cards.core.ReviewRecord
 import io.github.umysy.cards.core.Session
 import io.github.umysy.cards.core.Source
 import io.github.umysy.cards.core.Subject
@@ -98,15 +103,28 @@ class FeedPlannerTest {
         assertNotNull(FeedPlanner.next(cards, emptyMap(), 0, listOf(Subject.PSY, Subject.PSY), emptySet(), Random(1)))
     }
 
-    @Test fun mixesNewDueAndEggsRoughlyByWeight() {
+    /** 到期卡还记得的概率已经降到目标，先复习；到期卡清完才出新卡。彩蛋约占两成。 */
+    @Test fun dueCardsComeBeforeNewCardsAndEggsStayAboutAFifth() {
         val news = (1..50).map { concept("psy.n.$it", Subject.values()[it % 5]) }
         val dues = (1..50).map { concept("ux.d.$it", Subject.values()[it % 5]) }
         val eggs = (1..50).map { egg("egg.e.$it") }
-        val progress = dues.associate { it.id to io.github.umysy.cards.core.CardProgress(it.id, io.github.umysy.cards.core.FsrsState("REVIEW", null, 1.0, 5.0, 0, 0)) }
+        val progress = dues.associate { it.id to CardProgress(it.id, FsrsState("REVIEW", null, 1.0, 5.0, 0, 0)) }
         val r = Random(7)
         val counts = (1..1000).map { FeedPlanner.next(news + dues + eggs, progress, 1, emptyList(), emptySet(), r)!! }
             .groupingBy { if (it is EggCard) "egg" else if (it.id.contains(".n.")) "new" else "due" }.eachCount()
-        assertTrue(counts["new"]!! in 430..570 && counts["due"]!! in 230..370 && counts["egg"]!! in 140..260, "$counts")
+        assertEquals(null, counts["new"], "还有到期卡时不该出新卡：$counts")
+        assertTrue(counts["egg"]!! in 140..260, "$counts")
+        val noDue = (1..100).map { FeedPlanner.next(news + eggs, emptyMap(), 1, emptyList(), emptySet(), r)!! }
+        assertTrue(noDue.any { it.id.contains(".n.") }, "没有到期卡时出新卡")
+    }
+
+    @Test fun earliestDueCardComesFirst() {
+        val a = concept("psy.a"); val b = concept("ux.b", Subject.UX)
+        val progress = mapOf(
+            a.id to CardProgress(a.id, FsrsState("REVIEW", null, 1.0, 5.0, 50, 0)),
+            b.id to CardProgress(b.id, FsrsState("REVIEW", null, 1.0, 5.0, 10, 0)),
+        )
+        assertEquals(b.id, FeedPlanner.next(listOf(a, b), progress, 100, emptyList(), emptySet(), Random(1))!!.id)
     }
 
     /** 500 张卡按学科分文件（每科 100 张排在一起），刷起来也要几个学科轮着出。 */
@@ -187,4 +205,71 @@ class SessionTest {
         assertEquals(a.progress, b.progress)
         assertTrue(b.progress["logic.t.2"]!!.starred && b.progress["psy.t.1"]!!.flagged)
     }
+}
+
+/** 卡片库更新后，答案改了的卡要重新学；只改讲解的不动。 */
+class AnswerChangeTest {
+    private val now = Instant.parse("2026-12-16T08:00:00Z")
+    private val learned = FsrsState("REVIEW", null, 20.0, 5.0, now.plus(Duration.ofDays(10)).toEpochMilli(), now.toEpochMilli())
+
+    private suspend fun reopen(card: KCard, stored: CardProgress): CardProgress? {
+        val store = InMemoryProgressStore().apply {
+            put(stored)
+            addLog(ReviewRecord(cardId = stored.cardId, grade = Grade.GOOD, at = now.toEpochMilli()))
+        }
+        Session(listOf(card), store, Fsrs(fuzz = false), { now }, Random(1)).start()
+        assertEquals(1, store.logs().size, "复习记录要留着")
+        return store.all()[card.id]
+    }
+
+    @Test fun changedAnswerStartsOver() = runTest {
+        val p = reopen(concept("psy.x").copy(title = "新答案"), CardProgress("psy.x", learned, answerKey = "旧答案"))
+        assertNull(p!!.fsrs)
+    }
+
+    @Test fun rewordedExplanationKeepsProgress() = runTest {
+        val p = reopen(concept("psy.x").copy(body = "润色过的定义"), CardProgress("psy.x", learned, answerKey = "标题"))
+        assertEquals(learned, p!!.fsrs)
+    }
+
+    @Test fun movedOptionIsNotAChangedAnswer() = runTest {
+        val c = ChoiceCard("ux.c", Subject.UX, "t", Source("s", "u"), null, false, null, "题", listOf("甲", "乙", "丙", "丁"), 2, listOf("1", "2", null, "4"), "讲解")
+        val p = reopen(c, CardProgress(c.id, learned, answerKey = "丙"))
+        assertEquals(learned, p!!.fsrs)
+    }
+
+    @Test fun progressFromOlderVersionIsKeptAndStamped() = runTest {
+        val p = reopen(concept("psy.x"), CardProgress("psy.x", learned, answerKey = null))
+        assertEquals(learned, p!!.fsrs)
+        assertEquals("标题", p.answerKey)
+    }
+
+    @Test fun reviewingStampsTheAnswer() = runTest {
+        val store = InMemoryProgressStore()
+        val s = Session(listOf(concept("psy.x")), store, Fsrs(fuzz = false), { now }, Random(1))
+        s.start(); s.commit(Outcome.Rated(Grade.GOOD))
+        assertEquals("标题", store.all()["psy.x"]!!.answerKey)
+    }
+}
+
+class RetentionTest {
+    private val day = 24 * 3600 * 1000L
+    private val now = 100 * day
+
+    @Test fun countsOnlyReviewsADayOrMoreApartWithinThirtyDays() {
+        val logs = listOf(
+            ReviewRecord(cardId = "a", grade = Grade.GOOD, at = now - 10 * day),           // 第一次学：不算
+            ReviewRecord(cardId = "a", grade = Grade.AGAIN, at = now - 10 * day + 60_000), // 几分钟后：不算
+            ReviewRecord(cardId = "a", grade = Grade.GOOD, at = now - 8 * day),            // 隔天，记得
+            ReviewRecord(cardId = "a", grade = Grade.AGAIN, at = now - 3 * day),           // 隔天，忘了
+            ReviewRecord(cardId = "b", grade = Grade.HARD, at = now - 60 * day),
+            ReviewRecord(cardId = "b", grade = Grade.GOOD, at = now - 40 * day),           // 30 天以前：不算
+            ReviewRecord(cardId = "b", grade = Grade.HARD, at = now - 2 * day),            // 隔天，「模糊」算记得
+        )
+        val r = Retention.of(logs, now)
+        assertEquals(3, r.reviews)
+        assertEquals(2, r.remembered)
+    }
+
+    @Test fun noReviewsMeansNoRate() = assertNull(Retention.of(emptyList(), now).rate)
 }

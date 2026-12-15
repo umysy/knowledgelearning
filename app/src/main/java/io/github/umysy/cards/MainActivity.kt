@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -18,6 +19,7 @@ import io.github.umysy.cards.core.ConceptCard
 import io.github.umysy.cards.core.ChoiceCard
 import io.github.umysy.cards.core.AbCard
 import io.github.umysy.cards.core.EggCard
+import io.github.umysy.cards.core.Retention
 import io.github.umysy.cards.ui.CardsTheme
 import io.github.umysy.cards.ui.FeedScreen
 import io.github.umysy.cards.ui.FeedViewModel
@@ -44,12 +46,14 @@ class MainActivity : ComponentActivity() {
                 if (settings) {
                     BackHandler { settings = false }
                     val p = vm.progress
+                    val retention by produceState<Retention?>(null) { value = vm.retention() }
                     SettingsScreen(
                         SettingsUi(
                             reviewed = p.values.count { it.fsrs != null },
                             starred = p.values.count { it.starred },
                             flagged = vm.cards.filter { p[it.id]?.flagged == true }.map { it.id to preview(it) },
                             version = BuildConfigVersion.name(this),
+                            retention = retention,
                         ),
                         onBack = { settings = false },
                         onExport = { exporter.launch("知识卡进度-${LocalDate.now()}.json") },

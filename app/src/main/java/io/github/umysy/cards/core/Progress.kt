@@ -30,6 +30,8 @@ data class CardProgress(
     val flagged: Boolean = false,
     /** 彩蛋卡只看一次，看过就记下来。 */
     val seen: Boolean = false,
+    /** 上次复习时这张卡的答案（见 KCard.answerKey）。和现在的答案不同，说明卡改过答案。 */
+    val answerKey: String? = null,
 )
 
 @Serializable
@@ -68,9 +70,12 @@ class InMemoryProgressStore : ProgressStore {
     }
 }
 
+/** 目标保持率：复习安排在「还记得的概率」降到这个值的时候。也是设置页对照的目标。 */
+const val DESIRED_RETENTION = 0.9
+
 /** java-fsrs 的薄包装：输入上一次的状态和评分，输出新状态。 */
 class Fsrs(fuzz: Boolean = true) {
-    private val scheduler = Scheduler.builder().enableFuzzing(fuzz).build()
+    private val scheduler = Scheduler.builder().desiredRetention(DESIRED_RETENTION).enableFuzzing(fuzz).build()
 
     fun review(prev: FsrsState?, grade: Grade, at: Instant): FsrsState {
         val card = prev?.let {
@@ -81,5 +86,32 @@ class Fsrs(fuzz: Boolean = true) {
         val rating = when (grade) { Grade.AGAIN -> Rating.AGAIN; Grade.HARD -> Rating.HARD; Grade.GOOD -> Rating.GOOD }
         val c = scheduler.reviewCard(card, rating, at).card()
         return FsrsState(c.state.name, c.step, c.stability, c.difficulty, c.due.toEpochMilli(), c.lastReview?.toEpochMilli())
+    }
+}
+
+/** 实际保持率：最近一段时间里，隔了至少一天的复习有几成还记得（没选「忘了」、没答错）。 */
+data class Retention(val reviews: Int, val remembered: Int) {
+    val rate: Double? get() = if (reviews == 0) null else remembered.toDouble() / reviews
+
+    companion object {
+        private const val DAY = 24 * 3600 * 1000L
+
+        /**
+         * 只算真正考记忆的复习：同一张卡离上一次复习至少一天。第一次学和几分钟内的重学不算，
+         * 那时候答对只说明刚看过。
+         */
+        fun of(logs: List<ReviewRecord>, now: Long, days: Int = 30): Retention {
+            var reviews = 0
+            var remembered = 0
+            logs.groupBy { it.cardId }.values.forEach { card ->
+                card.sortedBy { it.at }.zipWithNext().forEach { (prev, r) ->
+                    if (r.at >= now - days * DAY && r.at - prev.at >= DAY) {
+                        reviews++
+                        if (r.grade != Grade.AGAIN) remembered++
+                    }
+                }
+            }
+            return Retention(reviews, remembered)
+        }
     }
 }

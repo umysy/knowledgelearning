@@ -31,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.umysy.cards.core.DESIRED_RETENTION
+import io.github.umysy.cards.core.Retention
 
 /** 设置页要显示的数据。 */
 data class SettingsUi(
@@ -39,7 +41,19 @@ data class SettingsUi(
     /** 标记有问题的卡：id 和一句预览，方便告诉出卡的人改哪张。 */
     val flagged: List<Pair<String, String>>,
     val version: String,
+    /** 最近 30 天的实际保持率；还没算出来时为 null。 */
+    val retention: Retention? = null,
 )
+
+/** 实际保持率至少要这么多次隔天的复习才有参考价值。 */
+const val RETENTION_MIN_REVIEWS = 20
+
+fun retentionText(r: Retention?): String = when {
+    r == null -> "计算中…"
+    r.reviews < RETENTION_MIN_REVIEWS ->
+        "最近 30 天隔天以上的复习有 ${r.reviews} 次，满 $RETENTION_MIN_REVIEWS 次再看保持率才有参考价值。"
+    else -> "最近 30 天隔天以上的复习 ${r.reviews} 次，记住了 ${Math.round(r.rate!! * 100)}%（目标 ${Math.round(DESIRED_RETENTION * 100)}%）。"
+}
 
 @Composable
 fun SettingsScreen(ui: SettingsUi, onBack: () -> Unit, onExport: () -> Unit, onImport: () -> Unit) {
@@ -53,6 +67,8 @@ fun SettingsScreen(ui: SettingsUi, onBack: () -> Unit, onExport: () -> Unit, onI
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Section("进度")
             Text("复习过 ${ui.reviewed} 张 · 收藏 ${ui.starred} 张 · 标记有问题 ${ui.flagged.size} 张", color = pal.ink, fontSize = 15.sp)
+            Text(retentionText(ui.retention), color = pal.ink, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
+            Text("记住的比例明显低于目标，说明卡太难或者太久没刷；明显高于目标，说明复习排得偏勤。", color = pal.soft, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = onExport, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("导出进度", color = pal.ink) }

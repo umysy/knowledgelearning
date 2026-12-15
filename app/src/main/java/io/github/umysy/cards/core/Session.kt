@@ -29,13 +29,14 @@ data class HistoryEntry(
 )
 
 /**
- * 决定下一张出什么：约 50% 新卡、30% 到期复习、20% 彩蛋；同一学科不连续出现超过 2 张。
- * 某一类没有卡时，从其余几类里选。
+ * 决定下一张出什么。约 20% 是彩蛋；其余的先出到期复习，没有到期的才出新卡。
+ * 到期的卡「还记得的概率」已经降到目标保持率，拖着不复习就会忘，所以排在新卡前面；
+ * 新卡多少由复习量自己决定，不写死比例。同一学科不连续出现超过 2 张。
  */
 object FeedPlanner {
-    private val weights = listOf(Pool.NEW to 50, Pool.DUE to 30, Pool.EGG to 20)
+    private val weights = listOf(Pool.STUDY to 80, Pool.EGG to 20)
 
-    enum class Pool { NEW, DUE, EGG }
+    enum class Pool { STUDY, EGG }
 
     fun next(
         cards: List<KCard>,
@@ -46,25 +47,26 @@ object FeedPlanner {
         random: Random,
     ): KCard? {
         val open = cards.filter { it.id !in exclude }
-        val pools = mapOf(
-            Pool.NEW to open.filter { it !is EggCard && progress[it.id]?.fsrs == null },
-            Pool.DUE to open.filter { it !is EggCard && (progress[it.id]?.fsrs?.due ?: Long.MAX_VALUE) <= now }
-                .sortedBy { progress[it.id]!!.fsrs!!.due },
-            Pool.EGG to open.filter { it is EggCard && progress[it.id]?.seen != true },
-        )
+        val due = open.filter { it !is EggCard && (progress[it.id]?.fsrs?.due ?: Long.MAX_VALUE) <= now }
+        val new = open.filter { it !is EggCard && progress[it.id]?.fsrs == null }
+        val eggs = open.filter { it is EggCard && progress[it.id]?.seen != true }
         val blocked = recentSubjects.takeLast(2).let { if (it.size == 2 && it[0] == it[1]) it[0] else null }
-        val allowed = pools.mapValues { (_, v) -> v.filter { it.subject != blocked } }
-        pick(allowed, random)?.let { return it }
-        return pick(pools, random) // 只剩同一学科的卡时，放宽限制
+        fun ok(c: KCard) = c.subject != blocked
+        // 换学科比先复习更要紧：被挡住的学科只有到期卡时，先出别的学科的新卡
+        val study = due.filter(::ok).ifEmpty { new.filter(::ok) }
+        pick(study, eggs.filter(::ok), progress, random)?.let { return it }
+        return pick(due.ifEmpty { new }, eggs, progress, random) // 只剩同一学科的卡时，放宽限制
     }
 
-    private fun pick(pools: Map<Pool, List<KCard>>, random: Random): KCard? {
+    private fun pick(study: List<KCard>, eggs: List<KCard>, progress: Map<String, CardProgress>, random: Random): KCard? {
+        val pools = mapOf(Pool.STUDY to study, Pool.EGG to eggs)
         val live = weights.filter { pools[it.first]!!.isNotEmpty() }
         if (live.isEmpty()) return null
         var r = random.nextInt(live.sumOf { it.second })
-        val pool = live.first { r -= it.second; r < 0 }.first
+        val list = pools[live.first { r -= it.second; r < 0 }.first]!!
         // 到期卡先出最早到期的；新卡和彩蛋随机抽，免得按文件顺序一个学科刷到底
-        return pools[pool]!!.let { if (pool == Pool.DUE) it.first() else it.random(random) }
+        val dueFirst = list.filter { progress[it.id]?.fsrs != null }.minByOrNull { progress[it.id]!!.fsrs!!.due }
+        return dueFirst ?: list.random(random)
     }
 
     /** 没有可刷的卡时，下一张最早什么时候到期（学习中的卡几分钟后就会回来）。 */
@@ -88,8 +90,28 @@ class Session(
 
     suspend fun start() {
         progress = store.all()
+        resetChangedAnswers()
         current = pickNext()
     }
+
+    /**
+     * 卡片库更新后，答案改了的卡回到新卡：之前记住的是旧答案。复习记录留着。
+     * 老版本存的进度没有答案（null），按现在的答案补上，不重置。
+     */
+    private suspend fun resetChangedAnswers() {
+        cards.forEach { card ->
+            val p = progress[card.id] ?: return@forEach
+            if (p.fsrs == null) return@forEach
+            when (p.answerKey) {
+                card.answerKey -> Unit
+                null -> save(p.copy(answerKey = card.answerKey))
+                else -> save(p.copy(fsrs = null, answerKey = null))
+            }
+        }
+    }
+
+    /** 最近 30 天的实际保持率，设置页显示。 */
+    suspend fun retention(): Retention = Retention.of(store.logs(), clock().toEpochMilli())
 
     /** 当前卡翻走，记下结果，换下一张。返回给用户看的一句提示。 */
     suspend fun commit(outcome: Outcome): String {
@@ -107,7 +129,7 @@ class Session(
         when {
             grade != null -> {
                 after = fsrs.review(before, grade, now)
-                val np = p.copy(fsrs = after)
+                val np = p.copy(fsrs = after, answerKey = card.answerKey)
                 // 卡片状态和复习记录一起写，不会只写进去一半
                 logId = store.review(np, ReviewRecord(cardId = card.id, grade = grade, at = now.toEpochMilli()))
                 progress = progress + (np.cardId to np)

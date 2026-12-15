@@ -64,6 +64,18 @@ data class AbCard(
 
 enum class AbSide(val key: String) { A("a"), B("b") }
 
+/**
+ * 这张卡的答案。改了答案，之前记住的是旧答案，复习进度要重来。
+ * 只取答案本身：润色讲解、换选项位置都不算改答案。彩蛋卡不复习，没有答案。
+ */
+val KCard.answerKey: String?
+    get() = when (this) {
+        is ConceptCard -> title
+        is ChoiceCard -> options[answer]
+        is AbCard -> "${answer.key}:$term"
+        is EggCard -> null
+    }
+
 data class EggCard(
     override val id: String, override val subject: Subject, override val path: String,
     override val source: Source, override val apply: String?, override val contested: Boolean,

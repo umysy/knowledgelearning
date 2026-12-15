@@ -114,7 +114,7 @@ class ScreenshotTest {
         rule.setContent {
             Themed(false) {
                 SettingsScreen(
-                    SettingsUi(12, 3, listOf("logic.fallacy.straw-man" to "稻草人谬误", "ui.type.line-length" to "行长"), "0.1.7"),
+                    SettingsUi(12, 3, listOf("logic.fallacy.straw-man" to "稻草人谬误", "ui.type.line-length" to "行长"), "0.1.7", io.github.umysy.cards.core.Retention(42, 37)),
                     onBack = {}, onExport = {}, onImport = {},
                 )
             }
