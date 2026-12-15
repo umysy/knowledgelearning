@@ -1,0 +1,513 @@
+[
+  {
+    "id": "psy.social.fundamental-attribution",
+    "subject": "psy",
+    "path": "社会认知",
+    "goal": "知道凭一次行为就断定别人性格，容易忽略处境。",
+    "type": "choice",
+    "front": "同事开会迟到了十分钟。你马上认定他做事拖拉，没想到他被堵在了高架上。\n\n你的判断属于哪种偏误？",
+    "options": [
+      "基本归因错误",
+      "自利偏误",
+      "公正世界谬误",
+      "确认偏误"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "自利偏误是解释自己的成败，这里在评价别人。",
+      "公正世界谬误认为人总会得到应得的结果，这里没说他活该。",
+      "确认偏误是专挑支持已有看法的证据，这里是第一次下判断。"
+    ],
+    "explain": "基本归因错误（Fundamental Attribution Error）：凭一时行为断定别人性格，忽略处境。2006 年元分析不支持「人普遍偏重性格」，但没否定这种推断。",
+    "apply": "评价别人之前，先想想他当时碰上了什么情况。",
+    "source": {
+      "title": "Wikipedia: Fundamental attribution error",
+      "url": "https://en.wikipedia.org/wiki/Fundamental_attribution_error"
+    },
+    "contested": true
+  },
+  {
+    "id": "psy.social.self-serving",
+    "subject": "psy",
+    "path": "社会认知",
+    "goal": "认出把成功归自己、失败归外因的倾向。",
+    "type": "choice",
+    "front": "小张这次考了高分，说是自己复习到位；下次考砸了，又说是题目太偏、考场太吵。\n\n这是哪种偏误？",
+    "options": [
+      "自利偏误",
+      "基本归因错误",
+      "后见之明偏误",
+      "公正世界谬误"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "基本归因错误是评价别人时忽略处境，这里在解释自己。",
+      "后见之明偏误是事后觉得早就知道，他没这么说。",
+      "公正世界谬误认为人总会得到应得的结果，这里不涉及。"
+    ],
+    "explain": "自利偏误（Self-Serving Bias）：把成功算成自己能力强、够努力，失败推给外部原因。不同文化里程度不同。",
+    "apply": "复盘失败时，先列出自己能改进的地方。",
+    "source": {
+      "title": "Wikipedia: Self-serving bias",
+      "url": "https://en.wikipedia.org/wiki/Self-serving_bias"
+    }
+  },
+  {
+    "id": "psy.social.just-world",
+    "subject": "psy",
+    "path": "社会认知",
+    "goal": "认出「他遭殃总有原因」这种想法。",
+    "type": "choice",
+    "front": "楼下老人被骗光了积蓄。邻居议论：「好人有好报，他会被骗，总有他的原因。」\n\n这是哪种偏误？",
+    "options": [
+      "基本归因错误",
+      "自利偏误",
+      "公正世界谬误",
+      "确认偏误"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "基本归因错误是用性格解释行为，邻居讲的是报应。",
+      "自利偏误是解释自己的成败，这里在议论别人。",
+      null,
+      "确认偏误是专挑支持已有看法的证据，这里没在找证据。"
+    ],
+    "explain": "公正世界谬误（Just-World Fallacy）：认为人总会得到应得的结果，于是常把受害者的遭遇说成活该。",
+    "apply": "听到别人遭殃，先别急着找他「哪里做错了」。",
+    "source": {
+      "title": "Wikipedia: Just-world fallacy",
+      "url": "https://en.wikipedia.org/wiki/Just-world_fallacy"
+    }
+  },
+  {
+    "id": "psy.attitude.dissonance",
+    "subject": "psy",
+    "path": "态度与说服",
+    "goal": "认出人会改想法来化解言行矛盾。",
+    "type": "choice",
+    "front": "老张知道抽烟伤身，可一直没戒。别人劝他，他就说：「一天就抽几根，没那么严重。」\n\n这是哪种现象？",
+    "options": [
+      "自利偏误",
+      "认知失调",
+      "努力合理化",
+      "框架效应"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "自利偏误是解释成败，这里没有成败。",
+      null,
+      "努力合理化是付出多了更看重结果，这里没提付出。",
+      "框架效应是换种说法影响选择，这里是他自己改了看法。"
+    ],
+    "explain": "认知失调（Cognitive Dissonance）：言行和想法冲突让人不舒服，人就会改想法来顺应自己的行为。",
+    "apply": "发现自己在替坏习惯找说法时，问问这话是事实，还是为了心里好受。",
+    "source": {
+      "title": "Wikipedia: Cognitive dissonance",
+      "url": "https://en.wikipedia.org/wiki/Cognitive_dissonance"
+    }
+  },
+  {
+    "id": "psy.attitude.effort-justification",
+    "subject": "psy",
+    "path": "态度与说服",
+    "goal": "知道付出很多后，容易高估得到的东西。",
+    "type": "choice",
+    "front": "小陈排了三个小时队，买到一块网红蛋糕。朋友尝了说就是普通蛋糕，他却坚持说特别好吃。\n\n这是哪种现象？",
+    "options": [
+      "沉没成本谬误",
+      "框架效应",
+      "努力合理化",
+      "自我实现预言"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "沉没成本谬误是因为花过成本就舍不得停，他已经买完了。",
+      "框架效应是换种说法影响选择，这里没换说法。",
+      null,
+      "自我实现预言是预言让事情成真，这里没有预言。"
+    ],
+    "explain": "努力合理化（Effort Justification）：为一件事付出很多后，容易把结果看得比实际更有价值。",
+    "apply": "评价费劲得来的东西时，问问自己：要是白送，还这么喜欢吗？",
+    "source": {
+      "title": "Wikipedia: Effort justification",
+      "url": "https://en.wikipedia.org/wiki/Effort_justification"
+    }
+  },
+  {
+    "id": "psy.persuasion.foot-in-the-door",
+    "subject": "psy",
+    "path": "态度与说服",
+    "goal": "知道先答应小请求的人更容易答应大请求。",
+    "type": "concept",
+    "front": "想请人帮个大忙，先请他帮个小忙。\n\n这对他答应大忙有什么影响？",
+    "back": {
+      "title": "更容易答应，这叫登门槛效应",
+      "term": "Foot-in-the-door",
+      "body": "先答应小请求的人，后面也更容易答应大请求，但不是每次都灵。",
+      "example": "1966 年研究里，先挂过小标语的人 76% 同意立大牌子，没挂的只有 17%。"
+    },
+    "apply": "要请人帮大忙，可以先请他帮个小忙。",
+    "source": {
+      "title": "Wikipedia: Foot-in-the-door technique",
+      "url": "https://en.wikipedia.org/wiki/Foot-in-the-door_technique"
+    }
+  },
+  {
+    "id": "psy.group.asch-conformity",
+    "subject": "psy",
+    "path": "群体",
+    "goal": "记住从众有多普遍，以及一个反对者就能削弱它。",
+    "type": "concept",
+    "front": "比线段长短，一屋子人都说了明显错的答案，轮到你了。\n\n阿希的实验里，有多少参与者至少跟着错答过一次？",
+    "back": {
+      "title": "约四分之三（74%）",
+      "term": "Asch conformity experiments",
+      "body": "从众（Conformity）：阿希从 1951 年起做实验，12 道关键题里，74% 的人至少跟错一次。",
+      "example": "只要有一人坚持说别的答案，跟着大家错答的人就明显变少。"
+    },
+    "apply": "开会想听真话，先安排一个人提不同意见。",
+    "source": {
+      "title": "Wikipedia: Asch conformity experiments",
+      "url": "https://en.wikipedia.org/wiki/Asch_conformity_experiments"
+    }
+  },
+  {
+    "id": "psy.group.groupthink",
+    "subject": "psy",
+    "path": "群体",
+    "goal": "知道领导先表态会让群体判断更偏。",
+    "type": "choice",
+    "front": "部门讨论新方案，经理一开场就说「我觉得这个方案很好」。没人提反对意见，方案上线后问题不断。\n\n这是哪种现象？",
+    "options": [
+      "社会懈怠",
+      "群体思维",
+      "旁观者效应",
+      "从众"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "社会懈怠是人多了各自少出力，这里是没人敢提反对意见。",
+      null,
+      "旁观者效应讲有人需要帮助时没人出手，这里在做决定。",
+      "从众是个人跟着多数改口，这里是整个群体做了坏决定。"
+    ],
+    "explain": "群体思维（Groupthink）：大家太想保持和谐一致，做出不理性的决定。领导先表态，群体判断会更偏。这套理论的研究结果并不一致。",
+    "apply": "主持讨论的人先听大家说，最后再讲自己的意见。",
+    "source": {
+      "title": "Wikipedia: Groupthink",
+      "url": "https://en.wikipedia.org/wiki/Groupthink"
+    },
+    "contested": true
+  },
+  {
+    "id": "psy.group.social-loafing",
+    "subject": "psy",
+    "path": "群体",
+    "goal": "知道个人贡献看不出来时，人会少出力。",
+    "type": "choice",
+    "front": "五人小组做课题，整组只打一个分。每个人负责的那块，都比自己单干时做得马虎。\n\n这是哪种现象？",
+    "options": [
+      "旁观者效应",
+      "群体思维",
+      "社会懈怠",
+      "内群体偏好"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "旁观者效应讲有人遇险时没人出手，这里是在干活。",
+      "群体思维是为了一致压下反对意见，这里没有分歧。",
+      null,
+      "内群体偏好是偏向自己人，这里是每个人都少出力。"
+    ],
+    "explain": "社会懈怠（Social Loafing）：一起干活时，人往往比单干时少出力；看不出谁做了多少时更明显，在东方文化里较轻。",
+    "apply": "让每个人负责的部分单独署名、单独评价。",
+    "source": {
+      "title": "Wikipedia: Social loafing",
+      "url": "https://en.wikipedia.org/wiki/Social_loafing"
+    }
+  },
+  {
+    "id": "psy.contested.bystander",
+    "subject": "psy",
+    "path": "群体",
+    "goal": "知道人多时每个人少出手，但总有人出手的可能更大。",
+    "type": "concept",
+    "front": "街上有人遇险，围观的人很多。\n\n「人越多越没人出手」，现在的研究怎么看？",
+    "back": {
+      "title": "未必，人多反而更可能有人出手",
+      "term": "Bystander Effect",
+      "body": "旁观者效应（Bystander Effect）：有旁人在场时，单个人更少出手，情况危险时这个效应会减弱；但人一多，总有人出手的可能反而更大。",
+      "example": "2019 年一项研究分析了三座城市的 219 段街头冲突录像，90% 以上有旁观者出手。"
+    },
+    "apply": "遇险时别以为没人管，直接向身边的人求助。",
+    "source": {
+      "title": "Wikipedia: Bystander effect",
+      "url": "https://en.wikipedia.org/wiki/Bystander_effect"
+    },
+    "contested": true
+  },
+  {
+    "id": "psy.memory.misinformation",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "知道事后听到的说法会改写自己的记忆。",
+    "type": "choice",
+    "front": "你和朋友一起看见一场车祸。事后朋友反复说「那辆车闯了红灯」。几周后，你也「清楚记得」自己看见了红灯。\n\n这是哪种现象？",
+    "options": [
+      "从众",
+      "非注意盲视",
+      "可得性启发式",
+      "误导信息效应"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "从众是跟着多数人的说法走，这里变的是你自己的记忆。",
+      "非注意盲视是没看见眼前的东西，这里是记成了别的。",
+      "可得性启发式是凭容易想起的例子做判断，这里不涉及。",
+      null
+    ],
+    "explain": "误导信息效应（Misinformation Effect）：事后得到的新信息，会让人记不准自己亲身经历的事。",
+    "apply": "要回忆细节作证时，先自己写下来，再和别人对。",
+    "source": {
+      "title": "Wikipedia: Misinformation effect",
+      "url": "https://en.wikipedia.org/wiki/Misinformation_effect"
+    }
+  },
+  {
+    "id": "psy.learning.spacing",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "知道同样的学习时间，分散开比集中突击记得牢。",
+    "type": "choice",
+    "front": "准备考试，同样一共复习 3 小时。\n\n考完一个月后，哪种安排还记得更多？",
+    "options": [
+      "考前 3 天每天学 1 小时",
+      "考前一晚连学 3 小时",
+      "两种效果差不多",
+      "看个人学习习惯"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "集中突击留进长期记忆的更少。",
+      "2006 年研究里，271 次对比有 259 次分散更好。",
+      "研究里分散学习几乎总是更好。"
+    ],
+    "explain": "间隔效应（Spacing Effect）：把学习分散成几次，比一次集中突击记得更牢。",
+    "apply": "把复习拆成几段，隔几天过一遍。",
+    "source": {
+      "title": "Wikipedia: Spacing effect",
+      "url": "https://en.wikipedia.org/wiki/Spacing_effect"
+    }
+  },
+  {
+    "id": "psy.learning.testing",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "知道主动回忆比重读更能记牢。",
+    "type": "choice",
+    "front": "今晚还剩 20 分钟复习一章内容。\n\n哪种做法最能帮你长期记住？",
+    "options": [
+      "把笔记再读两遍",
+      "合上书自己回忆",
+      "用荧光笔划重点",
+      "把笔记抄一遍"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "再读两遍只是重新看书，没有从记忆里提取。",
+      null,
+      "划重点也只是在看书，没有从记忆里提取。",
+      "抄写时内容就在眼前，不用从记忆里提取。"
+    ],
+    "explain": "测试效应（Testing Effect）：学的时候分出时间从记忆里提取信息，长期记得更牢。",
+    "apply": "学完合上书，自己说一遍或做几道题。",
+    "source": {
+      "title": "Wikipedia: Testing effect",
+      "url": "https://en.wikipedia.org/wiki/Testing_effect"
+    }
+  },
+  {
+    "id": "psy.memory.levels-of-processing",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "知道想意思比看字形、念读音记得牢。",
+    "type": "choice",
+    "front": "背英语单词 ocean。\n\n哪种做法记得最牢？",
+    "options": [
+      "数它有几个字母",
+      "大声念几遍发音",
+      "想意思，用它造句",
+      "看它是大写还是小写"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "数字母只看字形，是浅加工。",
+      "念发音停在读音上，是浅加工。",
+      null,
+      "看大小写只看字形，是浅加工。"
+    ],
+    "explain": "加工层次（Levels of Processing）：加工越深记得越牢。想意思是深加工，看字形、听读音是浅加工。",
+    "apply": "记新东西时，多想它的意思，别只看样子、念读音。",
+    "source": {
+      "title": "Wikipedia: Levels of processing model",
+      "url": "https://en.wikipedia.org/wiki/Levels_of_processing_model"
+    }
+  },
+  {
+    "id": "psy.learning.shaping",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "知道一步步奖励接近目标的行为，能教会新行为。",
+    "type": "choice",
+    "front": "教 3 岁孩子自己穿衣：先套上袖子就夸；会了之后，扣好一颗扣子才夸；最后全穿好才夸。\n\n这用的是哪个学习原理？",
+    "options": [
+      "经典条件反射",
+      "登门槛效应",
+      "间隔效应",
+      "行为塑造"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "条件反射是把两个刺激配对，这里是奖励逐步接近的行为。",
+      "登门槛效应是先答应小请求再答应大的，这里是在逐步奖励。",
+      "间隔效应讲把练习分散开，这里是一步步提高要求。",
+      null
+    ],
+    "explain": "行为塑造（Shaping）：奖励越来越接近目标的行为，一步步直到完全学会。",
+    "apply": "教新习惯时，只要往目标近了一步就先奖励，再逐步提高要求。",
+    "source": {
+      "title": "Wikipedia: Shaping (psychology)",
+      "url": "https://en.wikipedia.org/wiki/Shaping_(psychology)"
+    }
+  },
+  {
+    "id": "psy.attention.inattentional-blindness",
+    "subject": "psy",
+    "path": "注意",
+    "goal": "知道专注一件事时，可能注意不到意外出现的东西。",
+    "type": "concept",
+    "front": "看一段传球视频，专心数一队传了几次球，中间有人穿大猩猩服走过画面。\n\n多少人没注意到那只「大猩猩」？",
+    "back": {
+      "title": "约一半",
+      "term": "Inattentional Blindness",
+      "body": "非注意盲视（Inattentional Blindness）：注意力在别处时，可能注意不到眼前意外出现的东西。",
+      "example": "英国把这个实验拍成交通安全广告，提醒司机可能看不见骑车的人。"
+    },
+    "apply": "要让正专心做事的人注意到某件事，别等他自己发现，直接提醒。",
+    "source": {
+      "title": "Wikipedia: Inattentional blindness",
+      "url": "https://en.wikipedia.org/wiki/Inattentional_blindness"
+    }
+  },
+  {
+    "id": "psy.social.ingroup",
+    "subject": "psy",
+    "path": "社会认知",
+    "goal": "认出偏向自己人的倾向，哪怕分组毫无意义。",
+    "type": "choice",
+    "front": "公司年会抽签分成红蓝两队。刚分完，大家就觉得自己这队的人性格更好、更合得来。\n\n这是哪种偏误？",
+    "options": [
+      "从众",
+      "内群体偏好",
+      "公正世界谬误",
+      "基本归因错误"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "从众是跟着多数的说法走，这里是偏向自己人。",
+      null,
+      "公正世界谬误认为人总会得到应得的结果，这里不涉及。",
+      "基本归因错误是凭行为断定性格，这里没发生什么具体行为。"
+    ],
+    "explain": "内群体偏好（In-group Favoritism）：偏向自己这一群里的人。哪怕是抛硬币分的组，大家也更喜欢同组的人。",
+    "apply": "评比打分时，隐去名字和所属团队。",
+    "source": {
+      "title": "Wikipedia: In-group favoritism",
+      "url": "https://en.wikipedia.org/wiki/In-group_favoritism"
+    }
+  },
+  {
+    "id": "psy.social.self-fulfilling",
+    "subject": "psy",
+    "path": "社会认知",
+    "goal": "认出因为相信而让预言成真的过程。",
+    "type": "choice",
+    "front": "镇上传言一家小超市快倒闭了。大家赶紧去退储值卡，超市周转不过来，真的关了门。\n\n这是哪种现象？",
+    "options": [
+      "登门槛效应",
+      "误导信息效应",
+      "沉没成本谬误",
+      "自我实现预言"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "登门槛效应是先答应小请求再答应大的，这里没有请求。",
+      "误导信息效应改的是对亲历事件的记忆，这里不是记忆出错。",
+      "沉没成本谬误是因为投入过而继续，大家是在退卡。",
+      null
+    ],
+    "explain": "自我实现预言（Self-fulfilling Prophecy）：预言成真，部分是因为有人信了它并照着做。",
+    "apply": "听到「某某要完了」的传言，先查证再行动。",
+    "source": {
+      "title": "Wikipedia: Self-fulfilling prophecy",
+      "url": "https://en.wikipedia.org/wiki/Self-fulfilling_prophecy"
+    }
+  },
+  {
+    "id": "psy.bias.sunk-cost",
+    "subject": "psy",
+    "path": "认知偏差",
+    "goal": "做决定时只看接下来的得失，不被已花掉的拖住。",
+    "type": "choice",
+    "front": "电影开场半小时，小王就觉得很难看，还是坐到了最后：「票都买了，不看完亏了。」\n\n这是哪种偏误？",
+    "options": [
+      "沉没成本谬误",
+      "努力合理化",
+      "锚定效应",
+      "框架效应"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "努力合理化是付出多了更看重结果，他并不觉得电影好看。",
+      "锚定效应是判断偏向先看到的数字，这里没有参照数字。",
+      "框架效应是换种说法影响选择，这里没给两种说法。"
+    ],
+    "explain": "沉没成本谬误（Sunk Cost Fallacy）：因为已经投了钱、精力或时间，就更想继续做下去。",
+    "apply": "做决定时只比较接下来的得失，已经花掉的不算。",
+    "source": {
+      "title": "Wikipedia: Sunk cost",
+      "url": "https://en.wikipedia.org/wiki/Sunk_cost"
+    }
+  },
+  {
+    "id": "psy.bias.framing",
+    "subject": "psy",
+    "path": "认知偏差",
+    "goal": "知道同一件事换个说法，人的选择会变。",
+    "type": "choice",
+    "front": "同一个手术，医生甲说「存活率 90%」，医生乙说「死亡率 10%」。听甲介绍的病人更愿意做。\n\n这是哪种偏误？",
+    "options": [
+      "锚定效应",
+      "误导信息效应",
+      "沉没成本谬误",
+      "框架效应"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "锚定效应是估数时偏向先看到的数字，这里只是换了说法。",
+      "误导信息效应改的是对亲历事件的记忆，这里在做选择。",
+      "沉没成本谬误是因为投入过而继续，这里还没投入。",
+      null
+    ],
+    "explain": "框架效应（Framing Effect）：实质一样的选项，换个说法，人的决定就变了。",
+    "apply": "听到一个说法，反过来换种讲法再想一遍。",
+    "source": {
+      "title": "Wikipedia: Framing effect",
+      "url": "https://en.wikipedia.org/wiki/Framing_effect_(psychology)"
+    }
+  }
+]

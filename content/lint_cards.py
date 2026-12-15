@@ -63,7 +63,7 @@ APPLY_SUBJECTS = {"ux", "ui", "psy", "logic"}
 # 字段长度上限（字符数，英文术语附注不计）。争议卡放宽到 1.5 倍。
 MAX_LEN = {
     "front": 70, "title": 20, "body": 80, "insight": 30, "caveat": 30,
-    "explain": 50, "back.body": 40, "back.example": 40,
+    "explain": 50, "back.title": 20, "back.body": 40, "back.example": 40,
     "distractorWhy": 30, "options": 15, "apply": 40, "goal": 40,
 }
 
@@ -71,7 +71,7 @@ TEXT_FIELDS = ["front", "title", "body", "insight", "caveat", "explain", "apply"
 
 # 讲事实的字段：每一段都要在依据清单里登记出处（例子可以登记成自拟情景），里面的数字要有着落。
 # 题干和选项是出题用的情景，可以自拟；caveat 是我们自己的提醒。
-FACT_FIELDS = {"back.body", "back.example", "explain", "apply", "body", "insight", "title", "distractorWhy"}
+FACT_FIELDS = {"back.title", "back.body", "back.example", "explain", "apply", "body", "insight", "title", "distractorWhy"}
 
 # 数字连同单位一起看：「400 毫秒」改成「400 秒」也算事实变了。
 NUM_RE = re.compile(r"\d+(?:\.\d+)?(?:\s*(?:毫秒|ms|秒|分钟|小时|天|周|个月|年代|年|%|％|倍|px|dp|pt|°C|℃|岁|人|个|次|字|项|张|:1|：1))?")
@@ -86,7 +86,7 @@ def texts(card):
         if isinstance(card.get(f), str):
             yield f, card[f]
     back = card.get("back") or {}
-    for f in ("body", "example"):
+    for f in ("title", "body", "example"):
         if isinstance(back.get(f), str):
             yield f"back.{f}", back[f]
     for i, s in enumerate(card.get("distractorWhy") or []):
@@ -376,10 +376,12 @@ def basis_checks(card, items, raw):
             continue
         key = base(field) if base(field) != "distractorWhy" else field
         # 误选理由多是针对这道题的推理，交给独立审题；里面有数字时仍要有出处（下面的数字检查）
-        if not covered[key] and base(field) != "distractorWhy":
+        # 标题多是名称，讲的事在 body 里有依据；标题里的数字仍要能在这张卡的依据里找到
+        if not covered[key] and base(field) not in ("distractorWhy", "back.title"):
             err.append(f"{field} 讲的是事实，依据清单里没有对应条目")
+        ok = set().union(*nums_ok.values()) if field == "back.title" else nums_ok.get(field, set())
         for n in re.findall(r"\d+(?:\.\d+)?", s):
-            if n not in nums_ok.get(field, set()):
+            if n not in ok:
                 err.append(f"{field}: 数字 {n} 没有原句支撑（依据清单里要有含这个数字的 quote）")
     return err, warn
 

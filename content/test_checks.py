@@ -100,6 +100,11 @@ class BasisTest(unittest.TestCase):
         items[0]["claim"] = "回应快于 300 毫秒"
         self.assertTrue(any("300" in x for x in self.errs(card, items)))
 
+    def test_number_in_back_title_needs_a_quote(self):
+        card = copy.deepcopy(CONCEPT)
+        card["back"]["title"] = "300 毫秒以内"
+        self.assertTrue(any("back.title" in x and "300" in x for x in self.errs(card)))
+
     def test_claim_must_be_on_the_card(self):
         items = basis_ok()
         items[0]["claim"] = "卡上没有这句话"
