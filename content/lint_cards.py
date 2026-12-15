@@ -231,6 +231,12 @@ BRANDS = ("12306", "微信", "支付宝", "淘宝", "天猫", "京东", "拼多�
 CN_DIGITS = str.maketrans("0123456789", "零一二三四五六七八九")
 
 
+# 用户确认过、不用再报的警告：(卡片 id, 警告里的一段话)
+ACCEPTED = [
+    ("ui.emphasis.von-restorff", "改了不止一个样式"),  # 2026-12-14 确认：「整体突出」就是几项样式合起来
+]
+
+
 def shared_run(a, b):
     """a 里最长的、也出现在 b 里的连续片段有几个字。"""
     best = 0
@@ -459,7 +465,8 @@ def main():
             for m in errs:
                 report("错误", cid, m)
             for m in warns:
-                report("警告", cid, m)
+                if not any(cid == k and part in m for k, part in ACCEPTED):
+                    report("警告", cid, m)
 
     everything = [c for cards in pool.values() for _, c in cards]
     le, lw = library_checks([c for c in everything if not schema(c)])

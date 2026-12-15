@@ -23,10 +23,23 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: 取原文和依据清单
+        # 原文有版权，放在私有仓库 knowledgelearning-sources，用只读部署密钥拉取
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          repository: umysy/knowledgelearning-sources
+          ssh-key: ${{ secrets.SOURCES_DEPLOY_KEY }}
+          path: content/sources
+
       - name: 检查卡片数据
-        # 全部正式卡片 + 检查脚本自己的测试。原文不入库，依据核对只在本地出卡时做
+        # 全部正式卡片 + 检查脚本自己的测试；拿到原文时，每句事实都要对上原句
         run: |
-          python content/lint_cards.py
+          if [ -d content/sources/basis ]; then
+            python content/lint_cards.py --require-sources
+          else
+            python content/lint_cards.py
+          fi
           python -m unittest discover -s content -p "test_*.py"
 
       - uses: actions/setup-java@v4

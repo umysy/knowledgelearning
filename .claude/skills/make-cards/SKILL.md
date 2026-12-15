@@ -24,7 +24,7 @@ description: 给「每日知识卡」出新卡、改已有卡，或处理用户 
 5. **润色。** 按 [POLISH.md](POLISH.md) 交给 Gemini，它只写 `content/drafts/<批次>.json`。然后 `python content/check_polish.py content/cards/<批次>.json content/drafts/<批次>.json --merge`，再跑 `--require-sources` 的检查：润色改到的事实句会让依据对不上，逐条核对原句后更新依据。
    完成：两个脚本都是 0 个错误。
 
-6. **交付。** 提交推送，云端发新版。用大白话告诉用户这批卡讲了什么、审题和润色改了什么，以及只有他能定的偏好问题。
+6. **交付。** 先在 `content/sources/` 里提交推送（私有仓库，存原文和依据），再提交推送主仓库，云端核对依据后发新版。用大白话告诉用户这批卡讲了什么、审题和润色改了什么，以及只有他能定的偏好问题。
 
 ## 改卡
 

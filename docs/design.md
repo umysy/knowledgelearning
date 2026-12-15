@@ -30,8 +30,6 @@
 - 中文讲解，附英文术语；被推翻或有争议的结论标 ⚠
 - 视觉风格：极简杂志感，中文衬线字体，米白纸张色，每个学科一种主题色
 
-原型：[`prototype/card-feed.html`](../prototype/card-feed.html)
-
 ## 技术方案
 
 - **复习排期**：应用内置 FSRS 库，不依赖 AnkiDroid。用官方组织的 [java-fsrs](https://github.com/open-spaced-repetition/java-fsrs) 1.0（FSRS-6，MIT）。FsrsKt 是 GPL-3.0，和本仓库的 MIT 冲突，不用（2026-12-12 核实）
@@ -47,7 +45,7 @@
 
 由 Claude Code 在会话里生成，不调用 API。具体步骤见出卡 skill（`.claude/skills/make-cards/`），这里只记设计决定：
 
-1. **基于原文**：OpenStax《Psychology 2e》、维基百科、Laws of UX、WCAG、NN/g 等。原文抓下来存在本地被 gitignore 的 `content/sources/`，不提交（版权）。服务器访问维基百科会被拒，借 GitHub 云端抓（`sources-fetch` 分支，不触发编译）
+1. **基于原文**：OpenStax《Psychology 2e》、维基百科、Laws of UX、WCAG、NN/g 等。原文抓下来存在 `content/sources/`，主仓库不提交（版权）；这个目录本身是私有仓库 `knowledgelearning-sources`，云端编译用只读密钥拉下来做依据核对。服务器访问维基百科会被拒，借 GitHub 云端抓（`sources-fetch` 分支，不触发编译）
 2. **每句事实对上原句**（2026-12-13 Astra 审核后加）：依据清单登记卡上每句讲事实的话，标明是原文直说、推导（写推导过程）、自拟情景还是未核实。检查脚本核对原句确实在抓下来的原文里、数字有着落、没有连续照抄 20 字以上。未核实的卡必须向读者显示「未经核实」
 3. **程序检查**：数据格式本身做约束（AB 卡两张图由同一段 HTML 生成，只差一处；选项和误选理由一起移动），检查脚本拦下文风、长度、泄题线索、过期的 AB 图、跨文件重复的考点；云端每次提交都检查全部正式卡片，并用故意造错的测试证明这些检查有效
 4. **独立审题**：另开一个 AI 角色，先盲答再逐张审，只给通过或退回。没解决的事实问题不能进正式卡库

@@ -27,7 +27,6 @@
 | `.claude/skills/make-cards/` | 出卡流程（给 Claude Code 用） |
 | `app/` | 安卓应用（Jetpack Compose + Room + [java-fsrs](https://github.com/open-spaced-repetition/java-fsrs)） |
 | `.maestro/flow.yaml` | 验收流程（云端模拟器上跑） |
-| `prototype/card-feed.html` | 交互原型 |
 
 ## 协议
 
