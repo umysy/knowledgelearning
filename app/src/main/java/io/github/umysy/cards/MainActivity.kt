@@ -8,13 +8,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.umysy.cards.core.ConceptCard
 import io.github.umysy.cards.core.ChoiceCard
 import io.github.umysy.cards.core.AbCard
@@ -25,16 +25,18 @@ import io.github.umysy.cards.ui.FeedScreen
 import io.github.umysy.cards.ui.FeedViewModel
 import io.github.umysy.cards.ui.SettingsScreen
 import io.github.umysy.cards.ui.SettingsUi
+import io.github.umysy.cards.ui.SyncUi
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
+    private val vm: FeedViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.auto(0, 0), SystemBarStyle.auto(0, 0))
         setContent {
             CardsTheme {
-                val vm: FeedViewModel = viewModel()
                 var settings by rememberSaveable { mutableStateOf(false) }
                 val scope = rememberCoroutineScope()
                 val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -57,16 +59,30 @@ class MainActivity : ComponentActivity() {
                             retention = retention,
                             leeches = vm.cards.filter { it.id in leeches && p[it.id]?.flagged != true }
                                 .map { it.id to "总记不住（忘了 ${leeches[it.id]} 次）· ${preview(it)}" },
+                            sync = SyncUi(
+                                config = vm.syncConfig,
+                                lastSyncAt = vm.lastSyncAt,
+                                syncing = vm.syncing,
+                                statusMessage = vm.syncMessage,
+                            ),
                         ),
                         onBack = { settings = false },
                         onExport = { exporter.launch("知识卡进度-${LocalDate.now()}.json") },
                         onImport = { importer.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
+                        onSaveSyncConfig = { vm.saveSyncConfig(it) },
+                        onSyncUpload = { scope.launch { vm.uploadToGitHub() } },
+                        onSyncDownload = { scope.launch { if (vm.downloadFromGitHub()) settings = false } },
                     )
                 } else {
                     FeedScreen(vm.ui, vm, onOpenSettings = { settings = true })
                 }
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        vm.autoUploadIfNeeded()
     }
 
     private fun preview(c: io.github.umysy.cards.core.KCard) = when (c) {

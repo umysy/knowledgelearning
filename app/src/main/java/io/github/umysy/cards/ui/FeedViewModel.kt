@@ -18,7 +18,11 @@ import io.github.umysy.cards.core.KCard
 import io.github.umysy.cards.core.Outcome
 import io.github.umysy.cards.core.Session
 import io.github.umysy.cards.data.CardsDb
+import io.github.umysy.cards.data.GitHubSync
+import io.github.umysy.cards.data.GitHubSyncConfig
+import io.github.umysy.cards.data.GitHubSyncPrefs
 import io.github.umysy.cards.data.RoomProgressStore
+import io.github.umysy.cards.data.SyncResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -83,7 +87,15 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
         RoomProgressStore(CardsDb.open(app)),
     )
 
+    private val syncPrefs = GitHubSyncPrefs(app)
+    private val gitHubSync = GitHubSync()
+
     var ui by mutableStateOf(FeedUi()); private set
+    var syncConfig by mutableStateOf(syncPrefs.load()); private set
+    var lastSyncAt by mutableStateOf(syncPrefs.lastSyncAt()); private set
+    var syncing by mutableStateOf(false); private set
+    var syncMessage by mutableStateOf<String?>(null); private set
+    private var dirty = false
     private var toastId = 0L
     /** 去回看之前，当前卡翻没翻面、选了什么、点了什么评分。回来时原样恢复。 */
     private var currentState: FeedUi? = null
@@ -107,7 +119,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
     override fun grade(g: Grade) {
         val peek = ui.peek
         if (peek == null) { ui = ui.copy(grade = g); return }
-        viewModelScope.launch { val msg = session.changeGrade(peek, g); showPeek(peek); toast(msg) }
+        viewModelScope.launch { val msg = session.changeGrade(peek, g); dirty = true; showPeek(peek); toast(msg) }
     }
 
     override fun next() {
@@ -122,7 +134,11 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
         }
         committing = true
         viewModelScope.launch {
-            try { val msg = session.commit(outcome); show(); toast(msg) } finally { committing = false }
+            try {
+                val msg = session.commit(outcome)
+                if (outcome != Outcome.Skipped) dirty = true
+                show(); toast(msg)
+            } finally { committing = false }
         }
     }
 
@@ -149,7 +165,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
     override fun toggleStar() {
         val id = ui.card?.id ?: return
         viewModelScope.launch {
-            session.toggleStar(id); refreshFlags()
+            session.toggleStar(id); dirty = true; refreshFlags()
             toast(if (ui.starred) "已收藏" else "已取消收藏")
         }
     }
@@ -157,7 +173,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
     override fun toggleFlag() {
         val id = ui.card?.id ?: return
         viewModelScope.launch {
-            session.toggleFlag(id); refreshFlags()
+            session.toggleFlag(id); dirty = true; refreshFlags()
             toast(if (ui.flagged) "已标记，下次出卡时会修正" else "已取消标记")
         }
     }
@@ -176,9 +192,77 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
         val text = withContext(Dispatchers.IO) {
             getApplication<Application>().contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
         }
-        session.importJson(text); show(); toast("进度已导入"); true
+        session.importJson(text); dirty = true; show(); toast("进度已导入"); true
     } catch (e: Exception) {
         toast("导入失败：文件格式不对"); false
+    }
+
+    fun saveSyncConfig(config: GitHubSyncConfig) {
+        syncPrefs.save(config)
+        syncConfig = syncPrefs.load()
+        syncMessage = null
+    }
+
+    suspend fun uploadToGitHub(quiet: Boolean = false) {
+        val cfg = syncConfig
+        if (syncing || !cfg.isConfigured) return
+        syncing = true
+        if (!quiet) syncMessage = null
+        try {
+            val text = session.exportJson()
+            when (val res = withContext(Dispatchers.IO) { gitHubSync.upload(cfg, text) }) {
+                is SyncResult.Ok -> {
+                    dirty = false
+                    val now = System.currentTimeMillis()
+                    syncPrefs.setLastSyncAt(now)
+                    lastSyncAt = now
+                    syncMessage = if (quiet) null else "已上传到 GitHub"
+                    if (!quiet) toast("已上传到 GitHub")
+                }
+                is SyncResult.Err -> {
+                    syncMessage = if (quiet) "上次自动上传失败：${res.message}" else "上传失败：${res.message}"
+                }
+            }
+        } finally {
+            syncing = false
+        }
+    }
+
+    suspend fun downloadFromGitHub(): Boolean {
+        val cfg = syncConfig
+        if (syncing || !cfg.isConfigured) return false
+        syncing = true
+        syncMessage = null
+        return try {
+            when (val res = withContext(Dispatchers.IO) { gitHubSync.download(cfg) }) {
+                is SyncResult.Ok -> try {
+                    session.importJson(res.value)
+                    dirty = false
+                    val now = System.currentTimeMillis()
+                    syncPrefs.setLastSyncAt(now)
+                    lastSyncAt = now
+                    syncMessage = "已从 GitHub 拉取进度"
+                    show()
+                    toast("已从 GitHub 拉取进度")
+                    true
+                } catch (_: Exception) {
+                    syncMessage = "拉取失败：云端文件格式不对"
+                    false
+                }
+                is SyncResult.Err -> {
+                    syncMessage = "拉取失败：${res.message}"
+                    false
+                }
+            }
+        } finally {
+            syncing = false
+        }
+    }
+
+    fun autoUploadIfNeeded() {
+        if (dirty && syncConfig.isConfigured && syncConfig.autoUpload && !syncing) {
+            viewModelScope.launch { uploadToGitHub(quiet = true) }
+        }
     }
 
     private fun show() {

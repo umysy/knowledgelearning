@@ -122,6 +122,29 @@ class ScreenshotTest {
         captureScreenRoboImage("$OUT/61-设置页.png")
     }
 
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test fun f02_settingsWithSync() {
+        rule.setContent {
+            Themed(false) {
+                SettingsScreen(
+                    SettingsUi(
+                        reviewed = 66,
+                        starred = 3,
+                        flagged = emptyList(),
+                        version = "0.1.8",
+                        retention = io.github.umysy.cards.core.Retention(42, 37),
+                        sync = io.github.umysy.cards.ui.SyncUi(
+                            config = io.github.umysy.cards.data.GitHubSyncConfig(token = "test-token"),
+                            lastSyncAt = System.currentTimeMillis() - 180_000L,
+                        ),
+                    ),
+                    onBack = {}, onExport = {}, onImport = {},
+                )
+            }
+        }
+        captureScreenRoboImage("$OUT/62-设置页-已配同步.png")
+    }
+
     /** 长按落在选项按钮上也要弹菜单，而且松手时不能顺带选中这个选项。 */
     @Test fun g02_longPressOnOptionOpensMenu() {
         val picks = mutableListOf<String>()

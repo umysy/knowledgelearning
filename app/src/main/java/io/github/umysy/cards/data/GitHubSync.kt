@@ -1,0 +1,204 @@
+package io.github.umysy.cards.data
+
+import android.content.Context
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.util.Base64
+
+const val DEFAULT_SYNC_REPO = "umysy/knowledgelearning-sources"
+const val DEFAULT_SYNC_PATH = "progress.json"
+
+/** GitHub 进度同步配置。令牌只存在本机应用私有目录，不随系统备份上传。 */
+data class GitHubSyncConfig(
+    val repo: String = DEFAULT_SYNC_REPO,
+    val path: String = DEFAULT_SYNC_PATH,
+    val token: String = "",
+    val autoUpload: Boolean = true,
+) {
+    val isConfigured: Boolean
+        get() = repo.trim().isNotEmpty() && path.trim().isNotEmpty() && token.trim().isNotEmpty()
+}
+
+sealed interface SyncResult<out T> {
+    data class Ok<T>(val value: T) : SyncResult<T>
+    data class Err(val message: String) : SyncResult<Nothing>
+}
+
+data class HttpResponse(val code: Int, val body: String)
+
+interface SyncHttpClient {
+    fun request(method: String, url: String, headers: Map<String, String>, body: String? = null): HttpResponse
+}
+
+class UrlConnectionHttpClient(private val timeoutMs: Int = 15_000) : SyncHttpClient {
+    override fun request(method: String, url: String, headers: Map<String, String>, body: String?): HttpResponse {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = method
+            connectTimeout = timeoutMs
+            readTimeout = timeoutMs
+            headers.forEach { (k, v) -> setRequestProperty(k, v) }
+            if (body != null) {
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            }
+        }
+        return try {
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            HttpResponse(code, text)
+        } finally {
+            conn.disconnect()
+        }
+    }
+}
+
+@Serializable
+private data class PutContentRequest(
+    val message: String,
+    val content: String,
+    val sha: String? = null,
+)
+
+/**
+ * 通过 GitHub Contents API 读写单个进度文件。
+ * 上传前先查远端文件的 sha（更新需要带 sha，首次新建不带）；拉取直接请求原始文本，避免 1MB base64 限制。
+ */
+class GitHubSync(private val http: SyncHttpClient = UrlConnectionHttpClient()) {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun upload(config: GitHubSyncConfig, jsonText: String): SyncResult<Unit> {
+        val url = buildUrl(config) ?: return SyncResult.Err(invalidConfigMessage(config))
+        val headers = authHeaders(config.token.trim(), accept = "application/vnd.github+json")
+        return try {
+            val firstAttempt = uploadOnce(url, headers, jsonText)
+            if (firstAttempt is SyncResult.Err && firstAttempt.message == CONFLICT_MARKER) {
+                // 远端刚刚有变动导致 sha 过期，重新查一次 sha 再试一次
+                val retry = uploadOnce(url, headers, jsonText)
+                if (retry is SyncResult.Err && retry.message == CONFLICT_MARKER) {
+                    SyncResult.Err("同步冲突，请稍后重试")
+                } else {
+                    retry
+                }
+            } else {
+                firstAttempt
+            }
+        } catch (_: IOException) {
+            SyncResult.Err("连不上 GitHub，请检查网络或代理")
+        }
+    }
+
+    fun download(config: GitHubSyncConfig): SyncResult<String> {
+        val url = buildUrl(config) ?: return SyncResult.Err(invalidConfigMessage(config))
+        val headers = authHeaders(config.token.trim(), accept = "application/vnd.github.raw+json")
+        return try {
+            val resp = http.request("GET", url, headers)
+            when (resp.code) {
+                200 -> SyncResult.Ok(resp.body)
+                404 -> SyncResult.Err("云端还没有进度文件，先点「上传到 GitHub」试试")
+                else -> SyncResult.Err(httpErrorMessage(resp.code, forWrite = false))
+            }
+        } catch (_: IOException) {
+            SyncResult.Err("连不上 GitHub，请检查网络或代理")
+        }
+    }
+
+    private fun uploadOnce(url: String, headers: Map<String, String>, jsonText: String): SyncResult<Unit> {
+        val sha = when (val meta = fetchSha(url, headers)) {
+            is SyncResult.Ok -> meta.value
+            is SyncResult.Err -> return meta
+        }
+        val encoded = Base64.getEncoder().encodeToString(jsonText.toByteArray(Charsets.UTF_8))
+        val payload = json.encodeToString(PutContentRequest("同步知识卡进度", encoded, sha))
+        val putResp = http.request("PUT", url, headers, payload)
+        return when (putResp.code) {
+            200, 201 -> SyncResult.Ok(Unit)
+            409 -> SyncResult.Err(CONFLICT_MARKER)
+            else -> SyncResult.Err(httpErrorMessage(putResp.code, forWrite = true))
+        }
+    }
+
+    private fun fetchSha(url: String, headers: Map<String, String>): SyncResult<String?> {
+        val resp = http.request("GET", url, headers)
+        return when (resp.code) {
+            200 -> {
+                val sha = runCatching {
+                    json.decodeFromString<JsonObject>(resp.body)["sha"]?.jsonPrimitive?.content
+                }.getOrNull()
+                if (sha.isNullOrBlank()) SyncResult.Err("远端文件格式异常（缺少 sha）")
+                else SyncResult.Ok(sha)
+            }
+            404 -> SyncResult.Ok(null)
+            else -> SyncResult.Err(httpErrorMessage(resp.code, forWrite = false))
+        }
+    }
+
+    private fun authHeaders(token: String, accept: String): Map<String, String> = mapOf(
+        "Authorization" to "Bearer $token",
+        "Accept" to accept,
+        "X-GitHub-Api-Version" to "2022-11-28",
+        "User-Agent" to "knowledgelearning-android",
+    )
+
+    internal fun buildUrl(config: GitHubSyncConfig): String? {
+        val repo = config.repo.trim().removePrefix("https://github.com/").removeSuffix(".git").trim('/')
+        val parts = repo.split('/')
+        if (parts.size != 2 || parts.any { it.isBlank() || it.any(Char::isWhitespace) }) return null
+        val pathSegments = config.path.trim().trim('/').split('/').filter { it.isNotEmpty() }
+        if (pathSegments.isEmpty() || config.token.trim().isEmpty()) return null
+        val encodedPath = pathSegments.joinToString("/") { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+        return "https://api.github.com/repos/${parts[0]}/${parts[1]}/contents/$encodedPath"
+    }
+
+    private fun invalidConfigMessage(config: GitHubSyncConfig): String = when {
+        config.token.trim().isEmpty() -> "还没有填写 GitHub 令牌"
+        config.repo.trim().split('/').size != 2 -> "仓库格式应为「用户名/仓库名」"
+        else -> "请填写文件路径（如 progress.json）"
+    }
+
+    private fun httpErrorMessage(code: Int, forWrite: Boolean): String = when (code) {
+        401 -> "令牌无效或已过期，请重新生成"
+        403 -> if (forWrite) "令牌没有写入权限（需要给该仓库开 Contents 读写权限）" else "没有权限读取该仓库，请检查令牌范围"
+        404 -> "找不到这个仓库或路径，请检查仓库名和令牌权限"
+        422 -> "提交被拒绝，请检查仓库默认分支是否已初始化"
+        else -> "GitHub 返回错误（HTTP $code）"
+    }
+
+    companion object {
+        private const val CONFLICT_MARKER = "__CONFLICT__"
+    }
+}
+
+class GitHubSyncPrefs(context: Context) {
+    private val prefs = context.getSharedPreferences("github_sync", Context.MODE_PRIVATE)
+
+    fun load(): GitHubSyncConfig = GitHubSyncConfig(
+        repo = prefs.getString("repo", DEFAULT_SYNC_REPO) ?: DEFAULT_SYNC_REPO,
+        path = prefs.getString("path", DEFAULT_SYNC_PATH) ?: DEFAULT_SYNC_PATH,
+        token = prefs.getString("token", "") ?: "",
+        autoUpload = prefs.getBoolean("auto_upload", true),
+    )
+
+    fun save(config: GitHubSyncConfig) {
+        prefs.edit()
+            .putString("repo", config.repo.trim().ifEmpty { DEFAULT_SYNC_REPO })
+            .putString("path", config.path.trim().ifEmpty { DEFAULT_SYNC_PATH })
+            .putBoolean("auto_upload", config.autoUpload)
+            .putString("token", config.token.trim())
+            .apply()
+    }
+
+    fun lastSyncAt(): Long? = prefs.getLong("last_sync_at", -1L).takeIf { it > 0L }
+
+    fun setLastSyncAt(at: Long) {
+        prefs.edit().putLong("last_sync_at", at).apply()
+    }
+}
