@@ -15,6 +15,16 @@ import java.util.Base64
 const val DEFAULT_SYNC_REPO = "umysy/knowledgelearning-sources"
 const val DEFAULT_SYNC_PATH = "progress.json"
 
+/** 清理粘贴令牌时可能带进来的空白、换行或误复制的 Bearer/token 前缀。 */
+fun sanitizeToken(raw: String): String {
+    val strippedPrefix = raw.trim()
+        .removePrefix("Bearer ")
+        .removePrefix("bearer ")
+        .removePrefix("token ")
+        .removePrefix("Token ")
+    return strippedPrefix.replace(Regex("\\s+"), "")
+}
+
 /** GitHub 进度同步配置。令牌只存在本机应用私有目录，不随系统备份上传。 */
 data class GitHubSyncConfig(
     val repo: String = DEFAULT_SYNC_REPO,
@@ -22,8 +32,9 @@ data class GitHubSyncConfig(
     val token: String = "",
     val autoUpload: Boolean = true,
 ) {
+    val cleanToken: String get() = sanitizeToken(token)
     val isConfigured: Boolean
-        get() = repo.trim().isNotEmpty() && path.trim().isNotEmpty() && token.trim().isNotEmpty()
+        get() = repo.trim().isNotEmpty() && path.trim().isNotEmpty() && cleanToken.isNotEmpty()
 }
 
 sealed interface SyncResult<out T> {
@@ -77,12 +88,13 @@ class GitHubSync(private val http: SyncHttpClient = UrlConnectionHttpClient()) {
 
     fun upload(config: GitHubSyncConfig, jsonText: String): SyncResult<Unit> {
         val url = buildUrl(config) ?: return SyncResult.Err(invalidConfigMessage(config))
-        val headers = authHeaders(config.token.trim(), accept = "application/vnd.github+json")
+        val cleanToken = config.cleanToken
+        val headers = authHeaders(cleanToken, accept = "application/vnd.github+json")
         return try {
-            val firstAttempt = uploadOnce(url, headers, jsonText)
+            val firstAttempt = uploadOnce(url, headers, jsonText, cleanToken)
             if (firstAttempt is SyncResult.Err && firstAttempt.message == CONFLICT_MARKER) {
                 // 远端刚刚有变动导致 sha 过期，重新查一次 sha 再试一次
-                val retry = uploadOnce(url, headers, jsonText)
+                val retry = uploadOnce(url, headers, jsonText, cleanToken)
                 if (retry is SyncResult.Err && retry.message == CONFLICT_MARKER) {
                     SyncResult.Err("同步冲突，请稍后重试")
                 } else {
@@ -98,21 +110,22 @@ class GitHubSync(private val http: SyncHttpClient = UrlConnectionHttpClient()) {
 
     fun download(config: GitHubSyncConfig): SyncResult<String> {
         val url = buildUrl(config) ?: return SyncResult.Err(invalidConfigMessage(config))
-        val headers = authHeaders(config.token.trim(), accept = "application/vnd.github.raw+json")
+        val cleanToken = config.cleanToken
+        val headers = authHeaders(cleanToken, accept = "application/vnd.github.raw+json")
         return try {
             val resp = http.request("GET", url, headers)
             when (resp.code) {
                 200 -> SyncResult.Ok(resp.body)
                 404 -> SyncResult.Err("云端还没有进度文件，先点「上传到 GitHub」试试")
-                else -> SyncResult.Err(httpErrorMessage(resp.code, forWrite = false))
+                else -> SyncResult.Err(httpErrorMessage(resp, forWrite = false, tokenLen = cleanToken.length))
             }
         } catch (_: IOException) {
             SyncResult.Err("连不上 GitHub，请检查网络或代理")
         }
     }
 
-    private fun uploadOnce(url: String, headers: Map<String, String>, jsonText: String): SyncResult<Unit> {
-        val sha = when (val meta = fetchSha(url, headers)) {
+    private fun uploadOnce(url: String, headers: Map<String, String>, jsonText: String, cleanToken: String): SyncResult<Unit> {
+        val sha = when (val meta = fetchSha(url, headers, cleanToken.length)) {
             is SyncResult.Ok -> meta.value
             is SyncResult.Err -> return meta
         }
@@ -122,11 +135,11 @@ class GitHubSync(private val http: SyncHttpClient = UrlConnectionHttpClient()) {
         return when (putResp.code) {
             200, 201 -> SyncResult.Ok(Unit)
             409 -> SyncResult.Err(CONFLICT_MARKER)
-            else -> SyncResult.Err(httpErrorMessage(putResp.code, forWrite = true))
+            else -> SyncResult.Err(httpErrorMessage(putResp, forWrite = true, tokenLen = cleanToken.length))
         }
     }
 
-    private fun fetchSha(url: String, headers: Map<String, String>): SyncResult<String?> {
+    private fun fetchSha(url: String, headers: Map<String, String>, tokenLen: Int): SyncResult<String?> {
         val resp = http.request("GET", url, headers)
         return when (resp.code) {
             200 -> {
@@ -137,7 +150,7 @@ class GitHubSync(private val http: SyncHttpClient = UrlConnectionHttpClient()) {
                 else SyncResult.Ok(sha)
             }
             404 -> SyncResult.Ok(null)
-            else -> SyncResult.Err(httpErrorMessage(resp.code, forWrite = false))
+            else -> SyncResult.Err(httpErrorMessage(resp, forWrite = false, tokenLen = tokenLen))
         }
     }
 
@@ -153,23 +166,29 @@ class GitHubSync(private val http: SyncHttpClient = UrlConnectionHttpClient()) {
         val parts = repo.split('/')
         if (parts.size != 2 || parts.any { it.isBlank() || it.any(Char::isWhitespace) }) return null
         val pathSegments = config.path.trim().trim('/').split('/').filter { it.isNotEmpty() }
-        if (pathSegments.isEmpty() || config.token.trim().isEmpty()) return null
+        if (pathSegments.isEmpty() || config.cleanToken.isEmpty()) return null
         val encodedPath = pathSegments.joinToString("/") { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
         return "https://api.github.com/repos/${parts[0]}/${parts[1]}/contents/$encodedPath"
     }
 
     private fun invalidConfigMessage(config: GitHubSyncConfig): String = when {
-        config.token.trim().isEmpty() -> "还没有填写 GitHub 令牌"
+        config.cleanToken.isEmpty() -> "还没有填写 GitHub 令牌"
         config.repo.trim().split('/').size != 2 -> "仓库格式应为「用户名/仓库名」"
         else -> "请填写文件路径（如 progress.json）"
     }
 
-    private fun httpErrorMessage(code: Int, forWrite: Boolean): String = when (code) {
-        401 -> "令牌无效或已过期，请重新生成"
-        403 -> if (forWrite) "令牌没有写入权限（需要给该仓库开 Contents 读写权限）" else "没有权限读取该仓库，请检查令牌范围"
-        404 -> "找不到这个仓库或路径，请检查仓库名和令牌权限"
-        422 -> "提交被拒绝，请检查仓库默认分支是否已初始化"
-        else -> "GitHub 返回错误（HTTP $code）"
+    private fun httpErrorMessage(resp: HttpResponse, forWrite: Boolean, tokenLen: Int): String {
+        val detail = runCatching {
+            json.decodeFromString<JsonObject>(resp.body)["message"]?.jsonPrimitive?.content
+        }.getOrNull()?.take(80)
+        val base = when (resp.code) {
+            401 -> "令牌无效或已过期（已发 $tokenLen 位）"
+            403 -> if (forWrite) "令牌没有写入权限（需要给该仓库开 Contents 读写权限）" else "没有权限读取该仓库，请检查令牌范围"
+            404 -> "找不到这个仓库或路径，请检查仓库名和令牌权限"
+            422 -> "提交被拒绝，请检查仓库默认分支是否已初始化"
+            else -> "GitHub 返回错误（HTTP ${resp.code}）"
+        }
+        return if (detail.isNullOrBlank()) base else "$base：$detail"
     }
 
     companion object {
@@ -192,7 +211,7 @@ class GitHubSyncPrefs(context: Context) {
             .putString("repo", config.repo.trim().ifEmpty { DEFAULT_SYNC_REPO })
             .putString("path", config.path.trim().ifEmpty { DEFAULT_SYNC_PATH })
             .putBoolean("auto_upload", config.autoUpload)
-            .putString("token", config.token.trim())
+            .putString("token", config.cleanToken)
             .apply()
     }
 

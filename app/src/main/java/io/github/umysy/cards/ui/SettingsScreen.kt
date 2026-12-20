@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.umysy.cards.core.DESIRED_RETENTION
@@ -217,7 +218,9 @@ private fun SyncConfigDialog(
     var repo by remember(initial) { mutableStateOf(initial.repo) }
     var path by remember(initial) { mutableStateOf(initial.path) }
     var token by remember(initial) { mutableStateOf(initial.token) }
+    var showToken by remember { mutableStateOf(false) }
     var autoUpload by remember(initial) { mutableStateOf(initial.autoUpload) }
+    val cleanLen = io.github.umysy.cards.data.sanitizeToken(token).length
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -243,7 +246,18 @@ private fun SyncConfigDialog(
                     onValueChange = { token = it },
                     label = { Text("GitHub 令牌（留空可关闭同步）") },
                     singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
+                    visualTransformation = if (showToken) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        TextButton(onClick = { showToken = !showToken }) {
+                            Text(if (showToken) "隐藏" else "显示")
+                        }
+                    },
+                    supportingText = {
+                        Text(
+                            if (cleanLen == 0) "通常是 github_pat_ 开头（约 93 位）"
+                            else "当前已填 $cleanLen 位（保存时会自动去掉空格和换行）",
+                        )
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text("建议用 Fine-grained Token，只勾选这一个私有仓库的 Contents 读写权限。", fontSize = 12.sp)

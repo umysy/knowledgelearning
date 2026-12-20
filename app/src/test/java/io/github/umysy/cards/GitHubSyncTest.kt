@@ -123,9 +123,10 @@ class GitHubSyncTest {
 
     @Test
     fun authAndNetworkErrorsAreReadable() {
-        val unauth = GitHubSync(FakeHttp { HttpResponse(401, "") }).upload(cfg, "{}")
+        val unauth = GitHubSync(FakeHttp { HttpResponse(401, """{"message":"Bad credentials"}""") }).upload(cfg, "{}")
         assertIs<SyncResult.Err>(unauth)
         assertTrue(unauth.message.contains("令牌无效"))
+        assertTrue(unauth.message.contains("Bad credentials"))
 
         val forbidden = GitHubSync(FakeHttp { call ->
             if (call.method == "GET") HttpResponse(404, "") else HttpResponse(403, "")
@@ -136,6 +137,12 @@ class GitHubSyncTest {
         val offline = GitHubSync(FakeHttp { throw IOException("timeout") }).download(cfg)
         assertIs<SyncResult.Err>(offline)
         assertTrue(offline.message.contains("连不上 GitHub"))
+    }
+
+    @Test
+    fun sanitizeTokenStripsWhitespaceAndBearerPrefix() {
+        val messy = cfg.copy(token = "  Bearer github_pat_abc\n 123\r\t456  ")
+        assertEquals("github_pat_abc123456", messy.cleanToken)
     }
 
     @Test
