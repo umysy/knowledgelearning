@@ -70,7 +70,7 @@ class MainActivity : ComponentActivity() {
                         onExport = { exporter.launch("知识卡进度-${LocalDate.now()}.json") },
                         onImport = { importer.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
                         onSaveSyncConfig = { vm.saveSyncConfig(it) },
-                        onSyncUpload = { scope.launch { vm.uploadToGitHub() } },
+                        onSyncUpload = { scope.launch { vm.syncWithGitHub() } },
                         onSyncDownload = { scope.launch { if (vm.downloadFromGitHub()) settings = false } },
                     )
                 } else {

@@ -184,6 +184,28 @@ class Session(
         start()
     }
 
+    /** 解析备份文本，格式或版本不对时抛异常。 */
+    fun parseBackup(text: String): Backup {
+        val b = lenient.decodeFromString(Backup.serializer(), text)
+        require(b.version == 1) { "不认识的备份版本 ${b.version}" }
+        return b
+    }
+
+    /** 合并本地与远端备份，返回合并后的 JSON 以及两边的变化情况。 */
+    fun mergeBackupJson(localJson: String, remoteJson: String): MergeOutcome {
+        val local = parseBackup(localJson)
+        val remote = parseBackup(remoteJson)
+        val merged = BackupMerge.merge(local, remote, now = clock().toEpochMilli())
+        val mergedJson = Json.encodeToString(Backup.serializer(), merged)
+        return MergeOutcome(
+            mergedJson = mergedJson,
+            localChanged = !BackupMerge.sameContent(local, merged),
+            remoteChanged = !BackupMerge.sameContent(remote, merged),
+            pulledCards = (merged.progress.map { it.cardId }.toSet() - local.progress.map { it.cardId }.toSet()).size,
+            pulledLogs = (merged.logs.size - local.logs.size).coerceAtLeast(0),
+        )
+    }
+
     private suspend fun update(cardId: String, f: (CardProgress) -> CardProgress) {
         save(f(progress[cardId] ?: CardProgress(cardId)))
     }
@@ -219,3 +241,71 @@ class Session(
 
 @Serializable
 data class Backup(val version: Int, val exportedAt: Long, val progress: List<CardProgress>, val logs: List<ReviewRecord>)
+
+data class MergeOutcome(
+    val mergedJson: String,
+    val localChanged: Boolean,
+    val remoteChanged: Boolean,
+    val pulledCards: Int,
+    val pulledLogs: Int,
+)
+
+/**
+ * 双向无损合并两份进度备份：
+ * - 复习流水（logs）按 (cardId, at) 去重取并集，不丢任何一条记录；
+ * - 单卡进度（progress）按卡片 id 合并，取复习时间更晚的一侧，彩蛋已看取并集；
+ * - 空手机或刚重装的设备只会把云端合并回来，绝不会把云端盖空。
+ */
+object BackupMerge {
+    fun merge(local: Backup, remote: Backup, now: Long): Backup {
+        val localMap = local.progress.associateBy { it.cardId }
+        val remoteMap = remote.progress.associateBy { it.cardId }
+        val mergedProgress = (localMap.keys + remoteMap.keys).sorted().map { id ->
+            val l = localMap[id]
+            val r = remoteMap[id]
+            when {
+                l == null -> r!!
+                r == null -> l
+                else -> mergeCard(l, r)
+            }
+        }
+
+        // 按 (cardId, at) 去重合并复习流水；同毫秒冲突时，优先保留导出时间较新或本机的改评分结果
+        val logMap = linkedMapOf<Pair<String, Long>, ReviewRecord>()
+        val first = if (local.exportedAt >= remote.exportedAt) remote.logs else local.logs
+        val second = if (local.exportedAt >= remote.exportedAt) local.logs else remote.logs
+        first.forEach { logMap[it.cardId to it.at] = it }
+        second.forEach { logMap[it.cardId to it.at] = it }
+        val mergedLogs = logMap.values
+            .sortedWith(compareBy<ReviewRecord> { it.at }.thenBy { it.cardId })
+            .mapIndexed { idx, rec -> rec.copy(id = idx + 1L) }
+
+        return Backup(version = 1, exportedAt = now, progress = mergedProgress, logs = mergedLogs)
+    }
+
+    private fun mergeCard(local: CardProgress, remote: CardProgress): CardProgress {
+        val localTime = cardActivityTime(local)
+        val remoteTime = cardActivityTime(remote)
+        // 时间相同时优先本机（例如刚在本机点收藏/标记，还没重新复习）
+        val winner = if (localTime >= remoteTime) local else remote
+        val maxLapsesSince = listOfNotNull(local.lapsesSince, remote.lapsesSince).maxOrNull()
+        return winner.copy(
+            seen = local.seen || remote.seen,
+            lapsesSince = maxLapsesSince,
+        )
+    }
+
+    private fun cardActivityTime(p: CardProgress): Long = listOfNotNull(
+        p.fsrs?.lastReview,
+        p.lapsesSince,
+        p.fsrs?.due?.let { Long.MIN_VALUE + 1 }, // 有 fsrs 但没 lastReview 时优先于完全空记录
+    ).maxOrNull() ?: Long.MIN_VALUE
+
+    /** 忽略 exportedAt 和本地自增 log.id，比较两份备份的实质内容是否一致。 */
+    fun sameContent(a: Backup, b: Backup): Boolean {
+        if (a.progress.sortedBy { it.cardId } != b.progress.sortedBy { it.cardId }) return false
+        val aLogs = a.logs.map { Triple(it.cardId, it.grade, it.at) }.sortedWith(compareBy({ it.third }, { it.first }))
+        val bLogs = b.logs.map { Triple(it.cardId, it.grade, it.at) }.sortedWith(compareBy({ it.third }, { it.first }))
+        return aLogs == bLogs
+    }
+}

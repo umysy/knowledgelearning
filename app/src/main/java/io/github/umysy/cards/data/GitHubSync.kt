@@ -1,6 +1,7 @@
 package io.github.umysy.cards.data
 
 import android.content.Context
+import io.github.umysy.cards.core.MergeOutcome
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -41,6 +42,16 @@ sealed interface SyncResult<out T> {
     data class Ok<T>(val value: T) : SyncResult<T>
     data class Err(val message: String) : SyncResult<Nothing>
 }
+
+data class GitHubSyncOutcome(
+    val mergedJson: String,
+    val localChanged: Boolean,
+    val remoteChanged: Boolean,
+    val pulledCards: Int,
+    val pulledLogs: Int,
+)
+
+private data class RemoteFile(val sha: String, val content: String)
 
 data class HttpResponse(val code: Int, val body: String)
 
@@ -124,19 +135,123 @@ class GitHubSync(private val http: SyncHttpClient = UrlConnectionHttpClient()) {
         }
     }
 
-    private fun uploadOnce(url: String, headers: Map<String, String>, jsonText: String, cleanToken: String): SyncResult<Unit> {
-        val sha = when (val meta = fetchSha(url, headers, cleanToken.length)) {
-            is SyncResult.Ok -> meta.value
-            is SyncResult.Err -> return meta
+    /**
+     * 双向合并同步：先拉云端再合并，只有云端确实需要更新时才提交；
+     * 哪怕本机刚重装为空，也只会把云端合并回来，绝不会把云端盖空。
+     */
+    fun sync(
+        config: GitHubSyncConfig,
+        localJson: String,
+        merge: (localJson: String, remoteJson: String) -> MergeOutcome,
+    ): SyncResult<GitHubSyncOutcome> {
+        val url = buildUrl(config) ?: return SyncResult.Err(invalidConfigMessage(config))
+        val cleanToken = config.cleanToken
+        val headers = authHeaders(cleanToken, accept = "application/vnd.github+json")
+        return try {
+            val first = syncOnce(url, headers, cleanToken, localJson, merge)
+            if (first is SyncResult.Err && first.message == CONFLICT_MARKER) {
+                val retry = syncOnce(url, headers, cleanToken, localJson, merge)
+                if (retry is SyncResult.Err && retry.message == CONFLICT_MARKER) {
+                    SyncResult.Err("同步冲突，请稍后重试")
+                } else {
+                    retry
+                }
+            } else {
+                first
+            }
+        } catch (_: IOException) {
+            SyncResult.Err("连不上 GitHub，请检查网络或代理")
         }
+    }
+
+    private fun syncOnce(
+        url: String,
+        headers: Map<String, String>,
+        cleanToken: String,
+        localJson: String,
+        merge: (String, String) -> MergeOutcome,
+    ): SyncResult<GitHubSyncOutcome> {
+        val remote = when (val r = fetchRemoteFile(url, headers, cleanToken)) {
+            is SyncResult.Ok -> r.value
+            is SyncResult.Err -> return r
+        }
+        if (remote == null) {
+            // 云端还没有文件：首次创建
+            return when (val put = putFile(url, headers, localJson, sha = null, tokenLen = cleanToken.length)) {
+                is SyncResult.Ok -> SyncResult.Ok(
+                    GitHubSyncOutcome(localJson, localChanged = false, remoteChanged = true, pulledCards = 0, pulledLogs = 0),
+                )
+                is SyncResult.Err -> put
+            }
+        }
+        val merged = runCatching { merge(localJson, remote.content) }.getOrElse {
+            return SyncResult.Err("云端进度文件格式不对，已停止同步（未覆盖云端）")
+        }
+        if (merged.remoteChanged) {
+            when (val put = putFile(url, headers, merged.mergedJson, sha = remote.sha, tokenLen = cleanToken.length)) {
+                is SyncResult.Ok -> Unit
+                is SyncResult.Err -> return put
+            }
+        }
+        return SyncResult.Ok(
+            GitHubSyncOutcome(
+                mergedJson = merged.mergedJson,
+                localChanged = merged.localChanged,
+                remoteChanged = merged.remoteChanged,
+                pulledCards = merged.pulledCards,
+                pulledLogs = merged.pulledLogs,
+            ),
+        )
+    }
+
+    private fun fetchRemoteFile(url: String, headers: Map<String, String>, cleanToken: String): SyncResult<RemoteFile?> {
+        val resp = http.request("GET", url, headers)
+        return when (resp.code) {
+            404 -> SyncResult.Ok(null)
+            200 -> {
+                val obj = runCatching { json.decodeFromString<JsonObject>(resp.body) }.getOrNull()
+                    ?: return SyncResult.Err("远端文件格式异常")
+                val sha = obj["sha"]?.jsonPrimitive?.content
+                if (sha.isNullOrBlank()) return SyncResult.Err("远端文件格式异常（缺少 sha）")
+                val encoded = obj["content"]?.jsonPrimitive?.content?.replace(Regex("\\s+"), "")
+                val text = if (!encoded.isNullOrEmpty()) {
+                    runCatching { Base64.getDecoder().decode(encoded).decodeToString() }.getOrNull()
+                        ?: return SyncResult.Err("远端文件内容解码失败")
+                } else {
+                    // 文件大于 1MB 时 Contents API 不内联 content，改用 raw 头再取一次
+                    val rawResp = http.request("GET", url, authHeaders(cleanToken, accept = "application/vnd.github.raw+json"))
+                    if (rawResp.code != 200) return SyncResult.Err(httpErrorMessage(rawResp, forWrite = false, tokenLen = cleanToken.length))
+                    rawResp.body
+                }
+                SyncResult.Ok(RemoteFile(sha, text))
+            }
+            else -> SyncResult.Err(httpErrorMessage(resp, forWrite = false, tokenLen = cleanToken.length))
+        }
+    }
+
+    private fun putFile(
+        url: String,
+        headers: Map<String, String>,
+        jsonText: String,
+        sha: String?,
+        tokenLen: Int,
+    ): SyncResult<Unit> {
         val encoded = Base64.getEncoder().encodeToString(jsonText.toByteArray(Charsets.UTF_8))
         val payload = json.encodeToString(PutContentRequest("同步知识卡进度", encoded, sha))
         val putResp = http.request("PUT", url, headers, payload)
         return when (putResp.code) {
             200, 201 -> SyncResult.Ok(Unit)
             409 -> SyncResult.Err(CONFLICT_MARKER)
-            else -> SyncResult.Err(httpErrorMessage(putResp, forWrite = true, tokenLen = cleanToken.length))
+            else -> SyncResult.Err(httpErrorMessage(putResp, forWrite = true, tokenLen = tokenLen))
         }
+    }
+
+    private fun uploadOnce(url: String, headers: Map<String, String>, jsonText: String, cleanToken: String): SyncResult<Unit> {
+        val sha = when (val meta = fetchSha(url, headers, cleanToken.length)) {
+            is SyncResult.Ok -> meta.value
+            is SyncResult.Err -> return meta
+        }
+        return putFile(url, headers, jsonText, sha, cleanToken.length)
     }
 
     private fun fetchSha(url: String, headers: Map<String, String>, tokenLen: Int): SyncResult<String?> {

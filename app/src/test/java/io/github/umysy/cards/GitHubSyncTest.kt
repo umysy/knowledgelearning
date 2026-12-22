@@ -1,7 +1,15 @@
 package io.github.umysy.cards
 
+import io.github.umysy.cards.core.Backup
+import io.github.umysy.cards.core.BackupMerge
+import io.github.umysy.cards.core.CardProgress
+import io.github.umysy.cards.core.FsrsState
+import io.github.umysy.cards.core.Grade
+import io.github.umysy.cards.core.MergeOutcome
+import io.github.umysy.cards.core.ReviewRecord
 import io.github.umysy.cards.data.GitHubSync
 import io.github.umysy.cards.data.GitHubSyncConfig
+import io.github.umysy.cards.data.GitHubSyncOutcome
 import io.github.umysy.cards.data.HttpResponse
 import io.github.umysy.cards.data.SyncHttpClient
 import io.github.umysy.cards.data.SyncResult
@@ -13,6 +21,7 @@ import org.junit.Test
 import java.io.IOException
 import java.util.Base64
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -162,5 +171,118 @@ class GitHubSyncTest {
         assertEquals("还没同步过", formatSyncTime(null, now))
         assertEquals("上次同步：刚刚", formatSyncTime(now - 10_000L, now))
         assertEquals("上次同步：15 分钟前", formatSyncTime(now - 15 * 60_000L, now))
+    }
+
+    private fun fsrs(lastReview: Long, due: Long = lastReview + 86_400_000L) =
+        FsrsState(state = "REVIEW", stability = 3.0, difficulty = 5.0, due = due, lastReview = lastReview)
+
+    private fun encodeBackup(b: Backup): String = Json.encodeToString(Backup.serializer(), b)
+
+    private fun mergeJson(localJson: String, remoteJson: String, now: Long = 9000L): MergeOutcome {
+        val l = Json.decodeFromString(Backup.serializer(), localJson)
+        val r = Json.decodeFromString(Backup.serializer(), remoteJson)
+        val m = BackupMerge.merge(l, r, now)
+        return MergeOutcome(
+            mergedJson = encodeBackup(m),
+            localChanged = !BackupMerge.sameContent(l, m),
+            remoteChanged = !BackupMerge.sameContent(r, m),
+            pulledCards = (m.progress.map { it.cardId }.toSet() - l.progress.map { it.cardId }.toSet()).size,
+            pulledLogs = (m.logs.size - l.logs.size).coerceAtLeast(0),
+        )
+    }
+
+    @Test
+    fun mergePreservesBothDevicesAndNeverWipesCloudFromEmptyLocal() {
+        val remote = Backup(
+            version = 1,
+            exportedAt = 2000L,
+            progress = listOf(
+                CardProgress("a", fsrs = fsrs(1000L), starred = true),
+                CardProgress("egg.1", seen = true),
+            ),
+            logs = listOf(ReviewRecord(1, "a", Grade.GOOD, 1000L)),
+        )
+        val emptyLocal = Backup(version = 1, exportedAt = 3000L, progress = emptyList(), logs = emptyList())
+        val merged = BackupMerge.merge(emptyLocal, remote, now = 4000L)
+        assertTrue(BackupMerge.sameContent(remote, merged))
+        assertEquals(2, merged.progress.size)
+        assertTrue(merged.progress.first { it.cardId == "a" }.starred)
+        assertEquals(1, merged.logs.size)
+    }
+
+    @Test
+    fun mergeCombinesDifferentCardsAndTakesNewerReviewForSameCard() {
+        val local = Backup(
+            version = 1,
+            exportedAt = 5000L,
+            progress = listOf(
+                CardProgress("shared", fsrs = fsrs(4000L)),
+                CardProgress("local-only", fsrs = fsrs(3000L)),
+            ),
+            logs = listOf(
+                ReviewRecord(1, "shared", Grade.GOOD, 1000L),
+                ReviewRecord(2, "shared", Grade.GOOD, 4000L),
+                ReviewRecord(3, "local-only", Grade.AGAIN, 3000L),
+            ),
+        )
+        val remote = Backup(
+            version = 1,
+            exportedAt = 4500L,
+            progress = listOf(
+                CardProgress("shared", fsrs = fsrs(2000L), seen = true),
+                CardProgress("remote-only", fsrs = fsrs(2500L), flagged = true),
+            ),
+            logs = listOf(
+                ReviewRecord(1, "shared", Grade.GOOD, 1000L),
+                ReviewRecord(2, "shared", Grade.HARD, 2000L),
+                ReviewRecord(3, "remote-only", Grade.GOOD, 2500L),
+            ),
+        )
+        val merged = BackupMerge.merge(local, remote, now = 6000L)
+        assertEquals(listOf("local-only", "remote-only", "shared"), merged.progress.map { it.cardId })
+        val shared = merged.progress.first { it.cardId == "shared" }
+        assertEquals(4000L, shared.fsrs?.lastReview)
+        assertTrue(shared.seen)
+        assertEquals(5, merged.logs.size)
+        assertEquals(listOf(1000L, 2000L, 2500L, 3000L, 4000L), merged.logs.map { it.at })
+    }
+
+    @Test
+    fun syncSkipsPutWhenEmptyLocalPullsFromRemote() {
+        val remote = Backup(
+            version = 1,
+            exportedAt = 2000L,
+            progress = listOf(CardProgress("a", fsrs = fsrs(1000L))),
+            logs = listOf(ReviewRecord(1, "a", Grade.GOOD, 1000L)),
+        )
+        val remoteB64 = Base64.getEncoder().encodeToString(encodeBackup(remote).toByteArray(Charsets.UTF_8))
+        val http = FakeHttp { call ->
+            when (call.method) {
+                "GET" -> HttpResponse(200, """{"sha":"rsha","content":"$remoteB64"}""")
+                else -> error("Empty local should NOT PUT to remote!")
+            }
+        }
+        val emptyLocalJson = encodeBackup(Backup(1, 3000L, emptyList(), emptyList()))
+        val res = GitHubSync(http).sync(cfg, emptyLocalJson) { l, r -> mergeJson(l, r) }
+        val ok = assertIs<SyncResult.Ok<GitHubSyncOutcome>>(res).value
+        assertTrue(ok.localChanged)
+        assertFalse(ok.remoteChanged)
+        assertEquals(1, ok.pulledCards)
+        assertEquals(1, http.calls.size)
+    }
+
+    @Test
+    fun syncRefusesToOverwriteCorruptRemote() {
+        val badB64 = Base64.getEncoder().encodeToString("not-json".toByteArray(Charsets.UTF_8))
+        val http = FakeHttp { call ->
+            when (call.method) {
+                "GET" -> HttpResponse(200, """{"sha":"rsha","content":"$badB64"}""")
+                else -> error("Must not PUT when remote is corrupt")
+            }
+        }
+        val res = GitHubSync(http).sync(cfg, encodeBackup(Backup(1, 1000L, emptyList(), emptyList()))) { l, r -> mergeJson(l, r) }
+        val err = assertIs<SyncResult.Err>(res)
+        assertTrue(err.message.contains("未覆盖云端"))
+        assertEquals(1, http.calls.size)
     }
 }

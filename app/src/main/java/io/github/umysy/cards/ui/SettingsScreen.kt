@@ -147,7 +147,7 @@ fun SettingsScreen(
                 if (ui.sync.config.isConfigured) {
                     Text(formatSyncTime(ui.sync.lastSyncAt), color = pal.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Note("${ui.sync.config.repo} · ${ui.sync.config.path}")
-                    if (ui.sync.config.autoUpload) Note("退到后台时自动上传")
+                    if (ui.sync.config.autoUpload) Note("退到后台时自动合并同步")
                     ui.sync.statusMessage?.let { msg ->
                         Text(
                             msg, color = if ("失败" in msg) pal.bad else pal.good, fontSize = 14.sp, lineHeight = 21.sp,
@@ -155,15 +155,15 @@ fun SettingsScreen(
                         )
                     }
                     ButtonRow {
-                        PaperButton(if (ui.sync.syncing) "同步中…" else "上传到 GitHub", onSyncUpload, Modifier.weight(1f), primary = true, enabled = !ui.sync.syncing)
-                        PaperButton("从 GitHub 拉取", { confirmDownload = true }, Modifier.weight(1f), enabled = !ui.sync.syncing)
+                        PaperButton(if (ui.sync.syncing) "同步中…" else "立即同步", onSyncUpload, Modifier.weight(1f), primary = true, enabled = !ui.sync.syncing)
+                        PaperButton("以云端覆盖", { confirmDownload = true }, Modifier.weight(1f), enabled = !ui.sync.syncing)
                     }
                     TextButton(
                         onClick = { showSyncConfig = true }, enabled = !ui.sync.syncing,
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 48.dp),
                     ) { Text("修改同步配置", color = pal.soft, fontSize = 14.sp) }
                 } else {
-                    Body("填一次私有仓库的 GitHub 令牌，就能一键把进度同步到仓库里，不用每次手动导出。")
+                    Body("填一次私有仓库的 GitHub 令牌，就能自动双向合并同步进度，不会误覆盖旧记录。")
                     ButtonRow { PaperButton("配置 GitHub 同步", { showSyncConfig = true }, Modifier.weight(1f), primary = true) }
                 }
             }
@@ -207,9 +207,9 @@ fun SettingsScreen(
     if (confirmDownload) {
         AlertDialog(
             onDismissRequest = { confirmDownload = false },
-            title = { Text("从 GitHub 拉取进度？") },
-            text = { Text("拉取会覆盖手机上现在的全部进度、收藏和标记。") },
-            confirmButton = { TextButton(onClick = { confirmDownload = false; onSyncDownload() }) { Text("确认拉取", color = pal.bad) } },
+            title = { Text("用云端进度覆盖手机？") },
+            text = { Text("会丢弃手机上未合并的改动，完全以 GitHub 为准。平常直接点「立即同步」会自动双向合并。") },
+            confirmButton = { TextButton(onClick = { confirmDownload = false; onSyncDownload() }) { Text("确认覆盖", color = pal.bad) } },
             dismissButton = { TextButton(onClick = { confirmDownload = false }) { Text("取消") } },
         )
     }
@@ -284,7 +284,7 @@ private fun SyncConfigDialog(
                 ) {
                     // 整行都能点，勾选框只负责显示
                     Checkbox(checked = autoUpload, onCheckedChange = null)
-                    Text("刷完退到后台时自动上传", fontSize = 14.sp, modifier = Modifier.padding(start = 12.dp))
+                    Text("刷完退到后台时自动合并同步", fontSize = 14.sp, modifier = Modifier.padding(start = 12.dp))
                 }
             }
         },

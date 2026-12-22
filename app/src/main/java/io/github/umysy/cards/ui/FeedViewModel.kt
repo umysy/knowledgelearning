@@ -203,24 +203,38 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
         syncMessage = null
     }
 
-    suspend fun uploadToGitHub(quiet: Boolean = false) {
+    suspend fun syncWithGitHub(quiet: Boolean = false) {
         val cfg = syncConfig
         if (syncing || !cfg.isConfigured) return
         syncing = true
         if (!quiet) syncMessage = null
         try {
-            val text = session.exportJson()
-            when (val res = withContext(Dispatchers.IO) { gitHubSync.upload(cfg, text) }) {
+            val localJson = session.exportJson()
+            val res = withContext(Dispatchers.IO) {
+                gitHubSync.sync(cfg, localJson) { l, r -> session.mergeBackupJson(l, r) }
+            }
+            when (res) {
                 is SyncResult.Ok -> {
+                    val out = res.value
+                    if (out.localChanged) {
+                        session.importJson(out.mergedJson)
+                        show()
+                    }
                     dirty = false
                     val now = System.currentTimeMillis()
                     syncPrefs.setLastSyncAt(now)
                     lastSyncAt = now
-                    syncMessage = if (quiet) null else "已上传到 GitHub"
-                    if (!quiet) toast("已上传到 GitHub")
+                    val msg = when {
+                        out.localChanged && out.remoteChanged -> "已双向合并同步"
+                        out.localChanged -> "已从云端合并最新进度"
+                        out.remoteChanged -> "已同步最新进度到 GitHub"
+                        else -> "本地和云端已是最新"
+                    }
+                    syncMessage = if (quiet) null else msg
+                    if (!quiet) toast(msg)
                 }
                 is SyncResult.Err -> {
-                    syncMessage = if (quiet) "上次自动上传失败：${res.message}" else "上传失败：${res.message}"
+                    syncMessage = if (quiet) "上次自动同步失败：${res.message}" else "同步失败：${res.message}"
                 }
             }
         } finally {
@@ -241,9 +255,9 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
                     val now = System.currentTimeMillis()
                     syncPrefs.setLastSyncAt(now)
                     lastSyncAt = now
-                    syncMessage = "已从 GitHub 拉取进度"
+                    syncMessage = "已用云端进度覆盖本地"
                     show()
-                    toast("已从 GitHub 拉取进度")
+                    toast("已用云端进度覆盖本地")
                     true
                 } catch (_: Exception) {
                     syncMessage = "拉取失败：云端文件格式不对"
@@ -261,7 +275,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
 
     fun autoUploadIfNeeded() {
         if (dirty && syncConfig.isConfigured && syncConfig.autoUpload && !syncing) {
-            viewModelScope.launch { uploadToGitHub(quiet = true) }
+            viewModelScope.launch { syncWithGitHub(quiet = true) }
         }
     }
 
