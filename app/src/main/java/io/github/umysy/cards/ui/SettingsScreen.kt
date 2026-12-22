@@ -1,11 +1,17 @@
 package io.github.umysy.cards.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,10 +19,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,9 +40,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.umysy.cards.core.DESIRED_RETENTION
@@ -104,79 +125,72 @@ fun SettingsScreen(
     var showSyncConfig by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(pal.paper).safeDrawingPadding()) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 6.dp, top = 4.dp)) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回", tint = pal.ink) }
-            Text("设置", color = pal.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "设置", color = pal.ink, fontFamily = Serif, fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 4.dp).semantics { heading() },
+            )
         }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            Section("进度")
-            Text("复习过 ${ui.reviewed} 张 · 收藏 ${ui.starred} 张 · 要修正 ${ui.flagged.size + ui.leeches.size} 张", color = pal.ink, fontSize = 15.sp)
-            Text(retentionText(ui.retention), color = pal.ink, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
-            Text("记住的比例明显低于目标，说明卡太难或者太久没刷；明显高于目标，说明复习排得偏勤。", color = pal.soft, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = onExport, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("导出进度", color = pal.ink) }
-                OutlinedButton(onClick = { confirmImport = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("导入进度", color = pal.ink) }
-            }
-            Text("换手机或重装前先导出，进度文件里也带着收藏和标记。", color = pal.soft, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
-
-            Section("云端同步（GitHub）")
-            if (ui.sync.config.isConfigured) {
-                Text("${ui.sync.config.repo} · ${ui.sync.config.path}", color = pal.ink, fontSize = 14.sp)
-                Text(
-                    buildString {
-                        append(formatSyncTime(ui.sync.lastSyncAt))
-                        if (ui.sync.config.autoUpload) append(" · 退到后台自动上传")
-                    },
-                    color = pal.soft,
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-                ui.sync.statusMessage?.let { msg ->
-                    Text(msg, color = pal.ink, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 28.dp)) {
+            Group("学习进度") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Stat("复习过", ui.reviewed, Modifier.weight(1f))
+                    Stat("收藏", ui.starred, Modifier.weight(1f))
+                    Stat("要修正", ui.flagged.size + ui.leeches.size, Modifier.weight(1f))
                 }
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(
-                        onClick = onSyncUpload,
-                        enabled = !ui.sync.syncing,
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    ) { Text(if (ui.sync.syncing) "同步中…" else "上传到 GitHub", color = pal.ink) }
-                    OutlinedButton(
-                        onClick = { confirmDownload = true },
-                        enabled = !ui.sync.syncing,
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    ) { Text("从 GitHub 拉取", color = pal.ink) }
-                }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = { showSyncConfig = true },
-                    enabled = !ui.sync.syncing,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) { Text("修改同步配置", color = pal.ink) }
-            } else {
-                Text("填一次私有仓库的 GitHub 令牌，就能一键把进度同步到仓库里，不用每次手动导出。", color = pal.soft, fontSize = 13.sp)
-                Spacer(Modifier.height(10.dp))
-                OutlinedButton(
-                    onClick = { showSyncConfig = true },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) { Text("配置 GitHub 同步", color = pal.ink) }
+                Rule()
+                RetentionBlock(ui.retention)
             }
 
-            Section("要修正的卡")
-            if (ui.flagged.isEmpty() && ui.leeches.isEmpty()) {
-                Text("还没有。刷卡时长按卡片，选「🚩 这张有问题」；隔天复习忘了 ${Leeches.THRESHOLD} 次的卡也会自动列在这里。", color = pal.soft, fontSize = 14.sp)
+            Group("GitHub 云端同步") {
+                if (ui.sync.config.isConfigured) {
+                    Text(formatSyncTime(ui.sync.lastSyncAt), color = pal.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Note("${ui.sync.config.repo} · ${ui.sync.config.path}")
+                    if (ui.sync.config.autoUpload) Note("退到后台时自动上传")
+                    ui.sync.statusMessage?.let { msg ->
+                        Text(
+                            msg, color = if ("失败" in msg) pal.bad else pal.good, fontSize = 14.sp, lineHeight = 21.sp,
+                            modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
+                    ButtonRow {
+                        PaperButton(if (ui.sync.syncing) "同步中…" else "上传到 GitHub", onSyncUpload, Modifier.weight(1f), primary = true, enabled = !ui.sync.syncing)
+                        PaperButton("从 GitHub 拉取", { confirmDownload = true }, Modifier.weight(1f), enabled = !ui.sync.syncing)
+                    }
+                    TextButton(
+                        onClick = { showSyncConfig = true }, enabled = !ui.sync.syncing,
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 48.dp),
+                    ) { Text("修改同步配置", color = pal.soft, fontSize = 14.sp) }
+                } else {
+                    Body("填一次私有仓库的 GitHub 令牌，就能一键把进度同步到仓库里，不用每次手动导出。")
+                    ButtonRow { PaperButton("配置 GitHub 同步", { showSyncConfig = true }, Modifier.weight(1f), primary = true) }
+                }
             }
-            (ui.flagged + ui.leeches).forEach { (id, preview) ->
-                Column(Modifier.padding(vertical = 6.dp)) {
-                    Text(preview, color = pal.ink, fontSize = 15.sp)
+
+            Group("本地备份") {
+                Body("换手机或重装前先导出，进度文件里也带着收藏和标记。")
+                ButtonRow {
+                    PaperButton("导出进度", onExport, Modifier.weight(1f))
+                    PaperButton("导入进度", { confirmImport = true }, Modifier.weight(1f))
+                }
+            }
+
+            Group("要修正的卡") {
+                val fixes = ui.flagged + ui.leeches
+                if (fixes.isEmpty()) {
+                    Body("还没有。刷卡时长按卡片，选「🚩 这张有问题」；隔天复习忘了 ${Leeches.THRESHOLD} 次的卡也会自动列在这里。")
+                }
+                fixes.forEachIndexed { i, (id, preview) ->
+                    if (i > 0) Rule(10.dp)
+                    Text(preview, color = pal.ink, fontSize = 15.sp, lineHeight = 23.sp)
                     Text(id, color = pal.soft, fontSize = 12.sp)
                 }
             }
 
-            Section("关于")
-            Text("版本 ${ui.version}\n代码以 MIT 协议开源，卡片内容以 CC BY-SA 4.0 协议发布。\n复习排期用 FSRS 算法（java-fsrs）。", color = pal.soft, fontSize = 13.sp, lineHeight = 21.sp)
-            Spacer(Modifier.height(24.dp))
+            Group("关于") {
+                Body("版本 ${ui.version}\n代码以 MIT 协议开源，卡片内容以 CC BY-SA 4.0 协议发布。\n复习排期用 FSRS 算法（java-fsrs）。")
+            }
         }
     }
 
@@ -185,7 +199,7 @@ fun SettingsScreen(
             onDismissRequest = { confirmImport = false },
             title = { Text("导入进度？") },
             text = { Text("导入会覆盖手机上现在的全部进度、收藏和标记。") },
-            confirmButton = { TextButton(onClick = { confirmImport = false; onImport() }) { Text("选择文件导入") } },
+            confirmButton = { TextButton(onClick = { confirmImport = false; onImport() }) { Text("选择文件导入", color = pal.bad) } },
             dismissButton = { TextButton(onClick = { confirmImport = false }) { Text("取消") } },
         )
     }
@@ -195,7 +209,7 @@ fun SettingsScreen(
             onDismissRequest = { confirmDownload = false },
             title = { Text("从 GitHub 拉取进度？") },
             text = { Text("拉取会覆盖手机上现在的全部进度、收藏和标记。") },
-            confirmButton = { TextButton(onClick = { confirmDownload = false; onSyncDownload() }) { Text("确认拉取") } },
+            confirmButton = { TextButton(onClick = { confirmDownload = false; onSyncDownload() }) { Text("确认拉取", color = pal.bad) } },
             dismissButton = { TextButton(onClick = { confirmDownload = false }) { Text("取消") } },
         )
     }
@@ -266,10 +280,11 @@ private fun SyncConfigDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .clickable { autoUpload = !autoUpload },
+                        .toggleable(autoUpload, role = Role.Checkbox) { autoUpload = it },
                 ) {
-                    Checkbox(checked = autoUpload, onCheckedChange = { autoUpload = it })
-                    Text("刷完退到后台时自动上传", fontSize = 14.sp)
+                    // 整行都能点，勾选框只负责显示
+                    Checkbox(checked = autoUpload, onCheckedChange = null)
+                    Text("刷完退到后台时自动上传", fontSize = 14.sp, modifier = Modifier.padding(start = 12.dp))
                 }
             }
         },
@@ -282,8 +297,81 @@ private fun SyncConfigDialog(
     )
 }
 
+/** 一组设置：组名在外，内容在一张纸片上。 */
 @Composable
-private fun Section(title: String) {
+private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
     val pal = LocalPalette.current
-    Text(title, color = pal.soft, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
+    Text(
+        title, color = pal.soft, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp,
+        modifier = Modifier.padding(start = 4.dp, top = 22.dp, bottom = 8.dp).semantics { heading() },
+    )
+    Column(
+        Modifier.fillMaxWidth().background(pal.card, RoundedCornerShape(16.dp)).border(1.dp, pal.line, RoundedCornerShape(16.dp)).padding(16.dp),
+        content = content,
+    )
+}
+
+@Composable
+private fun Rule(gap: Dp = 16.dp) =
+    Box(Modifier.padding(vertical = gap).fillMaxWidth().height(1.dp).background(LocalPalette.current.line))
+
+@Composable
+private fun Body(text: String) = Text(text, color = LocalPalette.current.soft, fontSize = 14.sp, lineHeight = 23.sp)
+
+@Composable
+private fun Note(text: String) =
+    Text(text, color = LocalPalette.current.soft, fontSize = 13.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 4.dp))
+
+@Composable
+private fun Stat(label: String, value: Int, modifier: Modifier) {
+    val pal = LocalPalette.current
+    Column(modifier.semantics(mergeDescendants = true) {}) {
+        Text("$value", color = pal.ink, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp)
+        Text(label, color = pal.soft, fontSize = 13.sp)
+    }
+}
+
+/** 30 天保持率。次数够了才画百分比和进度条，免得几次复习就下结论。 */
+@Composable
+private fun RetentionBlock(r: Retention?) {
+    val pal = LocalPalette.current
+    Text("30 天保持率", color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+    val rate = r?.takeIf { it.reviews >= RETENTION_MIN_REVIEWS }?.rate?.toFloat()
+    if (rate != null) {
+        val target = DESIRED_RETENTION.toFloat()
+        Text("${Math.round(rate * 100)}%", color = pal.ink, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 44.sp)
+        // 竖线是目标；下面的文字已经说了数字，读屏不用再念图
+        Box(
+            Modifier.padding(top = 4.dp).fillMaxWidth().height(14.dp).drawBehind {
+                val h = 6.dp.toPx()
+                val top = (size.height - h) / 2
+                val r6 = CornerRadius(h / 2)
+                drawRoundRect(pal.line, Offset(0f, top), Size(size.width, h), r6)
+                drawRoundRect(pal.good, Offset(0f, top), Size(size.width * rate.coerceIn(0f, 1f), h), r6)
+                drawRect(pal.ink, Offset(size.width * target - 1.dp.toPx(), 0f), Size(2.dp.toPx(), size.height))
+            },
+        )
+    }
+    Text(retentionText(r), color = pal.ink, fontSize = 14.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 8.dp))
+    if (rate != null) Note("记住的比例明显低于目标，说明卡太难或者太久没刷；明显高于目标，说明复习排得偏勤。")
+}
+
+@Composable
+private fun ButtonRow(content: @Composable RowScope.() -> Unit) =
+    Row(Modifier.padding(top = 14.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp), content = content)
+
+/** 每组最多一个实心按钮，标出最常用的那个；会覆盖进度的操作都用描边。 */
+@Composable
+private fun PaperButton(text: String, onClick: () -> Unit, modifier: Modifier, primary: Boolean = false, enabled: Boolean = true) {
+    val pal = LocalPalette.current
+    OutlinedButton(
+        onClick = onClick, enabled = enabled, shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, if (primary && enabled) pal.ink else pal.line),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (primary) pal.ink else Color.Transparent, contentColor = if (primary) pal.paper else pal.ink,
+            disabledContentColor = pal.soft,
+        ),
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+        modifier = modifier.fillMaxHeight().heightIn(min = 48.dp),
+    ) { Text(text, fontSize = 15.sp, textAlign = TextAlign.Center) }
 }

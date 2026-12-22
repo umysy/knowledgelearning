@@ -36,6 +36,7 @@ import io.github.umysy.cards.ui.Palette
 import io.github.umysy.cards.ui.SettingsScreen
 import io.github.umysy.cards.ui.SettingsUi
 import io.github.umysy.cards.ui.Toast
+import io.github.umysy.cards.ui.wash
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,6 +97,9 @@ class ScreenshotTest {
     @Test fun b02_darkChoice() = shot("22-深色-选择题答错", choiceWrong, dark = true)
     @Test fun b03_darkAb() = shot("23-深色-UI二选一", FeedUi(loading = false, card = card<AbCard>("ui.color.contrast-button"), picked = "a"), dark = true)
 
+    @Test fun b04_darkEgg() = shot("24-深色-彩蛋翻面", FeedUi(loading = false, card = card<EggCard>("egg.waiting.houston-airport"), flipped = true), dark = true)
+    @Test fun b05_darkPeek() = shot("25-深色-回看", conceptBack.copy(peek = 2, peekOutcome = Outcome.Rated(Grade.HARD), peekNext = "1 天后", grade = Grade.HARD), dark = true)
+
     @Test fun c01_font13() { RuntimeEnvironment.setFontScale(1.3f); shot("31-字号1.3-选择题", choiceFresh) }
     @Test fun c02_font20() { RuntimeEnvironment.setFontScale(2.0f); shot("32-字号2.0-选择题", choiceFresh) }
     @Test fun c03_font20Back() { RuntimeEnvironment.setFontScale(2.0f); shot("33-字号2.0-概念卡翻面", conceptBack) }
@@ -107,6 +111,34 @@ class ScreenshotTest {
         val longest = cards.filterIsInstance<ChoiceCard>().maxBy { it.front.length + it.options.sumOf { o -> o.length } + it.explain.length }
         RuntimeEnvironment.setFontScale(1.3f)
         shot("51-最长文本-${longest.id}", FeedUi(loading = false, card = longest, picked = "${(longest.answer + 1) % 4}"))
+    }
+
+    /** 拖到一半：露出来的地方写着松手会怎样。 */
+    @Test fun a18_dragging() {
+        rule.setContent { Themed(false) { FeedScreen(conceptBack, FeedActions.None, onOpenSettings = {}) } }
+        rule.onNodeWithTag("card").performTouchInput {
+            down(center)
+            repeat(12) { advanceEventTime(16); moveBy(Offset(with(density) { (-10).dp.toPx() }, 0f)) }
+        }
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("$OUT/18-拖到一半.png")
+    }
+
+    @Test fun f03_settingsDark() = settingsShot("63-设置页-深色", dark = true)
+    @Test fun f04_settingsFont20() { RuntimeEnvironment.setFontScale(2.0f); settingsShot("64-设置页-字号2.0", dark = false) }
+
+    private val settingsUi = SettingsUi(
+        reviewed = 66, starred = 3, flagged = listOf("logic.fallacy.straw-man" to "稻草人谬误"), version = "0.1.8",
+        retention = io.github.umysy.cards.core.Retention(42, 37),
+        sync = io.github.umysy.cards.ui.SyncUi(
+            config = io.github.umysy.cards.data.GitHubSyncConfig(token = "test-token"),
+            lastSyncAt = System.currentTimeMillis() - 180_000L, statusMessage = "上传失败：网络连不上",
+        ),
+    )
+
+    private fun settingsShot(name: String, dark: Boolean) {
+        rule.setContent { Themed(dark) { SettingsScreen(settingsUi, onBack = {}, onExport = {}, onImport = {}) } }
+        rule.onRoot().captureRoboImage("$OUT/$name.png")
     }
 
     @OptIn(ExperimentalRoborazziApi::class)
@@ -205,6 +237,16 @@ class ScreenshotTest {
         assertEquals(listOf("flip"), rec.log)
     }
 
+    /** 设置页能点的东西也至少 48dp，包括已配好同步时多出来的按钮。 */
+    @Test fun g03_settingsTouchTargets() {
+        rule.setContent { Themed(false) { SettingsScreen(settingsUi, onBack = {}, onExport = {}, onImport = {}) } }
+        val min = with(rule.density) { 47.5.dp.toPx() }
+        val nodes = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
+        assertEquals(6, nodes.size, "返回、上传、拉取、改配置、导出、导入")
+        // 滚到屏幕外的按钮触摸范围会被裁掉，所以量按钮自己的尺寸
+        nodes.forEach { n -> assertTrue(max(n.size.width.toFloat(), n.touchBoundsInRoot.width) >= min && max(n.size.height.toFloat(), n.touchBoundsInRoot.height) >= min, "${n.config} 只有 ${n.size}") }
+    }
+
     /** 所有能点的东西，触摸区域至少 48dp（Android 无障碍要求）。 */
     @Test fun g01_touchTargets() {
         val state = mutableStateOf(conceptBack)
@@ -238,9 +280,14 @@ class ContrastTest {
     private fun check(name: String, p: Palette) {
         val texts = mapOf("ink" to p.ink, "soft" to p.soft, "good" to p.good, "bad" to p.bad, "meh" to p.meh) +
             p.subjects.mapKeys { it.key.label }
-        for (bg in listOf("paper" to p.paper, "card" to p.card)) for ((t, c) in texts) {
+        for (bg in listOf("paper" to p.paper, "card" to p.card, "inset" to p.inset)) for ((t, c) in texts) {
             val r = ratio(c, bg.second)
             assertTrue(r >= 4.5, "$name：$t 在 ${bg.first} 上的对比度只有 ${"%.2f".format(r)}")
+        }
+        // 选项、评分按钮和小标签：强调色的字压在同色浅底上
+        for (c in listOf(p.good, p.bad, p.meh)) {
+            val r = ratio(c, p.wash(c))
+            assertTrue(r >= 4.5, "$name：$c 在自己的浅底上对比度只有 ${"%.2f".format(r)}")
         }
     }
 

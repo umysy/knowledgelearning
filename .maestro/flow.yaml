@@ -73,7 +73,8 @@ appId: io.github.umysy.cards
 - tapOn: "⭐ 收藏"
 - assertVisible: "已收藏"
 - tapOn: "设置"
-- assertVisible: "导出进度"
+- scrollUntilVisible:
+    element: "导出进度"
 - takeScreenshot: 09-设置页
 - tapOn: "导出进度"
 - waitForAnimationToEnd
