@@ -1,0 +1,506 @@
+[
+  {
+    "id": "ai.agent.context-window",
+    "subject": "ai",
+    "path": "AI 怎么干活",
+    "goal": "知道聊久了 AI 会丢掉早先的要求，重要规矩要写进文件。",
+    "type": "choice",
+    "front": "你和 Claude Code 聊了一下午，开头说过「别动登录页」。傍晚它提示「对话已压缩」，接着就改了登录页。\n\n最可能是哪里出了问题？",
+    "options": [
+      "它没有读文件的权限",
+      "它忘了开头那条要求",
+      "它编造了一条新要求",
+      "它把活交给了子 agent"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "它能改登录页，说明读写文件都没问题。",
+      null,
+      "编造是凭空杜撰，这里是忘了你提过的要求。",
+      "题里只说对话被压缩，没提把活交给别人。"
+    ],
+    "explain": "上下文窗口（Context Window）装着对话和文件。快满时，Claude Code 会把对话压成摘要，早先的细节可能丢。",
+    "apply": "一直要守的规矩写进 CLAUDE.md，别只在聊天里说。",
+    "source": {
+      "title": "Claude Code Docs: How Claude Code works",
+      "url": "https://code.claude.com/docs/en/how-claude-code-works"
+    }
+  },
+  {
+    "id": "ai.agent.tool-use",
+    "subject": "ai",
+    "path": "AI 怎么干活",
+    "goal": "知道 Read、Edit、Bash 三个工具各管什么。",
+    "type": "choice",
+    "front": "Claude Code 说：「这一步我用 Bash 工具。」\n\n它要做什么？",
+    "options": [
+      "跑一条电脑命令",
+      "打开一个文件来读",
+      "改文件里的几行字",
+      "上网搜索资料"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "读文件用的是 Read 工具。",
+      "改文件用的是 Edit 工具。",
+      "上网搜索用的是 WebSearch 工具。"
+    ],
+    "explain": "AI 靠工具调用（Tool Use）动手：Bash 是跑命令，Read 是读文件，Edit 是改文件。",
+    "apply": "看到 Bash 却看不懂那条命令，先让 AI 讲清它会改动什么。",
+    "source": {
+      "title": "Claude Code Docs: Tools reference",
+      "url": "https://code.claude.com/docs/en/tools-reference"
+    }
+  },
+  {
+    "id": "ai.agent.subagent",
+    "subject": "ai",
+    "path": "AI 怎么干活",
+    "goal": "知道子 agent 单独干活，只把摘要交回来。",
+    "type": "choice",
+    "front": "AI 说：「我开个子 agent 去翻这批日志。」\n\n子 agent 干完后，主对话里会多出什么？",
+    "options": [
+      "它翻过的全部日志",
+      "它的完整工作过程",
+      "一个新的代码分支",
+      "它写的结果摘要"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "日志留在子 agent 那边，不会搬进主对话。",
+      "过程留在它自己的上下文里，只交回摘要。",
+      "翻日志只是查资料，和代码分支没有关系。",
+      null
+    ],
+    "explain": "子 agent（Subagent）在自己的上下文里干活，只把摘要交回来，翻过的日志不会占满主对话。",
+    "apply": "摘要里有关键结论时，别光信摘要，让 AI 贴出日志原文核对。",
+    "source": {
+      "title": "Claude Code Docs: Subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents"
+    }
+  },
+  {
+    "id": "ai.agent.skill-vs-claude-md",
+    "subject": "ai",
+    "path": "AI 怎么干活",
+    "goal": "分清 Skill 用到才加载，CLAUDE.md 每次都加载。",
+    "type": "choice",
+    "front": "你有一套二十步的发版流程，每月才用一次。你想让 Claude Code 到时候照着做，平时尽量少占上下文。\n\n怎么存最合适？",
+    "options": [
+      "写进 CLAUDE.md",
+      "写进提交说明",
+      "做成一个 Skill",
+      "每次开聊都贴一遍"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "CLAUDE.md 每次开聊都会读进来，平时也占地方。",
+      "提交说明记的是某次改动，AI 发版时不会照着它做。",
+      null,
+      "每次都贴，平时也占地方，还得靠你记着。"
+    ],
+    "explain": "技能（Skill）的正文用到才加载，适合放多步流程。CLAUDE.md 每次开聊都读，放一直要守的规矩。",
+    "source": {
+      "title": "Claude Code Docs: Skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    }
+  },
+  {
+    "id": "ai.agent.mcp",
+    "subject": "ai",
+    "path": "AI 怎么干活",
+    "goal": "知道 MCP 是把 AI 接到外部工具和数据的标准。",
+    "type": "concept",
+    "front": "你想让 AI 直接查笔记软件里的内容。它说：「先接个对应的服务器，我就能查了。」\n\n这种连接 AI 和外部系统的通用标准叫什么？",
+    "back": {
+      "title": "MCP（模型上下文协议）",
+      "term": "Model Context Protocol",
+      "body": "把 AI 应用接到外部系统的开源标准，接上就能用那边的工具和数据。",
+      "example": "接上笔记软件的 MCP 服务器，AI 就能查你的会议记录。"
+    },
+    "source": {
+      "title": "Model Context Protocol: Introduction",
+      "url": "https://modelcontextprotocol.io/docs/getting-started/intro"
+    }
+  },
+  {
+    "id": "ai.git.commit-vs-push",
+    "subject": "ai",
+    "path": "改动存到哪了",
+    "goal": "分清提交只存在本机，推送才传到 GitHub。",
+    "type": "choice",
+    "front": "AI 说「已经 commit 了」。你打开 GitHub，每个分支都翻了，就是找不到这次改动。\n\n最可能还差哪一步？",
+    "options": [
+      "合并（merge）",
+      "推送（push）",
+      "拉取（pull）",
+      "部署（deploy）"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "就算没合并，改动也该在某个分支上看得到。",
+      null,
+      "拉取是把 GitHub 上的更新取到本机，方向反了。",
+      "部署是让应用上线，不会把代码传到 GitHub。"
+    ],
+    "explain": "提交（Commit）只把改动记进本机历史，推送（Push）才传到 GitHub。",
+    "apply": "听到「已提交」，追问一句「推送了没有」。",
+    "source": {
+      "title": "GitHub Docs: About Git",
+      "url": "https://docs.github.com/en/get-started/using-git/about-git"
+    }
+  },
+  {
+    "id": "ai.git.branch",
+    "subject": "ai",
+    "path": "改动存到哪了",
+    "goal": "知道开分支是为了改动时不影响主线。",
+    "type": "choice",
+    "front": "你让 AI 试一个大改版。它说：「我先开个分支再动手。」\n\n这样做主要是为了什么？",
+    "options": [
+      "改坏了也不影响主线",
+      "改完马上就能上线",
+      "代码会自动传到云端",
+      "AI 写代码会更快"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "上线要靠部署，开分支只是另起一条线。",
+      "分支先建在本机，推送之后云端才有。",
+      "分支只管改动放在哪，不管写得快慢。"
+    ],
+    "explain": "分支（Branch）从主线岔出去单独改，不会弄乱主线，满意了再合并回来。",
+    "apply": "想试大改动，先对 AI 说「开个分支做，别直接改 main」。",
+    "source": {
+      "title": "Pro Git: Branches in a Nutshell",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell"
+    }
+  },
+  {
+    "id": "ai.git.diff",
+    "subject": "ai",
+    "path": "改动存到哪了",
+    "goal": "看懂改动对比里的减号行和加号行。",
+    "type": "choice",
+    "front": "AI 改完，列出这样两行：\n\n- 按钮颜色：灰\n+ 按钮颜色：蓝\n\n它做了什么？",
+    "options": [
+      "把蓝色改成了灰色",
+      "多加了一个蓝按钮",
+      "把灰色改成了蓝色",
+      "把整个按钮删掉了"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "看反了：减号是旧内容，加号是新内容。",
+      "只有加号行才是单纯新增，这里还删了一行旧的。",
+      null,
+      "只有减号行才是单纯删除，这里还加了一行新的。"
+    ],
+    "explain": "差异对比（Diff）里，减号开头是删掉的行，加号开头是新增的行。改一行会显示成删旧行、加新行。",
+    "apply": "先看减号行，确认没删掉你要留的东西。",
+    "source": {
+      "title": "Wikipedia: Diff",
+      "url": "https://en.wikipedia.org/wiki/Diff"
+    }
+  },
+  {
+    "id": "ai.git.pull-request",
+    "subject": "ai",
+    "path": "改动存到哪了",
+    "goal": "知道 PR 是合并前请人检查的申请。",
+    "type": "concept",
+    "front": "AI 在分支上改完，没有直接并进主线，而是先在 GitHub 上提了个申请，等你检查完再合并。\n\n这个申请叫什么？",
+    "back": {
+      "title": "PR（拉取请求）",
+      "term": "Pull Request",
+      "body": "提议把一批改动合并进项目，合并前可以讨论和检查。",
+      "example": "打开「Files changed」标签页，就能看到它改了什么。"
+    },
+    "source": {
+      "title": "GitHub Docs: About pull requests",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests"
+    }
+  },
+  {
+    "id": "ai.git.merge-conflict",
+    "subject": "ai",
+    "path": "改动存到哪了",
+    "goal": "知道两边改了同一行，Git 要人来选。",
+    "type": "choice",
+    "front": "两个 AI 会话各开一个分支，改了同一个文件的同一行，写法不同。合并到一半，Git 停下来等人处理。\n\n它为什么停？",
+    "options": [
+      "发现代码写错了",
+      "没有合并的权限",
+      "还没有跑过测试",
+      "不知道该留哪一版"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "Git 只比对文字，不判断代码写得对不对。",
+      "没权限的话，合并不会做到一半才停。",
+      "Git 合并时不管测试跑没跑，它卡在内容对不上。",
+      null
+    ],
+    "explain": "合并冲突（Merge Conflict）多半是两边改了同一行，Git 没法替你选。改的是不同行，它通常能自动合并。",
+    "apply": "让 AI 先讲清两边各改了什么、打算留哪版，再让它动手。",
+    "source": {
+      "title": "GitHub Docs: About merge conflicts",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts"
+    }
+  },
+  {
+    "id": "ai.app.frontend-backend",
+    "subject": "ai",
+    "path": "代码怎么变成应用",
+    "goal": "分清前端管界面，后端管背后的处理。",
+    "type": "choice",
+    "front": "你做了个网店。页面显示都正常，可顾客付款后，库存没有跟着减少。\n\n该先让 AI 查哪部分？",
+    "options": [
+      "前端的页面样式",
+      "项目的提交记录",
+      "代码的格式检查",
+      "后端的处理逻辑"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "样式只管页面好不好看，页面显示是正常的。",
+      "提交记录只记谁改过什么，不管扣库存。",
+      "格式检查管代码写得整不整齐，不管库存对不对。",
+      null
+    ],
+    "explain": "后端（Back End）在幕后处理付款、更新库存，前端（Front End）是用户直接打交道的界面。",
+    "apply": "报问题时说清是「看着不对」还是「算错了、存错了」。",
+    "source": {
+      "title": "Wikipedia: Frontend and backend",
+      "url": "https://en.wikipedia.org/wiki/Frontend_and_backend"
+    }
+  },
+  {
+    "id": "ai.app.database",
+    "subject": "ai",
+    "path": "代码怎么变成应用",
+    "goal": "听到「加张表、加一列」，知道是在改数据库。",
+    "type": "concept",
+    "front": "你要加收藏功能。AI 说：「得先加一张表，记下谁收藏了哪篇文章。」\n\n这张表加在哪里？",
+    "back": {
+      "title": "数据库",
+      "term": "Database",
+      "body": "有条理地存放数据的地方，常见做法是存成有行有列的表。",
+      "example": "收藏表里，一行记一次收藏，两列分别是用户和文章。"
+    },
+    "source": {
+      "title": "Wikipedia: Database",
+      "url": "https://en.wikipedia.org/wiki/Database"
+    }
+  },
+  {
+    "id": "ai.app.api",
+    "subject": "ai",
+    "path": "代码怎么变成应用",
+    "goal": "知道 API 是程序之间打交道的接口。",
+    "type": "concept",
+    "front": "你的天气应用自己不测天气，而是按约定格式向气象服务要数据，对方再照约定发回来。\n\n程序之间这种接口叫什么？",
+    "back": {
+      "title": "API（应用程序接口）",
+      "term": "Application Programming Interface",
+      "body": "程序之间打交道的接口，双方按约定来。人用的是界面，程序用的是它。",
+      "example": "AI 说「调用天气 API」，就是让你的应用向气象服务要数据。"
+    },
+    "source": {
+      "title": "Wikipedia: API",
+      "url": "https://en.wikipedia.org/wiki/API"
+    }
+  },
+  {
+    "id": "ai.app.dependency",
+    "subject": "ai",
+    "path": "代码怎么变成应用",
+    "goal": "知道依赖是项目要靠的别人写的代码。",
+    "type": "concept",
+    "front": "AI 没自己写日期选择器，装了一个别人写好的库。你的项目少了它就跑不起来。\n\nAI 会说这个库是项目的什么？",
+    "back": {
+      "title": "依赖",
+      "term": "Dependency",
+      "body": "软件要正常运行，少不了的其他程序或库。",
+      "example": "AI 说「先装依赖」，就是把日期选择器这类库下载到项目里。"
+    },
+    "source": {
+      "title": "Wikipedia: Package manager",
+      "url": "https://en.wikipedia.org/wiki/Package_manager"
+    }
+  },
+  {
+    "id": "ai.app.build",
+    "subject": "ai",
+    "path": "代码怎么变成应用",
+    "goal": "知道改了源代码，要重新编译安装，手机上才会变。",
+    "type": "choice",
+    "front": "AI 改好了安卓应用的代码，文件也保存了。你打开手机上的应用，还是老样子。\n\n最可能漏了哪一步？",
+    "options": [
+      "提交到本机仓库",
+      "重新编译再安装",
+      "给代码跑格式检查",
+      "把分支合并到主线"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "提交只记录改动历史，不会更新手机上的应用。",
+      null,
+      "格式检查只看代码写法，不会生成新的应用。",
+      "合并只动代码仓库，手机上的应用不会跟着变。"
+    ],
+    "explain": "构建（Build）会把源代码编译、打包成 APK。手机里装的是 APK，光改源代码不会更新它。",
+    "apply": "改完没变化，先问 AI「重新编译、装到手机上了吗」。",
+    "source": {
+      "title": "Android Developers: Configure your build",
+      "url": "https://developer.android.com/build"
+    }
+  },
+  {
+    "id": "ai.app.deploy",
+    "subject": "ai",
+    "path": "代码怎么变成应用",
+    "goal": "知道代码合并了不等于网站上线了。",
+    "type": "choice",
+    "front": "网站的新功能已经推送到 GitHub，也合并进主线了。朋友打开网址，看到的还是旧版。\n\n最可能还差哪一步？",
+    "options": [
+      "提交（commit）",
+      "开分支（branch）",
+      "部署（deploy）",
+      "拉取（pull）"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "代码能推送到 GitHub，说明早就提交过了。",
+      "分支是用来隔开改动的，这次改动已经并进主线了。",
+      null,
+      "拉取是把代码取到自己电脑，朋友看到的不会变。"
+    ],
+    "explain": "部署（Deployment）就是把做好的软件上线让人用，比如把新版放到服务器上。代码合并了，网站不一定跟着更新。",
+    "apply": "听到「做完了」，问清是「代码写完」还是「已经上线」。",
+    "source": {
+      "title": "Wikipedia: Software deployment",
+      "url": "https://en.wikipedia.org/wiki/Software_deployment"
+    }
+  },
+  {
+    "id": "ai.verify.read-traceback",
+    "subject": "ai",
+    "path": "做好了能信吗",
+    "goal": "看 Python 报错先看最后一行。",
+    "type": "choice",
+    "front": "你自己跑 Python 脚本，终端刷出三十行报错。你只想先知道出了什么错。\n\n先看哪里？",
+    "options": [
+      "最开头一行",
+      "最后一行",
+      "正中间那几行",
+      "最长的那一行"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "开头那行只说明下面是调用过程，没说出了什么错。",
+      null,
+      "中间记的是一层层调用，说的是错在哪。",
+      "长短和重要程度无关，长的往往只是文件路径。"
+    ],
+    "explain": "Python 报错的最后一行写着出了什么错，前面是堆栈跟踪（Stack Trace），记着错在哪。别的语言顺序可能不同。",
+    "apply": "把报错整段贴给 AI，别只截一行。",
+    "source": {
+      "title": "Python Docs: Errors and Exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html"
+    }
+  },
+  {
+    "id": "ai.verify.tests-passed",
+    "subject": "ai",
+    "path": "做好了能信吗",
+    "goal": "知道测试通过只说明测到的情况没问题。",
+    "type": "choice",
+    "front": "AI 做完功能，屏幕上显示测试全部通过。\n\n这能说明什么？",
+    "options": [
+      "程序里没有 bug 了",
+      "功能和你想的一样",
+      "测到的情况没出错",
+      "每种情况都测过了"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "没测到的地方仍可能有 bug。",
+      "测试只按写测试时的理解来查，可那份理解本身就可能错。",
+      null,
+      "「全部通过」只算已经写了的测试，没写的不算在内。"
+    ],
+    "explain": "软件测试（Software Testing）只能判断测到的场景对不对，找不出所有 bug。",
+    "apply": "追问一句：「测了哪些情况，还有哪些没测？」",
+    "source": {
+      "title": "Wikipedia: Software testing",
+      "url": "https://en.wikipedia.org/wiki/Software_testing"
+    }
+  },
+  {
+    "id": "ai.verify.lint",
+    "subject": "ai",
+    "path": "做好了能信吗",
+    "goal": "知道 lint 不运行程序，只查代码写法。",
+    "type": "choice",
+    "front": "AI 说：「lint 通过了。」\n\n这说明它检查了什么？",
+    "options": [
+      "代码的格式和写法",
+      "功能是不是做对了",
+      "网页打开快不快",
+      "手机上能不能装"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "功能对不对要跑起来才知道，lint 不运行程序。",
+      "快慢要跑起来测，lint 只看代码本身。",
+      "能不能装要编译打包后试，lint 不做这步。"
+    ],
+    "explain": "代码检查（Lint）不运行程序，只看代码本身，找格式问题和可疑写法。",
+    "apply": "lint 通过后，还要让 AI 把功能真跑一遍。",
+    "source": {
+      "title": "Wikipedia: Lint (software)",
+      "url": "https://en.wikipedia.org/wiki/Lint_(software)"
+    }
+  },
+  {
+    "id": "ai.verify.ci",
+    "subject": "ai",
+    "path": "做好了能信吗",
+    "goal": "知道 CI 是每次提交后自动编译和测试。",
+    "type": "concept",
+    "front": "你每次把代码推送到 GitHub，那边就自动编译、跑一遍测试，再标上绿勾或红叉。\n\n这套做法叫什么？",
+    "back": {
+      "title": "持续集成（CI）",
+      "term": "Continuous Integration",
+      "body": "频繁把代码并到一处，每次都自动编译、测试，早点发现错误。",
+      "example": "AI 说「CI 挂了」，就是自动检查有一项没过，比如编译或测试。"
+    },
+    "source": {
+      "title": "GitHub Docs: Continuous integration",
+      "url": "https://docs.github.com/en/actions/get-started/continuous-integration"
+    }
+  },
+  {
+    "id": "ai.verify.log",
+    "subject": "ai",
+    "path": "做好了能信吗",
+    "goal": "知道查偶发问题先看日志。",
+    "type": "concept",
+    "front": "应用昨晚闪退过一次，你说不清当时点了什么。好在程序里留了记录，出事前后的情况都存了下来。\n\n这种记录叫什么？",
+    "back": {
+      "title": "日志",
+      "term": "Log",
+      "body": "程序运行时记下的事件，比如出了什么错、正在做什么。",
+      "example": "22:12 打开相册；22:13 内存不足，程序退出。"
+    },
+    "apply": "问题重现不了，就让 AI 先查出事那段时间的日志。",
+    "source": {
+      "title": "Wikipedia: Logging (computing)",
+      "url": "https://en.wikipedia.org/wiki/Logging_(computing)"
+    }
+  }
+]
