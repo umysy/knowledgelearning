@@ -1,8 +1,20 @@
 {
+ "ui.button.primary-a.png": "5bc020e0543a7a15",
+ "ui.button.primary-b.png": "40ed6a278f2a7869",
  "ui.color.contrast-button-a.png": "5586ca29ce5ca394",
  "ui.color.contrast-button-b.png": "601af09bac5686a8",
+ "ui.color.not-only-a.png": "ebe799f78a45bc8b",
+ "ui.color.not-only-b.png": "fe079ee8e262ccba",
  "ui.emphasis.von-restorff-a.png": "9cfe05d291dee45e",
  "ui.emphasis.von-restorff-b.png": "52079bd26b0e207b",
+ "ui.form.visible-label-a.png": "3769490917ea1ee6",
+ "ui.form.visible-label-b.png": "0fcdaaba6ee6675f",
+ "ui.layout.left-align-a.png": "b4dd5a11c22408d0",
+ "ui.layout.left-align-b.png": "426c075e1348c6a3",
  "ui.layout.proximity-label-a.png": "26b24a2fb3bf443b",
- "ui.layout.proximity-label-b.png": "e7b3eb89c85ee3ed"
+ "ui.layout.proximity-label-b.png": "e7b3eb89c85ee3ed",
+ "ui.type.hierarchy-a.png": "b358a0d52912c091",
+ "ui.type.hierarchy-b.png": "bf27d1bf69f879f7",
+ "ui.type.line-height-a.png": "5d67a29dbe716fe8",
+ "ui.type.line-height-b.png": "f195ee5b8fbd9840"
 }

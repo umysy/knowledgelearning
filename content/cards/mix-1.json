@@ -1,0 +1,533 @@
+[
+  {
+    "id": "logic.fallacy.ad-hominem",
+    "subject": "logic",
+    "path": "逻辑谬误",
+    "goal": "听出不谈论点、只挑说话人毛病的反驳。",
+    "type": "choice",
+    "front": "小李说：「熬夜伤身体，早点睡吧。」小王回他：「你自己天天两点才睡，这话不用听。」\n\n小王的反驳犯了什么错？",
+    "options": [
+      "稻草人谬误",
+      "假两难",
+      "人身攻击",
+      "诉诸权威"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "稻草人要先歪曲对方的话，小王没有歪曲。",
+      "他没有说只有两条路可选。",
+      null,
+      "他没有搬出名人或专家来撑腰。"
+    ],
+    "explain": "人身攻击（Ad Hominem）：不谈论点对不对，只挑说话人的毛病。小李熬不熬夜，跟熬夜伤不伤身无关。",
+    "apply": "先问：换个人说同样的话，这话还对吗？",
+    "source": {
+      "title": "Wikipedia: Ad hominem",
+      "url": "https://en.wikipedia.org/wiki/Ad_hominem"
+    }
+  },
+  {
+    "id": "logic.fallacy.false-dilemma",
+    "subject": "logic",
+    "path": "逻辑谬误",
+    "goal": "听出「只能二选一」里藏起来的其他选项。",
+    "type": "choice",
+    "front": "「这个周末，要么跟我去爬山，要么就在家发霉，你选吧。」\n\n这句话的漏洞叫什么？",
+    "options": [
+      "假两难",
+      "滑坡谬误",
+      "稻草人谬误",
+      "诉诸权威"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "滑坡要一步接一步推到坏结果，这里没有。",
+      "稻草人要歪曲对方的观点，这里没人先表态。",
+      "他没有搬出名人或专家来撑腰。"
+    ],
+    "explain": "假两难（False Dilemma）：明明还有别的选择，却说成只能二选一。周末也可以去看电影、逛公园。",
+    "apply": "听到「要么…要么…」，先找第三个选项。",
+    "source": {
+      "title": "Wikipedia: False dilemma",
+      "url": "https://en.wikipedia.org/wiki/False_dilemma"
+    }
+  },
+  {
+    "id": "logic.fallacy.circular",
+    "subject": "logic",
+    "path": "逻辑谬误",
+    "goal": "听出理由只是把结论换了个说法。",
+    "type": "concept",
+    "front": "「这款药有效，因为它确实管用。」\n\n这种论证的毛病叫什么？",
+    "back": {
+      "title": "循环论证",
+      "term": "Circular Reasoning",
+      "body": "先得信了结论，理由才成立，自己拿不出别的证据。",
+      "example": "「他诚实，因为他说真话。」「怎么知道是真话？」「因为他诚实。」"
+    },
+    "apply": "把结论遮住，看剩下的理由有没有单独的证据。",
+    "source": {
+      "title": "Wikipedia: Circular reasoning",
+      "url": "https://en.wikipedia.org/wiki/Circular_reasoning"
+    }
+  },
+  {
+    "id": "logic.fallacy.post-hoc",
+    "subject": "logic",
+    "path": "因果推理",
+    "goal": "分清「发生在后面」和「由它引起」。",
+    "type": "choice",
+    "front": "他感冒第六天喝了碗姜汤，第七天好了，就认定是姜汤治好的。\n\n他的推理错在哪？",
+    "options": [
+      "以偏概全",
+      "循环论证",
+      "事后归因",
+      "假两难"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "他只说自己这一次，没有推到所有人。",
+      "他的理由是先后顺序，没有拿结论当理由。",
+      null,
+      "他没有说只有两条路可选。"
+    ],
+    "explain": "事后归因（Post Hoc Fallacy）：只因为 B 发生在 A 后面，就说是 A 引起的。不喝姜汤，也可能会好。",
+    "apply": "问一句：不做这件事，结果会不会也一样？",
+    "source": {
+      "title": "Wikipedia: Post hoc ergo propter hoc",
+      "url": "https://en.wikipedia.org/wiki/Post_hoc_ergo_propter_hoc"
+    }
+  },
+  {
+    "id": "logic.causal.confounder",
+    "subject": "logic",
+    "path": "因果推理",
+    "goal": "看到两件事一起出现，先找共同的原因。",
+    "type": "choice",
+    "front": "有人发现：穿着鞋睡觉的人，第二天醒来常常头疼。\n\n哪个解释最合理？",
+    "options": [
+      "穿鞋睡觉压迫脚，引起头疼",
+      "喝醉了，两件事都会发生",
+      "头疼的人没力气脱鞋",
+      "两件事碰巧一起出现"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "只看到一起出现，推不出是穿鞋引起的。",
+      null,
+      "头疼是第二天才有的，影响不了前一晚。",
+      "「常常」一起出现，多半不是碰巧，先找共同原因。"
+    ],
+    "explain": "混杂因素（Confounding Variable）：第三件事同时影响两边，让它们看着像因果。这里是睡前喝醉。",
+    "apply": "看到「A 多，B 也多」，先找会同时影响两边的事。",
+    "source": {
+      "title": "Wikipedia: Correlation does not imply causation",
+      "url": "https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation"
+    }
+  },
+  {
+    "id": "logic.fallacy.hasty-generalization",
+    "subject": "logic",
+    "path": "逻辑谬误",
+    "goal": "听出拿几个例子断定全体的说法。",
+    "type": "choice",
+    "front": "「我认识的三个程序员都不爱说话，可见程序员都内向。」\n\n这个推理犯了什么错？",
+    "options": [
+      "事后归因",
+      "以偏概全",
+      "循环论证",
+      "人身攻击"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "事后归因看的是先后顺序，这里没有先后。",
+      null,
+      "他的理由是三个熟人，没有拿结论当理由。",
+      "他没有拿谁的毛病去反驳谁的观点。"
+    ],
+    "explain": "以偏概全（Hasty Generalization）：只看了一个或几个例子，就断定全体都这样。",
+    "apply": "听到「都」字，问两句：看了多少个？怎么挑的？",
+    "source": {
+      "title": "Wikipedia: Faulty generalization",
+      "url": "https://en.wikipedia.org/wiki/Faulty_generalization"
+    }
+  },
+  {
+    "id": "logic.stats.survivorship",
+    "subject": "logic",
+    "path": "数据陷阱",
+    "goal": "看成功案例时，想到没被看见的失败者。",
+    "type": "choice",
+    "front": "一本书采访了 20 位辍学创业成功的老板，得出结论：辍学创业，成功率很高。\n\n要检验这个结论，最该补上谁？",
+    "options": [
+      "辍学创业失败的人",
+      "更多辍学成功的老板",
+      "读完大学的成功老板",
+      "老板们当年的同学"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "再多成功者，也算不出有多少人失败。",
+      "他们没有辍学，算不进辍学创业的成功率。",
+      "同学里未必有人辍学创业，答不了这个问题。"
+    ],
+    "explain": "幸存者偏差（Survivorship Bias）：只看通过筛选的，漏掉没通过的，结论就会偏。",
+    "apply": "听成功经验时，问一句：同样这么做却失败的有多少？",
+    "source": {
+      "title": "Wikipedia: Survivorship bias",
+      "url": "https://en.wikipedia.org/wiki/Survivorship_bias"
+    }
+  },
+  {
+    "id": "logic.fallacy.authority",
+    "subject": "logic",
+    "path": "逻辑谬误",
+    "goal": "分清懂行的意见和借名气撑腰的话。",
+    "type": "choice",
+    "front": "「这款奶粉的营养肯定最好，那位奥运冠军都这么说。」\n\n这个理由的漏洞叫什么？",
+    "options": [
+      "人身攻击",
+      "循环论证",
+      "以偏概全",
+      "诉诸权威"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "人身攻击是挑说话人的毛病，这里是借他的名气。",
+      "他的理由是冠军的话，没有拿结论当理由。",
+      "他没拿几个例子推全体，靠的是冠军的名气。",
+      null
+    ],
+    "explain": "诉诸权威（Appeal to Authority）：只因为权威这么说，就认定是真的。冠军的专长是比赛，不是营养。",
+    "apply": "先看他是不是这一行的，再看有没有证据。",
+    "source": {
+      "title": "Wikipedia: Argument from authority",
+      "url": "https://en.wikipedia.org/wiki/Argument_from_authority"
+    }
+  },
+  {
+    "id": "logic.argument.burden-of-proof",
+    "subject": "logic",
+    "path": "论证",
+    "goal": "知道该由提出说法的人拿证据。",
+    "type": "choice",
+    "front": "老张说老房子里有鬼，你不信。他说：「你又证明不了没有，那就是有。」\n\n怎么回应最站得住？",
+    "options": [
+      "请他先拿出有鬼的证据",
+      "想办法证明房子里没鬼",
+      "既然证明不了，就先信他",
+      "告诉他世上绝对没有鬼"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "说有鬼的是老张，该由他先举证。",
+      "没人能证明是假的，推不出它是真的。",
+      "这也是一个说法，轮到你拿证据了。"
+    ],
+    "explain": "举证责任（Burden of Proof）：谁提出说法，谁拿证据。没证明是假的，不代表就是真的。",
+    "apply": "对方说「你证明不了没有」，就问「你怎么知道有」。",
+    "source": {
+      "title": "Wikipedia: Burden of proof (philosophy)",
+      "url": "https://en.wikipedia.org/wiki/Burden_of_proof_(philosophy)"
+    }
+  },
+  {
+    "id": "logic.formal.necessary-sufficient",
+    "subject": "logic",
+    "path": "演绎推理",
+    "goal": "分清「有它才行」和「有它就行」。",
+    "type": "choice",
+    "front": "公司规定：有驾照才能当司机。小张有驾照。\n\n哪项判断准确？",
+    "options": [
+      "小张肯定能当司机",
+      "没驾照也可以当司机",
+      "小张已经是司机了",
+      "小张未必能当司机"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "规定只说缺了驾照不行，没说有了就够。",
+      "规定说有驾照才能当，没有就不行。",
+      "有驾照只满足一项要求，推不出他已经是司机。",
+      null
+    ],
+    "explain": "驾照是必要条件（Necessary Condition）：缺了不行，光有它未必够。充分条件（Sufficient Condition）：有它就够。",
+    "apply": "拆成两问：没有它行不行？光有它够不够？",
+    "source": {
+      "title": "Wikipedia: Necessity and sufficiency",
+      "url": "https://en.wikipedia.org/wiki/Necessity_and_sufficiency"
+    }
+  },
+  {
+    "id": "ui.button.primary",
+    "subject": "ui",
+    "path": "按钮",
+    "goal": "一屏只让一个按钮最显眼。",
+    "type": "ab",
+    "front": "结算页的两个按钮，哪种搭配更好？",
+    "variable": "「返回购物车」用实心还是描边（尺寸、位置、颜色相同）",
+    "mock": {
+      "html": "<style>.b{font-size:12px;padding:7px 0;border-radius:6px;text-align:center;font-weight:600;border:1px solid #2557d6;margin-top:8px}.solid{background:#2557d6;color:#fff}.line{background:#fff;color:#2557d6}</style><div class='mock' style='font-size:12px;color:#222'>共 3 件，合计 128 元<div class='b solid'>提交订单</div><div class='b {{v}}'>返回购物车</div></div>",
+      "a": "solid",
+      "b": "line"
+    },
+    "answer": "b",
+    "term": "Primary Button",
+    "explain": "B 只有「提交订单」是实心，下一步该点哪很清楚。A 两个一样重，分不出主次。",
+    "apply": "一屏只放一个实心主按钮，其余用描边或文字按钮。",
+    "source": {
+      "title": "GOV.UK Design System: Button",
+      "url": "https://design-system.service.gov.uk/components/button/"
+    }
+  },
+  {
+    "id": "ui.layout.left-align",
+    "subject": "ui",
+    "path": "间距与对齐",
+    "goal": "成段文字用左对齐，让每行从同一处开始。",
+    "type": "ab",
+    "front": "同一段退款说明，哪个更好读？",
+    "variable": "文字对齐方式（字号、行高、内容相同）",
+    "mock": {
+      "html": "<div class='mock' style='font-size:11px;line-height:1.6;color:#222;text-align:{{v}}'>退款会在 3 天内到账。<br>用银行卡付款的，可能晚一两天。<br>超过一周没收到，请联系客服。</div>",
+      "a": "left",
+      "b": "center"
+    },
+    "answer": "a",
+    "term": "Left Alignment",
+    "explain": "A 每行都从同一处开始，换行时眼睛知道回哪儿。B 居中，每行的开头都在变。",
+    "apply": "成段的文字用左对齐，居中留给一两句短标题。",
+    "source": {
+      "title": "U.S. Web Design System: Typography",
+      "url": "https://designsystem.digital.gov/components/typography/"
+    }
+  },
+  {
+    "id": "ui.type.hierarchy",
+    "subject": "ui",
+    "path": "字体排版",
+    "goal": "用大小、粗细、深浅拉开文字主次。",
+    "type": "ab",
+    "front": "两张课程卡片，哪个更好？",
+    "variable": "文字的大小、粗细和深浅（内容、位置相同）",
+    "mock": {
+      "html": "<style>.flat div{font-size:12px;color:#444}.lv .t{font-size:17px;font-weight:700;color:#111}.lv .s{font-size:11px;color:#666}.lv .p{font-size:13px;font-weight:600;color:#111}.k div{margin-bottom:5px}</style><div class='mock k {{v}}'><div class='t'>零基础水彩</div><div class='s'>每周三晚上，共 8 节课，材料都备好</div><div class='p'>399 元</div></div>",
+      "a": "lv",
+      "b": "flat"
+    },
+    "answer": "a",
+    "term": "Visual Hierarchy",
+    "explain": "A 的课程名最大最粗，说明最浅，主次很清楚。B 全都一样，没有重点。",
+    "apply": "最重要的字最大最粗，次要的变小变浅，字号不超过 3 种。",
+    "source": {
+      "title": "NN/g: Visual Hierarchy in UX",
+      "url": "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/"
+    }
+  },
+  {
+    "id": "ui.type.line-height",
+    "subject": "ui",
+    "path": "字体排版",
+    "goal": "记住正文行高至少 1.5 倍。",
+    "type": "ab",
+    "front": "同一段文字，哪个更好读？",
+    "variable": "行高（字号、字体、宽度相同）",
+    "mock": {
+      "html": "<div class='mock' style='font-size:11px;color:#222;line-height:{{v}}'>山里的雨说来就来。我们躲进路边的茶棚，老板端来两碗热茶，说这雨最多下半个钟头，喝完正好上路。</div>",
+      "a": "1.05",
+      "b": "1.6"
+    },
+    "answer": "b",
+    "term": "Line Height",
+    "explain": "A 的行高只有字号的 1.05 倍，上下行挤在一起。B 是 1.6 倍，换行不容易看串。",
+    "apply": "成段的正文，行高至少设成字号的 1.5 倍。",
+    "source": {
+      "title": "U.S. Web Design System: Typography",
+      "url": "https://designsystem.digital.gov/components/typography/"
+    }
+  },
+  {
+    "id": "ui.color.not-only",
+    "subject": "ui",
+    "path": "颜色与对比度",
+    "goal": "报错不能只靠颜色，还要有文字或图标。",
+    "type": "ab",
+    "front": "手机号少填了一位，哪种提示更好？",
+    "variable": "有没有错误说明（红框、位置相同）",
+    "mock": {
+      "html": "<div class='mock' style='font-size:11px;color:#333'>手机号<div style='height:22px;line-height:22px;padding-left:6px;border:1.5px solid #c62828;border-radius:4px;margin-top:3px'>1380013800</div><div style='color:#c62828;margin-top:4px;visibility:{{v}}'>⚠ 手机号少了 1 位</div></div>",
+      "a": "visible",
+      "b": "hidden"
+    },
+    "answer": "a",
+    "term": "Use of Color",
+    "explain": "有人分辨不出红色，看 B 可能不知道出错了。A 有图标和文字，还说清了错在哪。",
+    "apply": "用颜色表示状态时，再加上文字或图标。",
+    "source": {
+      "title": "WCAG 2.2 · 1.4.1 Use of Color",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html"
+    }
+  },
+  {
+    "id": "ui.form.visible-label",
+    "subject": "ui",
+    "path": "表单",
+    "goal": "字段名放在输入框外面，一直看得见。",
+    "type": "ab",
+    "front": "表单填了一半，哪种写法更好？",
+    "variable": "字段名写在框里还是框外（字段、内容相同）",
+    "mock": {
+      "html": "<style>.i{height:22px;line-height:22px;padding-left:6px;border:1px solid #bbb;border-radius:4px;margin:3px 0 8px;color:#222}.in .l{visibility:hidden}.out .h{visibility:hidden}.h{color:#767676}</style><div class='mock {{v}}' style='font-size:11px;color:#333'><span class='l'>紧急联系人</span><div class='i'>王芳</div><span class='l'>开票抬头</span><div class='i'>李梅</div><span class='l'>收货人</span><div class='i'><span class='h'>收货人</span></div></div>",
+      "a": "in",
+      "b": "out"
+    },
+    "answer": "b",
+    "term": "Form Label",
+    "explain": "A 的字段名写在框里，一输入就消失，回头检查时不知道填的是什么。B 一直看得见。",
+    "apply": "字段名写在输入框上方，别只用框里的灰字。",
+    "source": {
+      "title": "GOV.UK Design System: Text input",
+      "url": "https://design-system.service.gov.uk/components/text-input/"
+    }
+  },
+  {
+    "id": "ui.button.specific-label",
+    "subject": "ui",
+    "path": "按钮",
+    "goal": "危险操作的按钮要写出点了会怎样。",
+    "type": "choice",
+    "front": "点了「删除相册」，弹窗请你再确认一次。\n\n两个按钮怎么写，最不容易点错？",
+    "options": [
+      "确定 / 取消",
+      "删除 / 保留",
+      "是 / 否",
+      "继续 / 返回"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "得回头看提示，才知道点「确定」会怎样。",
+      null,
+      "不看上面的话，就不知道「是」指删还是留。",
+      "「继续」没说会删东西。"
+    ],
+    "explain": "按钮文案（Button Label）直接写结果。人可能不多想就点，光看按钮就该知道会怎样。",
+    "apply": "用「动词 + 对象」写按钮，比如「删除相册」「保留相册」。",
+    "source": {
+      "title": "NN/g: Confirmation Dialogs",
+      "url": "https://www.nngroup.com/articles/confirmation-dialog/"
+    }
+  },
+  {
+    "id": "ui.icon.label",
+    "subject": "ui",
+    "path": "图标",
+    "goal": "图标旁边配上一直看得见的文字。",
+    "type": "choice",
+    "front": "底部导航有 4 个自己设计的图标，新用户老是点错。\n\n先试哪个改法？",
+    "options": [
+      "长按图标时弹出文字说明",
+      "把图标画得更精细",
+      "给图标换不同颜色",
+      "图标下面一直显示文字"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "没人提醒，用户未必知道可以长按。",
+      "画得再细，也说不清点了会去哪。",
+      "颜色只能区分图标，说不出各自的意思。",
+      null
+    ],
+    "explain": "图标标签（Icon Label）：多数图标没有公认的意思，要靠文字说清楚。",
+    "apply": "图标都配上文字，别等长按或悬停才显示。",
+    "source": {
+      "title": "NN/g: Icon Usability",
+      "url": "https://www.nngroup.com/articles/icon-usability/"
+    }
+  },
+  {
+    "id": "ui.control.toggle",
+    "subject": "ui",
+    "path": "控件",
+    "goal": "分清开关、单选、复选各在什么时候用。",
+    "type": "choice",
+    "front": "设置页有一项「夜间免打扰」，点一下马上生效，不用再保存。\n\n用哪个最合适？",
+    "options": [
+      "单选按钮",
+      "复选框",
+      "拨动开关",
+      "下拉菜单"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "单选常放在表单里，点「提交」后才生效。",
+      "复选框适合先勾选，点「提交」后才生效。",
+      null,
+      "只有开和关两种，不用展开一串选项。"
+    ],
+    "explain": "拨动开关（Toggle Switch）：只管开和关，一拨就生效。",
+    "apply": "多选一用单选，可选多项用复选框，开关类设置用拨动开关。",
+    "source": {
+      "title": "NN/g: Toggle-Switch Guidelines",
+      "url": "https://www.nngroup.com/articles/toggle-switch-guidelines/"
+    }
+  },
+  {
+    "id": "ui.state.empty",
+    "subject": "ui",
+    "path": "页面状态",
+    "goal": "空页面要说明情况，再给下一步。",
+    "type": "choice",
+    "front": "按日期筛选订单，页面一片空白，用户反复刷新。\n\n最该补上什么？",
+    "options": [
+      "写明没有订单，附清除筛选",
+      "放一张可爱的空盒子插画",
+      "一直转圈，等到有订单为止",
+      "自动跳回首页，不打扰用户"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "插画没说为什么是空的，也没说接下来怎么办。",
+      "已经查完了还转圈，会让人白等。",
+      "突然跳走，用户更不知道出了什么事。"
+    ],
+    "explain": "空状态（Empty State）：全空白会让人猜是还在加载，还是出错了。说明情况，再给下一步。",
+    "apply": "空页面写两样：现在什么情况，接下来能点什么。",
+    "source": {
+      "title": "NN/g: Designing Empty States",
+      "url": "https://www.nngroup.com/articles/empty-state-interface-design/"
+    }
+  },
+  {
+    "id": "egg.stats.returning-planes",
+    "subject": "egg",
+    "path": "逻辑 × 历史",
+    "goal": "记住沃德的飞机：没回来的才是关键。",
+    "type": "egg",
+    "title": "满身弹孔的飞机，该加固没弹孔的地方",
+    "body": "二战时，统计学家沃德（Abraham Wald）研究返航飞机上的弹孔。有弹孔的地方，中弹了还能飞回来；打中别处的飞机，多半没能回来。",
+    "insight": "只看回来的，会漏掉最要紧的：没回来的为什么没回来。",
+    "source": {
+      "title": "Wikipedia: Abraham Wald",
+      "url": "https://en.wikipedia.org/wiki/Abraham_Wald"
+    }
+  },
+  {
+    "id": "egg.design.google-blue",
+    "subject": "egg",
+    "path": "UI × 商业",
+    "goal": "小改动也能拿真实用户来试，用数据定。",
+    "type": "egg",
+    "title": "换一种蓝，一年多赚 2 亿美元",
+    "body": "谷歌试了 40 来种蓝色的广告链接，每种只给 1% 的用户看，看哪种点的人多。偏紫一点的蓝胜出。谷歌一位高管说，这让公司一年多赚 2 亿美元。",
+    "insight": "几个方案争不出结果，就让一小部分用户先试。",
+    "caveat": "2 亿美元是高管 2014 年演讲时说的，报道没写怎么算的。",
+    "source": {
+      "title": "The Guardian, 2014: Why Google has 200m reasons",
+      "url": "https://www.theguardian.com/technology/2014/feb/05/why-google-engineers-designers"
+    }
+  }
+]
