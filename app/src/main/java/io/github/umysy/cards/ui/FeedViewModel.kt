@@ -45,10 +45,12 @@ data class FeedUi(
     val starred: Boolean = false,
     val flagged: Boolean = false,
     val nextDue: String? = null,
+    /** 加练的卡：不评分，也不改排期。 */
+    val practice: Boolean = false,
     val toast: Toast? = null,
 ) {
     /** 是否显示评分按钮：当前概念卡翻面后，或回看自评过的概念卡。 */
-    val showGrades get() = card is ConceptCard && (if (peek == null) flipped else peekOutcome is Outcome.Rated)
+    val showGrades get() = card is ConceptCard && (if (peek == null) flipped && !practice else peekOutcome is Outcome.Rated)
 }
 
 data class Toast(val text: String, val id: Long)
@@ -63,6 +65,7 @@ interface FeedActions {
     fun toggleStar()
     fun toggleFlag()
     fun refresh()
+    fun startPractice()
 
     companion object {
         val None = object : FeedActions {
@@ -75,6 +78,7 @@ interface FeedActions {
             override fun toggleStar() {}
             override fun toggleFlag() {}
             override fun refresh() {}
+            override fun startPractice() {}
         }
     }
 }
@@ -127,7 +131,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
         if (committing) return
         val card = ui.card ?: return
         val outcome = when (card) {
-            is ConceptCard -> if (ui.flipped) Outcome.Rated(ui.grade) else Outcome.Skipped
+            is ConceptCard -> if (!ui.flipped) Outcome.Skipped else if (ui.practice) Outcome.Read else Outcome.Rated(ui.grade)
             is ChoiceCard -> ui.picked?.let { Outcome.Answered(it.toInt() == card.answer, it) } ?: Outcome.Skipped
             is AbCard -> ui.picked?.let { Outcome.Answered(it == card.answer.key, it) } ?: Outcome.Skipped
             is EggCard -> Outcome.Read
@@ -136,8 +140,8 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
         viewModelScope.launch {
             try {
                 val msg = session.commit(outcome)
-                if (outcome != Outcome.Skipped) dirty = true
-                show(); toast(msg)
+                if (outcome != Outcome.Skipped && !ui.practice) dirty = true
+                show(); if (msg.isNotEmpty()) toast(msg)
             } finally { committing = false }
         }
     }
@@ -179,6 +183,8 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
     }
 
     override fun refresh() { viewModelScope.launch { session.start(); show() } }
+
+    override fun startPractice() { session.startPractice(); show() }
 
     suspend fun export(uri: Uri) {
         val text = session.exportJson()
@@ -286,7 +292,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
         ui = FeedUi(
             loading = false, card = c, canGoBack = session.history.isNotEmpty(),
             starred = p?.starred == true, flagged = p?.flagged == true,
-            nextDue = if (c == null) session.nextDueText() else null, toast = ui.toast,
+            nextDue = if (c == null) session.nextDueText() else null, practice = session.currentIsPractice, toast = ui.toast,
         )
     }
 

@@ -141,7 +141,7 @@ fun FeedScreen(ui: FeedUi, actions: FeedActions, onOpenSettings: () -> Unit) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 ui.loading -> {}
-                ui.card == null -> EmptyState(ui.nextDue, actions::refresh)
+                ui.card == null -> EmptyState(ui.nextDue, actions::startPractice, actions::refresh)
                 else -> Deck(ui, actions, leaving)
             }
             ToastHost(ui.toast, Modifier.align(Alignment.BottomCenter))
@@ -177,7 +177,7 @@ private fun PeekBar(ui: FeedUi, onExit: () -> Unit) {
         Outcome.Skipped -> "当时跳过" to pal.soft
         Outcome.Read, null -> "已读" to pal.soft
     }
-    val due = if (ui.peekOutcome is Outcome.Rated || ui.peekOutcome is Outcome.Answered) " · ${ui.peekNext}再看" else ""
+    val due = ui.peekNext?.takeIf { ui.peekOutcome is Outcome.Rated || ui.peekOutcome is Outcome.Answered }?.let { " · ${it}再看" } ?: ""
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 2.dp)
             .border(1.dp, pal.line, RoundedCornerShape(12.dp)).padding(start = 14.dp, end = 4.dp),
@@ -302,6 +302,7 @@ private fun PullHints(ui: FeedUi, armed: Boolean, pulled: () -> Float) {
     val card = ui.card
     val (next, color) = when {
         ui.peek != null || card is EggCard -> "下一张" to pal.ink
+        card is ConceptCard && ui.flipped && ui.practice -> "下一张" to pal.ink
         card is ConceptCard && ui.flipped -> "记为\n「${ui.grade.label}」" to pal.of(ui.grade)
         card is ConceptCard || ui.picked == null -> "跳过" to pal.ink
         else -> "下一张" to pal.ink
@@ -708,6 +709,7 @@ private fun Footer(ui: FeedUi, actions: FeedActions) {
 internal fun hint(ui: FeedUi): String {
     val c = ui.card ?: return ""
     if (ui.peek != null) return (if (ui.showGrades) "可改评分　·　" else "") + "右滑看更早　·　左滑回来"
+    if (ui.practice) return "加练，不影响复习安排　·　← 左滑下一页"
     return when (c) {
         is ConceptCard -> if (ui.flipped) "默认「记得」，不对就点一下　·　← 左滑" else "← 左滑跳过"
         is ChoiceCard, is AbCard -> if (ui.picked == null) "选一项，或 ← 左滑跳过" else "← 左滑，下一页"
@@ -716,20 +718,24 @@ internal fun hint(ui: FeedUi): String {
 }
 
 @Composable
-private fun EmptyState(nextDue: String?, onRefresh: () -> Unit) {
+private fun EmptyState(nextDue: String?, onPractice: () -> Unit, onRefresh: () -> Unit) {
     val pal = LocalPalette.current
     Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("今天到这儿", color = pal.ink, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 28.sp)
+        Text("新卡刷完了", color = pal.ink, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 28.sp)
         Box(Modifier.padding(vertical = 18.dp).width(28.dp).height(2.dp).background(pal.ink))
         Text(
-            if (nextDue != null) "新卡都刷完了。下一张复习卡 ${nextDue}到期。" else "新卡都刷完了。",
+            if (nextDue != null) "下一张复习卡 ${nextDue}到期。\n还想刷，就接着刷以前的卡。" else "更新应用后会有新的卡。",
             color = pal.soft, fontSize = 15.sp, lineHeight = 25.sp, textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(22.dp))
-        OutlinedButton(
-            onClick = onRefresh, shape = ControlShape, border = BorderStroke(1.dp, pal.line),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = pal.card), modifier = Modifier.heightIn(min = 48.dp),
-        ) { Text("再看看有没有到期的", color = pal.ink) }
+        // 有排期就说明有学过的卡可以加练
+        if (nextDue != null) {
+            Spacer(Modifier.height(22.dp))
+            OutlinedButton(
+                onClick = onPractice, shape = ControlShape, border = BorderStroke(1.dp, pal.ink),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = pal.ink),
+                contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp), modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text("继续刷", color = pal.paper, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+        }
     }
     // 学习中的卡几分钟后就到期，停在这页时定时检查
     LaunchedEffect(nextDue) { while (true) { delay(60_000); onRefresh() } }

@@ -88,6 +88,10 @@ class ScreenshotTest {
     @Test fun a11_peek() = shot("11-回看-可改评分", conceptBack.copy(peek = 2, peekOutcome = Outcome.Rated(Grade.HARD), peekNext = "1 天后", grade = Grade.HARD))
     @Test fun a12_peekChoice() = shot("12-回看-选择题", choiceWrong.copy(peek = 0, peekOutcome = Outcome.Answered(false, "0"), peekNext = "10 分钟后", canGoBack = false))
     @Test fun a13_empty() = shot("13-空状态", FeedUi(loading = false, card = null, nextDue = "8 分钟后", canGoBack = true))
+    @Test fun a13b_emptyFont20() { RuntimeEnvironment.setFontScale(2.0f); shot("13b-空状态-字号2.0", FeedUi(loading = false, card = null, nextDue = "8 分钟后")) }
+    @Test fun a13c_emptyDark() = shot("13c-空状态-深色", FeedUi(loading = false, card = null, nextDue = "8 分钟后"), dark = true)
+    @Test fun a19_practice() = shot("19-加练-概念卡翻面", conceptBack.copy(practice = true))
+    @Test fun a19b_peekPractice() = shot("19b-回看-加练的选择题", choiceWrong.copy(peek = 0, peekOutcome = Outcome.Answered(false, "0")))
     @Test fun a14_toast() = shot("14-提示条", conceptBack.copy(toast = Toast("已记为「记得」· 3 天后再看", 1)))
     @Test fun a15_starredFlagged() = shot("15-已收藏已标记", conceptBack.copy(starred = true, flagged = true))
     @Test fun a16_peekSkippedChoice() = shot("16-回看-当时跳过的选择题", choiceFresh.copy(peek = 0, peekOutcome = Outcome.Skipped, canGoBack = false))
@@ -193,6 +197,14 @@ class ScreenshotTest {
         override fun back() { log += "back" }
         override fun pick(choice: String) { log += "pick$choice" }
         override fun flip() { log += "flip" }
+        override fun startPractice() { log += "practice" }
+    }
+
+    @Test fun h08_emptyStateOffersMore() {
+        val rec = Recorder()
+        rule.setContent { Themed(false) { FeedScreen(FeedUi(loading = false, card = null, nextDue = "2 天后"), rec, onOpenSettings = {}) } }
+        rule.onNodeWithText("继续刷").performClick()
+        assertEquals(listOf("practice"), rec.log)
     }
 
     /** 在卡片上按手势滑一次：dx/dy 是总位移（dp），steps 步，每步 stepMs 毫秒。 */

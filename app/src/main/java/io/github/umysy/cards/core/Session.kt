@@ -50,7 +50,7 @@ object FeedPlanner {
         val due = open.filter { it !is EggCard && (progress[it.id]?.fsrs?.due ?: Long.MAX_VALUE) <= now }
         val new = open.filter { it !is EggCard && progress[it.id]?.fsrs == null }
         val eggs = open.filter { it is EggCard && progress[it.id]?.seen != true }
-        val blocked = recentSubjects.takeLast(2).let { if (it.size == 2 && it[0] == it[1]) it[0] else null }
+        val blocked = blocked(recentSubjects)
         fun ok(c: KCard) = c.subject != blocked
         // 换学科比先复习更要紧：被挡住的学科只有到期卡时，先出别的学科的新卡
         val study = due.filter(::ok).ifEmpty { new.filter(::ok) }
@@ -69,6 +69,28 @@ object FeedPlanner {
         return dueFirst ?: list.random(random)
     }
 
+    /**
+     * 加练：从还没到期的卡里挑一张。先出这次加练里出得最少的，一样少时先出最早到期的（最快要忘的）。
+     * 到期的卡不在这里出，它们要正常复习、正常记录。
+     */
+    fun practice(
+        cards: List<KCard>,
+        progress: Map<String, CardProgress>,
+        now: Long,
+        recentSubjects: List<Subject>,
+        exclude: Set<String>,
+        timesShown: Map<String, Int>,
+    ): KCard? {
+        val pool = cards.filter { it.id !in exclude && (progress[it.id]?.fsrs?.due ?: Long.MIN_VALUE) > now }
+        val blocked = blocked(recentSubjects)
+        return pool.filter { it.subject != blocked }.ifEmpty { pool }
+            .minWithOrNull(compareBy({ timesShown[it.id] ?: 0 }, { progress[it.id]!!.fsrs!!.due }))
+    }
+
+    /** 刚连着出了两张的学科，下一张先避开。 */
+    private fun blocked(recentSubjects: List<Subject>): Subject? =
+        recentSubjects.takeLast(2).let { if (it.size == 2 && it[0] == it[1]) it[0] else null }
+
     /** 没有可刷的卡时，下一张最早什么时候到期（学习中的卡几分钟后就会回来）。 */
     fun nextDue(cards: List<KCard>, progress: Map<String, CardProgress>): Long? =
         cards.mapNotNull { progress[it.id]?.fsrs?.due }.minOrNull()
@@ -85,13 +107,26 @@ class Session(
     var progress: Map<String, CardProgress> = emptyMap(); private set
     val history = mutableListOf<HistoryEntry>()
     var current: KCard? = null; private set
-    /** 跳过的卡要隔几张再出现。 */
+    /** 当前卡是加练：还没到期，刷了不改排期，也不写复习记录。 */
+    var currentIsPractice = false; private set
+    private var practicing = false
+    private val practiceShown = mutableMapOf<String, Int>()
+    /** 跳过的卡和加练过的卡，要隔几张再出现。 */
     private val skippedAt = mutableMapOf<String, Int>()
 
     suspend fun start() {
         progress = store.all()
         resetChangedAnswers()
-        current = pickNext()
+        advance()
+    }
+
+    /**
+     * 新卡和到期卡都刷完后继续刷：出还没到期的卡，直到应用关掉。
+     * 期间有卡到期，仍然先出到期的，并正常记录。
+     */
+    fun startPractice() {
+        practicing = true
+        advance()
     }
 
     /**
@@ -116,9 +151,18 @@ class Session(
     /** 顽固卡：卡片 id → 忘了几次。 */
     suspend fun leeches(): Map<String, Int> = Leeches.of(store.logs(), progress)
 
-    /** 当前卡翻走，记下结果，换下一张。返回给用户看的一句提示。 */
+    /** 当前卡翻走，记下结果，换下一张。返回给用户看的一句提示；加练没什么要说的，返回空字符串。 */
     suspend fun commit(outcome: Outcome): String {
         val card = current ?: return ""
+        if (currentIsPractice) {
+            // 刚看过的卡容易答对，记进去会高估记忆、把下次复习推得太晚
+            skippedAt[card.id] = history.size
+            practiceShown[card.id] = (practiceShown[card.id] ?: 0) + 1
+            val state = progress[card.id]?.fsrs
+            history += HistoryEntry(card, outcome, state, null, null, clock().toEpochMilli())
+            advance()
+            return ""
+        }
         val now = clock()
         val before = progress[card.id]?.fsrs
         var after: FsrsState? = before
@@ -141,7 +185,7 @@ class Session(
             outcome == Outcome.Skipped -> skippedAt[card.id] = history.size
         }
         history += HistoryEntry(card, outcome, before, after, logId, now.toEpochMilli())
-        current = pickNext()
+        advance()
         return when (outcome) {
             Outcome.Skipped -> "跳过了 · 稍后再出现"
             Outcome.Read -> "彩蛋已读"
@@ -214,13 +258,20 @@ class Session(
         store.put(p); progress = progress + (p.cardId to p)
     }
 
-    private fun pickNext(): KCard? {
+    private fun advance() {
         val exclude = skippedAt.filterValues { history.size - it < SKIP_GAP }.keys
         val recent = history.takeLast(2).map { it.card.subject }
         val now = clock().toEpochMilli()
-        return FeedPlanner.next(cards, progress, now, recent, exclude, random)
-            // 只剩刚跳过的卡时，也让它出来，免得卡在空页面
-            ?: FeedPlanner.next(cards, progress, now, recent, emptySet(), random)
+        val normal = FeedPlanner.next(cards, progress, now, recent, exclude, random)
+        val practice = if (normal == null && practicing) {
+            val lately = history.takeLast(SKIP_GAP).map { it.card.id }.toSet()
+            // 卡太少、隔不开时才放宽，最后连刚看过的那张也可以
+            listOf(exclude + lately, setOfNotNull(history.lastOrNull()?.card?.id), emptySet())
+                .firstNotNullOfOrNull { FeedPlanner.practice(cards, progress, now, recent, it, practiceShown) }
+        } else null
+        currentIsPractice = practice != null
+        // 只剩刚跳过的卡时，也让它出来，免得卡在空页面
+        current = normal ?: practice ?: FeedPlanner.next(cards, progress, now, recent, emptySet(), random)
     }
 
     companion object {

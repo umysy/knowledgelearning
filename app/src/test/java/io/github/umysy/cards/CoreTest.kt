@@ -197,6 +197,46 @@ class SessionTest {
         assertEquals("psy.t.1", s.current!!.id)
     }
 
+    /** 都刷完后点「继续刷」：一直有卡，每张轮着来，排期和复习记录一点不动。 */
+    @Test fun practiceKeepsGoingWithoutTouchingTheSchedule() = runTest {
+        val store = InMemoryProgressStore()
+        val cards = (1..12).map { concept("psy.t.$it", Subject.values()[it % 4]) }
+        val s = session(cards, store); s.start()
+        repeat(12) { s.commit(Outcome.Rated(Grade.GOOD)); now = now.plusSeconds(5) }
+        assertNull(s.current, "刷完应该停在空页面")
+        val saved = store.all(); val logs = store.logs()
+        s.startPractice()
+        val seen = (1..36).map {
+            assertTrue(s.currentIsPractice)
+            s.current!!.id.also { s.commit(if (it.endsWith("1")) Outcome.Answered(false, "0") else Outcome.Read) }
+        }
+        assertEquals(saved, store.all()); assertEquals(saved, s.progress); assertEquals(logs, store.logs())
+        assertTrue(seen.groupingBy { it }.eachCount().let { it.size == 12 && it.values.all { n -> n in 2..4 } }, "每张卡该轮着出：$seen")
+        seen.windowed(4).forEach { assertEquals(4, it.toSet().size, "刚看过的不该马上回来：$seen") }
+    }
+
+    /** 加练途中有卡到期：先出到期的，照常记录。 */
+    @Test fun dueCardInterruptsPracticeAndIsRecorded() = runTest {
+        val store = InMemoryProgressStore()
+        val s = session((1..3).map { concept("psy.t.$it", Subject.values()[it]) }, store); s.start()
+        val forgot = s.current!!.id
+        s.commit(Outcome.Rated(Grade.AGAIN))
+        repeat(2) { s.commit(Outcome.Rated(Grade.GOOD)) }
+        s.startPractice()
+        repeat(6) { assertTrue(s.currentIsPractice); s.commit(Outcome.Read) }
+        now = now.plus(Duration.ofMinutes(2))
+        repeat(Session.SKIP_GAP + 1) { if (s.currentIsPractice) s.commit(Outcome.Read) }
+        assertEquals(forgot, s.current!!.id); assertFalse(s.currentIsPractice)
+        s.commit(Outcome.Rated(Grade.GOOD))
+        assertEquals(4, store.logs().size)
+    }
+
+    @Test fun practiceWorksWithASingleCard() = runTest {
+        val s = session(listOf(concept("psy.t.1"))); s.start()
+        s.commit(Outcome.Rated(Grade.GOOD)); s.startPractice()
+        repeat(3) { assertEquals("psy.t.1", s.current?.id); s.commit(Outcome.Skipped) }
+    }
+
     @Test fun exportImportRoundTrip() = runTest {
         val cards = listOf(concept("psy.t.1"), concept("logic.t.2", Subject.LOGIC))
         val a = session(cards); a.start()

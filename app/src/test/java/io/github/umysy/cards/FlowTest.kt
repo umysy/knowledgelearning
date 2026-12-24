@@ -8,9 +8,15 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.umysy.cards.core.AbCard
+import io.github.umysy.cards.core.CardProgress
 import io.github.umysy.cards.core.ChoiceCard
 import io.github.umysy.cards.core.ConceptCard
 import io.github.umysy.cards.core.EggCard
+import io.github.umysy.cards.core.FsrsState
+import io.github.umysy.cards.core.answerKey
+import io.github.umysy.cards.data.CardsDb
+import io.github.umysy.cards.data.RoomProgressStore
+import kotlinx.coroutines.runBlocking
 import io.github.umysy.cards.ui.CardsTheme
 import io.github.umysy.cards.ui.FeedScreen
 import io.github.umysy.cards.ui.FeedViewModel
@@ -81,6 +87,33 @@ class FlowTest {
         rule.waitUntil(20_000) { idleMain(); vm.historySize >= 1 }
         rule.waitForIdle()
         assertEquals(1, vm.historySize, "连着滑两下只该记一张")
+    }
+
+    /** 全刷完 → 空页面点「继续刷」→ 接着刷，数据库里的进度和复习记录不变。 */
+    @Test fun keepGoingAfterEverythingIsDone() {
+        val store = RoomProgressStore(CardsDb.open(app))
+        val now = System.currentTimeMillis()
+        val done = realCards().mapIndexed { i, c ->
+            if (c is EggCard) CardProgress(c.id, seen = true)
+            else CardProgress(c.id, FsrsState("REVIEW", null, 20.0, 5.0, now + (i + 1) * 86_400_000L, now), answerKey = c.answerKey)
+        }
+        runBlocking { store.replaceAll(done, emptyList()) }
+        val vm = open()
+        assertEquals(null, vm.ui.card)
+        rule.onNodeWithText("继续刷").performClick()
+        rule.waitForIdle()
+        repeat(8) {
+            assertTrue(vm.ui.practice, "第 $it 张应该是加练")
+            when (vm.ui.card) {
+                is ConceptCard -> { rule.onNodeWithTag("card").performClick(); rule.onNodeWithTag("grade-again").assertDoesNotExist() }
+                else -> act(vm)
+            }
+            commit(vm)
+        }
+        runBlocking {
+            assertEquals(done.associateBy { it.cardId }, store.all())
+            assertEquals(emptyList(), store.logs())
+        }
     }
 
     @Test fun ratingSurvivesReopeningTheApp() {
