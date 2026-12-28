@@ -20,18 +20,25 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.umysy.cards.core.AbCard
+import io.github.umysy.cards.core.CardProgress
+import io.github.umysy.cards.core.CardSearch
 import io.github.umysy.cards.core.ChoiceCard
 import io.github.umysy.cards.core.ConceptCard
 import io.github.umysy.cards.core.EggCard
 import io.github.umysy.cards.core.Grade
 import io.github.umysy.cards.core.KCard
+import io.github.umysy.cards.core.LibraryScope
 import io.github.umysy.cards.core.Outcome
+import io.github.umysy.cards.core.Subject
+import io.github.umysy.cards.ui.CardDetailScreen
 import io.github.umysy.cards.ui.CardsTheme
 import io.github.umysy.cards.ui.DarkPalette
 import io.github.umysy.cards.ui.FeedActions
 import io.github.umysy.cards.ui.FeedScreen
 import io.github.umysy.cards.ui.FeedUi
 import io.github.umysy.cards.ui.LightPalette
+import io.github.umysy.cards.ui.LibraryScreen
+import io.github.umysy.cards.ui.LibraryUi
 import io.github.umysy.cards.ui.Palette
 import io.github.umysy.cards.ui.SettingsScreen
 import io.github.umysy.cards.ui.SettingsUi
@@ -181,6 +188,76 @@ class ScreenshotTest {
         captureScreenRoboImage("$OUT/62-设置页-已配同步.png")
     }
 
+    // ── 卡库 ──
+
+    private val libraryProgress = listOf(
+        CardProgress("psy.bias.confirmation", starred = true, seen = true),
+        CardProgress("ux.law.fitts", starred = true, flagged = true),
+        CardProgress("psy.thinking.functional-fixedness", starred = true),
+    ).associateBy { it.cardId }
+
+    private fun library(query: String = "", scope: LibraryScope = LibraryScope.ALL, subject: Subject? = null, progress: Map<String, CardProgress> = libraryProgress) =
+        LibraryUi(
+            CardSearch.filter(cards, progress, query, scope, subject), cards.size, progress.values.count { it.starred }, query, scope, subject,
+        ).let { ui ->
+            // 标出已学、收藏、标记都有时的样子
+            ui.copy(items = ui.items.mapIndexed { i, it -> if (i == 0) it.copy(studied = true, starred = scope == LibraryScope.STARRED || it.starred) else it })
+        }
+
+    private fun libraryShot(name: String, ui: LibraryUi, dark: Boolean = false) {
+        rule.setContent { Themed(dark) { LibraryScreen(ui, onBack = {}) } }
+        rule.onRoot().captureRoboImage("$OUT/$name.png")
+    }
+
+    private fun detailShot(name: String, card: KCard, dark: Boolean = false, starred: Boolean = false, flagged: Boolean = false) {
+        rule.setContent { Themed(dark) { CardDetailScreen(card, starred, flagged, onBack = {}) } }
+        rule.onNodeWithText("没作答", substring = true).assertDoesNotExist()
+        rule.onRoot().captureRoboImage("$OUT/$name.png")
+    }
+
+    private val conceptCard get() = card<ConceptCard>("psy.thinking.functional-fixedness")
+    private val choiceCard get() = card<ChoiceCard>("psy.bias.confirmation")
+
+    @Test fun i01_library() = libraryShot("71-卡库-全部", library())
+    @Test fun i02_libraryStarred() = libraryShot("72-卡库-收藏", library(scope = LibraryScope.STARRED))
+    @Test fun i03_libraryStarredEmpty() = libraryShot("73-卡库-还没有收藏", library(scope = LibraryScope.STARRED, progress = emptyMap()))
+    @Test fun i04_librarySearch() = libraryShot("74-卡库-搜索结果", library("偏误", subject = Subject.PSY))
+    @Test fun i05_libraryNoMatch() = libraryShot("75-卡库-没找到", library("量子纠缠"))
+    @Test fun i06_libraryDark() = libraryShot("76-深色-卡库", library(subject = Subject.LOGIC), dark = true)
+    @Test fun i07_libraryFont20() { RuntimeEnvironment.setFontScale(2.0f); libraryShot("77-字号2.0-卡库", library("效应")) }
+    @Test @Config(qualifiers = "w320dp-h568dp-xhdpi") fun i08_librarySmallFont20() { RuntimeEnvironment.setFontScale(2.0f); libraryShot("78-小屏字号2.0-卡库", library()) }
+    @Test fun i09_libraryNoMatchDark() = libraryShot("79-深色-卡库没找到", library("量子纠缠"), dark = true)
+
+    @Test fun j01_detailConcept() = detailShot("81-查阅-概念卡", conceptCard, starred = true)
+    @Test fun j02_detailChoice() = detailShot("82-查阅-选择题", choiceCard)
+    @Test fun j03_detailAb() = detailShot("83-查阅-UI二选一", card<AbCard>("ui.emphasis.von-restorff"), flagged = true)
+    @Test fun j04_detailEgg() = detailShot("84-查阅-彩蛋", card<EggCard>("egg.waiting.houston-airport"))
+    @Test fun j05_detailDark() = detailShot("85-深色-查阅-选择题", choiceCard, dark = true, starred = true, flagged = true)
+    @Test @Config(qualifiers = "w320dp-h568dp-xhdpi") fun j06_detailSmallFont20() {
+        RuntimeEnvironment.setFontScale(2.0f)
+        detailShot("86-小屏字号2.0-查阅", conceptCard, starred = true, flagged = true)
+    }
+    @Test @Config(qualifiers = "w320dp-h568dp-xhdpi") fun j07_feedSmallFont20() { RuntimeEnvironment.setFontScale(2.0f); shot("43-小屏字号2.0-刷卡页", conceptBack) }
+
+    /** 卡库、空状态和查阅页能点的东西都至少 48dp。 */
+    @Test fun g04_libraryTouchTargets() {
+        val screens = listOf<@Composable () -> Unit>(
+            { LibraryScreen(library("偏误"), onBack = {}) },
+            { LibraryScreen(library("量子纠缠"), onBack = {}) },
+            { CardDetailScreen(choiceCard, starred = true, flagged = false, onBack = {}) },
+        )
+        val current = mutableStateOf(0)
+        rule.setContent { Themed(false) { screens[current.value]() } }
+        val min = with(rule.density) { 47.5.dp.toPx() }
+        screens.indices.forEach { i ->
+            current.value = i
+            rule.waitForIdle()
+            val nodes = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
+            assertTrue(nodes.size >= 3, "第 $i 屏只找到 ${nodes.size} 个能点的东西")
+            nodes.forEach { n -> assertTrue(max(n.size.width.toFloat(), n.touchBoundsInRoot.width) >= min && max(n.size.height.toFloat(), n.touchBoundsInRoot.height) >= min, "第 $i 屏：${n.config} 只有 ${n.size}") }
+        }
+    }
+
     /** 长按落在选项按钮上也要弹菜单，而且松手时不能顺带选中这个选项。 */
     @Test fun g02_longPressOnOptionOpensMenu() {
         val picks = mutableListOf<String>()
@@ -254,7 +331,7 @@ class ScreenshotTest {
         rule.setContent { Themed(false) { SettingsScreen(settingsUi, onBack = {}, onExport = {}, onImport = {}) } }
         val min = with(rule.density) { 47.5.dp.toPx() }
         val nodes = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
-        assertEquals(6, nodes.size, "返回、上传、拉取、改配置、导出、导入")
+        assertEquals(8, nodes.size, "返回、收藏、上传、拉取、改配置、导出、导入、一张要修正的卡")
         // 滚到屏幕外的按钮触摸范围会被裁掉，所以量按钮自己的尺寸
         nodes.forEach { n -> assertTrue(max(n.size.width.toFloat(), n.touchBoundsInRoot.width) >= min && max(n.size.height.toFloat(), n.touchBoundsInRoot.height) >= min, "${n.config} 只有 ${n.size}") }
     }
@@ -296,8 +373,8 @@ class ContrastTest {
             val r = ratio(c, bg.second)
             assertTrue(r >= 4.5, "$name：$t 在 ${bg.first} 上的对比度只有 ${"%.2f".format(r)}")
         }
-        // 选项、评分按钮和小标签：强调色的字压在同色浅底上
-        for (c in listOf(p.good, p.bad, p.meh)) {
+        // 选项、评分按钮、小标签和学科筛选：强调色的字压在同色浅底上
+        for (c in listOf(p.good, p.bad, p.meh, p.ink) + p.subjects.values) {
             val r = ratio(c, p.wash(c))
             assertTrue(r >= 4.5, "$name：$c 在自己的浅底上对比度只有 ${"%.2f".format(r)}")
         }

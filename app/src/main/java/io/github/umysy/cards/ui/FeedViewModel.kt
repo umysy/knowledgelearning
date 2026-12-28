@@ -3,6 +3,7 @@ package io.github.umysy.cards.ui
 import android.app.Application
 import android.net.Uri
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
@@ -95,6 +96,8 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
     private val gitHubSync = GitHubSync()
 
     var ui by mutableStateOf(FeedUi()); private set
+    /** 进度或收藏/标记变化时自增，让卡库和设置页感知最新 progress。 */
+    var progressVersion by mutableIntStateOf(0); private set
     var syncConfig by mutableStateOf(syncPrefs.load()); private set
     var lastSyncAt by mutableStateOf(syncPrefs.lastSyncAt()); private set
     var syncing by mutableStateOf(false); private set
@@ -168,17 +171,31 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
 
     override fun toggleStar() {
         val id = ui.card?.id ?: return
-        viewModelScope.launch {
-            session.toggleStar(id); dirty = true; refreshFlags()
-            toast(if (ui.starred) "已收藏" else "已取消收藏")
-        }
+        toggleStarById(id, showToast = true)
     }
 
     override fun toggleFlag() {
         val id = ui.card?.id ?: return
+        toggleFlagById(id, showToast = true)
+    }
+
+    fun toggleStarById(cardId: String, showToast: Boolean = false) {
         viewModelScope.launch {
-            session.toggleFlag(id); dirty = true; refreshFlags()
-            toast(if (ui.flagged) "已标记，下次出卡时会修正" else "已取消标记")
+            session.toggleStar(cardId)
+            dirty = true
+            progressVersion++
+            refreshFlags()
+            if (showToast) toast(if (session.progress[cardId]?.starred == true) "已收藏" else "已取消收藏")
+        }
+    }
+
+    fun toggleFlagById(cardId: String, showToast: Boolean = false) {
+        viewModelScope.launch {
+            session.toggleFlag(cardId)
+            dirty = true
+            progressVersion++
+            refreshFlags()
+            if (showToast) toast(if (session.progress[cardId]?.flagged == true) "已标记，下次出卡时会修正" else "已取消标记")
         }
     }
 
@@ -287,6 +304,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app), FeedActions {
 
     private fun show() {
         currentState = null
+        progressVersion++
         val c = session.current
         val p = c?.let { session.progress[it.id] }
         ui = FeedUi(

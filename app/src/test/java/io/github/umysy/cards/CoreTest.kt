@@ -4,6 +4,7 @@ import io.github.umysy.cards.core.AbCard
 import io.github.umysy.cards.core.AbSide
 import io.github.umysy.cards.core.CardLibrary
 import io.github.umysy.cards.core.CardProgress
+import io.github.umysy.cards.core.CardSearch
 import io.github.umysy.cards.core.ChoiceCard
 import io.github.umysy.cards.core.ConceptCard
 import io.github.umysy.cards.core.EggCard
@@ -14,6 +15,7 @@ import io.github.umysy.cards.core.Grade
 import io.github.umysy.cards.core.InMemoryProgressStore
 import io.github.umysy.cards.core.KCard
 import io.github.umysy.cards.core.Leeches
+import io.github.umysy.cards.core.LibraryScope
 import io.github.umysy.cards.core.Outcome
 import io.github.umysy.cards.core.Retention
 import io.github.umysy.cards.core.ReviewRecord
@@ -342,5 +344,47 @@ class LeechTest {
         val s = Session(listOf(concept("psy.x")), store, Fsrs(fuzz = false), { now }, Random(1))
         s.start()
         assertEquals(emptyMap(), s.leeches(), "改过答案的卡，之前忘的次数不再算")
+    }
+}
+
+class CardSearchTest {
+    private val cards = realCards()
+
+    @Test fun listsAllCardsSortedBySubjectThenPath() {
+        val items = CardSearch.filter(cards, emptyMap(), "")
+        assertEquals(cards.size, items.size)
+        val subjects = items.map { it.card.subject.ordinal }
+        assertEquals(subjects.sorted(), subjects)
+    }
+
+    @Test fun filtersStarredAndSubjectTogether() {
+        val psyId = cards.first { it.subject == Subject.PSY }.id
+        val uxId = cards.first { it.subject == Subject.UX }.id
+        val progress = mapOf(
+            psyId to CardProgress(psyId, starred = true),
+            uxId to CardProgress(uxId, starred = true),
+        )
+        val allStarred = CardSearch.filter(cards, progress, "", scope = LibraryScope.STARRED)
+        assertEquals(setOf(psyId, uxId), allStarred.map { it.card.id }.toSet())
+
+        val uxStarred = CardSearch.filter(cards, progress, "", scope = LibraryScope.STARRED, subject = Subject.UX)
+        assertEquals(listOf(uxId), uxStarred.map { it.card.id })
+    }
+
+    @Test fun searchesCaseInsensitiveMultiTokenAndRanksTitleFirst() {
+        val results = CardSearch.filter(cards, emptyMap(), "functional fixedness")
+        assertTrue(results.isNotEmpty())
+        assertEquals("psy.thinking.functional-fixedness", results.first().card.id)
+    }
+
+    @Test fun searchesInsideExplainAndApply() {
+        val results = CardSearch.filter(cards, emptyMap(), "CLAUDE.md")
+        assertTrue(results.isNotEmpty(), "应能搜到正文/怎么用里提到 CLAUDE.md 的卡")
+        assertTrue(results.all { it.card.subject == Subject.AI })
+    }
+
+    @Test fun extractsCleanHeadlineForChoiceCards() {
+        val miller = cards.first { it.id == "ux.law.miller-chunking" }
+        assertTrue(CardSearch.headlineOf(miller).contains("米勒定律"))
     }
 }

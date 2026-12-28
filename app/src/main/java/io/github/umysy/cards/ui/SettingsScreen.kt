@@ -3,6 +3,7 @@ package io.github.umysy.cards.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -47,6 +49,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -118,6 +121,8 @@ fun SettingsScreen(
     onSaveSyncConfig: (GitHubSyncConfig) -> Unit = {},
     onSyncUpload: () -> Unit = {},
     onSyncDownload: () -> Unit = {},
+    onOpenStarred: () -> Unit = {},
+    onOpenCard: (String) -> Unit = {},
 ) {
     val pal = LocalPalette.current
     var confirmImport by remember { mutableStateOf(false) }
@@ -136,7 +141,7 @@ fun SettingsScreen(
             Group("学习进度") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Stat("复习过", ui.reviewed, Modifier.weight(1f))
-                    Stat("收藏", ui.starred, Modifier.weight(1f))
+                    Stat("收藏 ›", ui.starred, Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable(onClickLabel = "查看收藏", role = Role.Button, onClick = onOpenStarred).heightIn(min = 48.dp))
                     Stat("要修正", ui.flagged.size + ui.leeches.size, Modifier.weight(1f))
                 }
                 Rule()
@@ -182,9 +187,20 @@ fun SettingsScreen(
                     Body("还没有。刷卡时长按卡片，选「🚩 这张有问题」；隔天复习忘了 ${Leeches.THRESHOLD} 次的卡也会自动列在这里。")
                 }
                 fixes.forEachIndexed { i, (id, preview) ->
-                    if (i > 0) Rule(10.dp)
-                    Text(preview, color = pal.ink, fontSize = 15.sp, lineHeight = 23.sp)
-                    Text(id, color = pal.soft, fontSize = 12.sp)
+                    if (i > 0) Rule(4.dp)
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                            .clickable(onClickLabel = "查看这张卡", role = Role.Button) { onOpenCard(id) }
+                            .heightIn(min = 48.dp).padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(preview, color = pal.ink, fontSize = 15.sp, lineHeight = 23.sp)
+                            Text(id, color = pal.soft, fontSize = 12.sp)
+                        }
+                        // 只给眼睛看，读屏已经会念「按钮」
+                        Text("›", color = pal.soft, fontSize = 18.sp, modifier = Modifier.padding(start = 12.dp).clearAndSetSemantics {})
+                    }
                 }
             }
 

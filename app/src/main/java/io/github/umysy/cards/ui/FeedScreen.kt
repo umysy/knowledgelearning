@@ -25,6 +25,7 @@ import kotlin.math.abs
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -102,6 +103,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.key
@@ -131,12 +133,12 @@ internal const val EGG_FRONT_HINT = "猜猜为什么，轻点翻面"
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-fun FeedScreen(ui: FeedUi, actions: FeedActions, onOpenSettings: () -> Unit) {
+fun FeedScreen(ui: FeedUi, actions: FeedActions, onOpenSettings: () -> Unit, onOpenLibrary: () -> Unit = {}) {
     val pal = LocalPalette.current
     // 翻走的方向：-1 往左（下一张），1 往右（上一张）；新卡从反方向进来。点按钮翻页也走这里，和手滑的方向一致
     val leaving = remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().background(pal.paper).safeDrawingPadding().semantics { testTagsAsResourceId = true }) {
-        TopBar(ui, onBack = { leaving.intValue = 1; actions.back() }, onOpenSettings)
+        TopBar(ui, onBack = { leaving.intValue = 1; actions.back() }, onOpenLibrary, onOpenSettings)
         if (ui.peek != null) PeekBar(ui, onExit = { leaving.intValue = -1; actions.exitPeek() })
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
@@ -151,7 +153,7 @@ fun FeedScreen(ui: FeedUi, actions: FeedActions, onOpenSettings: () -> Unit) {
 }
 
 @Composable
-private fun TopBar(ui: FeedUi, onBack: () -> Unit, onOpenSettings: () -> Unit) {
+private fun TopBar(ui: FeedUi, onBack: () -> Unit, onOpenLibrary: () -> Unit, onOpenSettings: () -> Unit) {
     val pal = LocalPalette.current
     Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 6.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -160,6 +162,9 @@ private fun TopBar(ui: FeedUi, onBack: () -> Unit, onOpenSettings: () -> Unit) {
         )
         TextButton(onClick = onBack, enabled = ui.canGoBack) {
             Text("↑ 上一张", fontSize = 14.sp, color = if (ui.canGoBack) pal.soft else pal.soft.copy(alpha = 0.35f))
+        }
+        IconButton(onClick = onOpenLibrary) {
+            Icon(Icons.Filled.Search, contentDescription = "卡库与搜索", tint = pal.soft, modifier = Modifier.size(22.dp))
         }
         IconButton(onClick = onOpenSettings) {
             Icon(Icons.Filled.Settings, contentDescription = "设置", tint = pal.soft, modifier = Modifier.size(22.dp))
@@ -331,8 +336,14 @@ private suspend fun leave(dir: Int, offset: Animatable<Float, AnimationVector1D>
     if (abs(offset.value) >= width) offset.animateTo(0f, tween(200))
 }
 
-private val CardShape = RoundedCornerShape(16.dp)
-private val ControlShape = RoundedCornerShape(12.dp)
+internal val CardShape = RoundedCornerShape(16.dp)
+internal val ControlShape = RoundedCornerShape(12.dp)
+
+/** 卡片的纸面：四周留白、影子、底色和细边。卡片流和卡库详情共用。 */
+internal fun Modifier.cardPaper(pal: Palette): Modifier = fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)
+    .shadow(if (pal.shadow == Color.Transparent) 0.dp else 5.dp, CardShape, ambientColor = pal.shadow, spotColor = pal.shadow)
+    .background(pal.card, CardShape)
+    .border(1.dp, pal.line, CardShape)
 
 @Composable
 private fun CardView(ui: FeedUi, actions: FeedActions, modifier: Modifier) {
@@ -349,10 +360,7 @@ private fun CardView(ui: FeedUi, actions: FeedActions, modifier: Modifier) {
     val reveal = remember(card.id, ui.peek) { Animatable(if (revealed) 1f else 0f) }
     LaunchedEffect(reveal, revealed) { if (revealed) reveal.animateTo(1f, tween(280, easing = LinearOutSlowInEasing)) }
     Box(
-        modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)
-            .shadow(if (pal.shadow == Color.Transparent) 0.dp else 5.dp, CardShape, ambientColor = pal.shadow, spotColor = pal.shadow)
-            .background(pal.card, CardShape)
-            .border(1.dp, pal.line, CardShape)
+        modifier.cardPaper(pal)
             .testTag("card")
             .semantics {
                 customActions = listOf(
@@ -369,57 +377,20 @@ private fun CardView(ui: FeedUi, actions: FeedActions, modifier: Modifier) {
                 onClick = { if (canFlip) actions.flip() },
             ),
     ) {
-        // 彩蛋卡多一圈细内框，像藏书票；文字只在框里滚动
-        val frame = if (egg) 8.dp else 1.dp
-        if (egg) Box(Modifier.matchParentSize().padding(7.dp).border(1.dp, pal.subjects.getValue(card.subject).copy(alpha = 0.4f), RoundedCornerShape(10.dp)))
         // 每张卡从头看起，不沿用上一张滚到的位置
         val scroll = remember(card.id, ui.peek) { ScrollState(0) }
-        val padTop = 20.dp
         var answerTop by remember(card.id) { mutableFloatStateOf(0f) }
-        Column(
-            Modifier.fillMaxSize().padding(frame).verticalScroll(scroll)
-                .padding(horizontal = if (egg) 16.dp else 22.dp).padding(top = padTop, bottom = 24.dp),
-        ) {
-            Kicker(ui, card)
-            Badges(card)
-            when (card) {
-                is ConceptCard -> if (!revealed) Front("先在心里想一想，轻点翻面") { Question(card.front) } else SmallQuestion(card.front)
-                is ChoiceCard -> ChoiceFace(card, ui.picked, revealed, actions)
-                is AbCard -> AbFace(card, ui.picked, revealed, actions)
-                is EggCard -> if (!revealed) Front(EGG_FRONT_HINT) { EggTitle(card.title) } else EggTitle(card.title)
-            }
-            if (revealed) {
-                Column(
-                    Modifier.fillMaxWidth().onPlaced { answerTop = it.positionInParent().y }
-                        .graphicsLayer { alpha = reveal.value; translationY = (1f - reveal.value) * 18.dp.toPx() },
-                ) {
-                    when (card) {
-                        is ConceptCard -> ConceptAnswer(card)
-                        is ChoiceCard -> ChoiceAnswer(card, ui.picked?.toInt())
-                        is AbCard -> AbAnswer(card, ui.picked)
-                        is EggCard -> EggAnswer(card)
-                    }
-                    card.apply?.let { ApplyBox(it, pal.subjects.getValue(card.subject)) }
-                    card.caveat?.let { Text(it, color = pal.soft, fontSize = 14.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 16.dp)) }
-                    Text("出处：${card.source.title}", color = pal.soft, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 18.dp))
-                }
-            }
-        }
+        CardContent(
+            card, revealed, scroll, picked = ui.picked, starred = ui.starred, flagged = ui.flagged,
+            revealProgress = { reveal.value }, onAnswerPlaced = { answerTop = it }, onPick = actions::pick,
+        )
         // 答完题滚到讲解：一屏放得下就露出「怎么用」，放不下就停在对错那一行，不滚过头
         LaunchedEffect(scroll, ui.picked) {
             if (ui.picked != null && ui.peek == null) {
                 withFrameNanos {} // 等讲解排好版，才知道能滚多远
-                val top = answerTop + with(density) { (padTop - 8.dp).toPx() }
+                val top = answerTop + with(density) { (CARD_PAD_TOP - 8.dp).toPx() }
                 scroll.animateScrollTo(top.roundToInt().coerceIn(0, scroll.maxValue), tween(360))
             }
-        }
-        // 下面还有内容时，底边渐隐
-        if (scroll.canScrollForward) {
-            Box(
-                Modifier.align(Alignment.BottomCenter).padding(frame).fillMaxWidth().height(36.dp)
-                    .clip(RoundedCornerShape(bottomStart = 15.dp, bottomEnd = 15.dp))
-                    .background(Brush.verticalGradient(listOf(pal.card.copy(alpha = 0f), pal.card))),
-            )
         }
         Box(Modifier.offset { menuAt?.let { IntOffset(it.x.roundToInt(), it.y.roundToInt()) } ?: IntOffset.Zero }) {
             DropdownMenu(
@@ -433,9 +404,84 @@ private fun CardView(ui: FeedUi, actions: FeedActions, modifier: Modifier) {
     }
 }
 
+private val CARD_PAD_TOP = 20.dp
+
+/**
+ * 纸面上的全部内容：眉标、题目、答案、「怎么用」、出处，放在 [cardPaper] 的 Box 里。
+ * 卡片流和卡库详情都画这一份，改版式只改这里。
+ *
+ * [referenceMode] 是卡库的查阅模式：亮出正确答案和讲解，但没人在答题，所以不说「答对了 / 没作答」。
+ */
+@Composable
+internal fun BoxScope.CardContent(
+    card: KCard,
+    revealed: Boolean,
+    scroll: ScrollState,
+    picked: String? = null,
+    starred: Boolean = false,
+    flagged: Boolean = false,
+    referenceMode: Boolean = false,
+    revealProgress: () -> Float = { 1f },
+    onAnswerPlaced: (Float) -> Unit = {},
+    onPick: (String) -> Unit = {},
+) {
+    val pal = LocalPalette.current
+    val egg = card is EggCard
+    // 彩蛋卡多一圈细内框，像藏书票；文字只在框里滚动
+    val frame = if (egg) 8.dp else 1.dp
+    if (egg) Box(Modifier.matchParentSize().padding(7.dp).border(1.dp, pal.subjects.getValue(card.subject).copy(alpha = 0.4f), RoundedCornerShape(10.dp)))
+    Column(
+        Modifier.fillMaxSize().padding(frame).verticalScroll(scroll)
+            .padding(horizontal = if (egg) 16.dp else 22.dp).padding(top = CARD_PAD_TOP, bottom = 24.dp),
+    ) {
+        Kicker(card, starred, flagged)
+        Badges(card)
+        when (card) {
+            is ConceptCard -> if (!revealed) Front("先在心里想一想，轻点翻面") { Question(card.front) } else SmallQuestion(card.front)
+            is ChoiceCard -> ChoiceFace(card, picked, revealed, onPick)
+            is AbCard -> AbFace(card, picked, revealed, onPick)
+            is EggCard -> if (!revealed) Front(EGG_FRONT_HINT) { EggTitle(card.title) } else EggTitle(card.title)
+        }
+        if (revealed) {
+            Column(
+                Modifier.fillMaxWidth().onPlaced { onAnswerPlaced(it.positionInParent().y) }
+                    .graphicsLayer { alpha = revealProgress(); translationY = (1f - revealProgress()) * 18.dp.toPx() },
+            ) {
+                if (card is ChoiceCard || card is AbCard) {
+                    if (referenceMode) Spacer(Modifier.height(16.dp)) else Verdict(card.isRight(picked))
+                }
+                when (card) {
+                    is ConceptCard -> ConceptAnswer(card)
+                    is ChoiceCard -> ChoiceAnswer(card, picked?.toInt())
+                    is AbCard -> AbAnswer(card)
+                    is EggCard -> EggAnswer(card)
+                }
+                card.apply?.let { ApplyBox(it, pal.subjects.getValue(card.subject)) }
+                card.caveat?.let { Text(it, color = pal.soft, fontSize = 14.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 16.dp)) }
+                Text("出处：${card.source.title}", color = pal.soft, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 18.dp))
+            }
+        }
+    }
+    // 下面还有内容时，底边渐隐
+    if (scroll.canScrollForward) {
+        Box(
+            Modifier.align(Alignment.BottomCenter).padding(frame).fillMaxWidth().height(36.dp)
+                .clip(RoundedCornerShape(bottomStart = 15.dp, bottomEnd = 15.dp))
+                .background(Brush.verticalGradient(listOf(pal.card.copy(alpha = 0f), pal.card))),
+        )
+    }
+}
+
+/** 选得对不对；没作答是 null。 */
+private fun KCard.isRight(picked: String?): Boolean? = when (this) {
+    is ChoiceCard -> picked?.let { it.toInt() == answer }
+    is AbCard -> picked?.let { it == answer.key }
+    else -> null
+}
+
 /** 眉标：学科和主题，下面一条细线，线头是学科色。 */
 @Composable
-private fun Kicker(ui: FeedUi, card: KCard) {
+private fun Kicker(card: KCard, starred: Boolean, flagged: Boolean) {
     val pal = LocalPalette.current
     val accent = pal.subjects.getValue(card.subject)
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -446,8 +492,8 @@ private fun Kicker(ui: FeedUi, card: KCard) {
             },
             color = pal.soft, fontSize = 13.sp, lineHeight = 20.sp, letterSpacing = 0.5.sp, modifier = Modifier.weight(1f),
         )
-        if (ui.starred) Text("⭐", fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp).semantics { contentDescription = "已收藏" })
-        if (ui.flagged) Text("🚩", fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp).semantics { contentDescription = "已标记有问题" })
+        if (starred) Text("⭐", fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp).semantics { contentDescription = "已收藏" })
+        if (flagged) Text("🚩", fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp).semantics { contentDescription = "已标记有问题" })
     }
     Box(Modifier.padding(top = 10.dp, bottom = 20.dp).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(pal.line))
@@ -535,7 +581,7 @@ private fun ApplyBox(text: String, accent: Color) {
 }
 
 @Composable
-private fun ChoiceFace(c: ChoiceCard, picked: String?, reveal: Boolean, actions: FeedActions) {
+private fun ChoiceFace(c: ChoiceCard, picked: String?, reveal: Boolean, onPick: (String) -> Unit) {
     val pal = LocalPalette.current
     val haptic = LocalHapticFeedback.current
     Question(c.front)
@@ -546,7 +592,7 @@ private fun ChoiceFace(c: ChoiceCard, picked: String?, reveal: Boolean, actions:
         val mark = Mark.of(reveal, right = i == c.answer, picked = i == p)
         val color = mark.color(pal)
         OutlinedButton(
-            onClick = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); actions.pick(i.toString()) },
+            onClick = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onPick(i.toString()) },
             enabled = !reveal,
             shape = ControlShape,
             colors = mark.buttonColors(pal),
@@ -612,7 +658,6 @@ private fun Verdict(correct: Boolean?) {
 @Composable
 private fun ChoiceAnswer(c: ChoiceCard, picked: Int?) {
     val pal = LocalPalette.current
-    Verdict(picked?.let { it == c.answer })
     if (picked != null && picked != c.answer) c.distractorWhy[picked]?.let {
         Text("你选的「${c.options[picked]}」：$it", color = pal.bad, fontSize = 15.sp, lineHeight = 25.sp, modifier = Modifier.padding(bottom = 8.dp))
     }
@@ -620,7 +665,7 @@ private fun ChoiceAnswer(c: ChoiceCard, picked: Int?) {
 }
 
 @Composable
-private fun AbFace(c: AbCard, picked: String?, reveal: Boolean, actions: FeedActions) {
+private fun AbFace(c: AbCard, picked: String?, reveal: Boolean, onPick: (String) -> Unit) {
     val pal = LocalPalette.current
     val haptic = LocalHapticFeedback.current
     Question(c.front)
@@ -629,7 +674,7 @@ private fun AbFace(c: AbCard, picked: String?, reveal: Boolean, actions: FeedAct
         AbSide.entries.forEach { side ->
             val mark = Mark.of(reveal, right = side == c.answer, picked = picked == side.key)
             OutlinedButton(
-                onClick = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); actions.pick(side.key) },
+                onClick = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onPick(side.key) },
                 enabled = !reveal,
                 shape = ControlShape,
                 colors = mark.buttonColors(pal),
@@ -649,9 +694,8 @@ private fun AbFace(c: AbCard, picked: String?, reveal: Boolean, actions: FeedAct
 }
 
 @Composable
-private fun AbAnswer(c: AbCard, picked: String?) {
+private fun AbAnswer(c: AbCard) {
     val pal = LocalPalette.current
-    Verdict(picked?.let { it == c.answer.key })
     Text(c.term, color = pal.subjects.getValue(c.subject), fontFamily = Serif, fontSize = 15.sp, letterSpacing = 0.3.sp, modifier = Modifier.padding(bottom = 6.dp))
     Text(c.explain, color = pal.ink, fontSize = 16.sp, lineHeight = 27.sp)
 }
