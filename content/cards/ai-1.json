@@ -110,18 +110,162 @@
     "id": "ai.agent.mcp",
     "subject": "ai",
     "path": "AI 怎么干活",
-    "goal": "知道 MCP 是把 AI 接到外部工具和数据的标准。",
-    "type": "concept",
-    "front": "你想让 AI 直接查笔记软件里的内容。它说：「先接个对应的服务器，我就能查了。」\n\n这种连接 AI 和外部系统的通用标准叫什么？",
-    "back": {
-      "title": "MCP（模型上下文协议）",
-      "term": "Model Context Protocol",
-      "body": "把 AI 应用接到外部系统的开源标准，接上就能用那边的工具和数据。",
-      "example": "接上笔记软件的 MCP 服务器，AI 就能查你的会议记录。"
-    },
+    "goal": "知道 MCP 服务器是给 AI 报工具、替它执行的程序。",
+    "type": "choice",
+    "front": "你给 AI 装了个「文件 MCP 服务器」。它就在你电脑上跑，只读一个文件夹，没租云主机，也没调哪个网站的 API。\n\n它为什么也叫服务器？",
+    "options": [
+      "它把 AI 模型装到了本机",
+      "它等 AI 来请求再办事",
+      "它替 AI 保存聊天记录",
+      "它把文件传到了云主机"
+    ],
+    "answer": 1,
+    "distractorWhy": [
+      "模型还在原来的地方，它只提供工具，不负责思考。",
+      null,
+      "聊天记录归你用的 AI 应用管，它只管那个文件夹。",
+      "它只在本机读。叫不叫服务器看分工，不看放在哪。"
+    ],
+    "explain": "MCP（Model Context Protocol）服务器先报出自己有哪些工具，AI 挑一个，它去执行，再交回结果。",
+    "apply": "装之前问 AI：这个服务器跑在哪、能读什么、能改什么。",
+    "source": {
+      "title": "Model Context Protocol: Architecture",
+      "url": "https://modelcontextprotocol.io/docs/learn/architecture"
+    }
+  },
+  {
+    "id": "ai.agent.mcp-vs-api",
+    "subject": "ai",
+    "path": "AI 怎么干活",
+    "goal": "分清同一次操作里，MCP 管客户端和服务器通信，API 管服务器向外部系统查件。",
+    "type": "choice",
+    "front": "助手用 MCP 查快递。工具清单能刷新，查件时服务器却收到快递公司提示「运单号字段已改名」。\n\n哪段请求的格式过期了？",
+    "options": [
+      "助手向模型提交问题",
+      "客户端向服务器要清单",
+      "服务器向快递公司查件",
+      "助手把结果发回模型"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "模型收到的是提问，报错来自快递公司。",
+      "工具清单已经刷新成功，查件才报错。",
+      null,
+      "交回结果发生在查件之后。"
+    ],
+    "explain": "快递接口（API）规定查件怎么填；模型上下文协议（MCP）规定客户端怎么向服务器要清单、调工具。",
+    "apply": "MCP 报错先分两段查：连不上服务器查 MCP 配置，查出业务错查背后接口。",
+    "source": {
+      "title": "Model Context Protocol: Architecture",
+      "url": "https://modelcontextprotocol.io/docs/learn/architecture"
+    }
+  },
+  {
+    "id": "ai.agent.mcp-why",
+    "subject": "ai",
+    "path": "AI 怎么干活",
+    "goal": "知道 AI 能直接调 API，MCP 省的是给每个 AI 重新写接法。",
+    "type": "choice",
+    "front": "笔记软件有 API，Claude Code 写段脚本就能查。你还想在另外两个 AI 工具里查。\n\n改用现成的 MCP 服务器，主要省掉什么？",
+    "options": [
+      "笔记软件自己的 API",
+      "给 AI 开通看笔记的权限",
+      "判断该不该查笔记",
+      "给每个 AI 各写接法"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "MCP 不取代 API，这个服务器背后可能还在调它。",
+      "权限照样要你给，不然它读不到你的笔记。",
+      "该不该查仍由 AI 判断，服务器只管执行。",
+      null
+    ],
+    "explain": "MCP（Model Context Protocol）统一了接法：同一个服务器，支持 MCP 的 AI 应用都能连，工具清单由服务器报。",
+    "apply": "只查一次，让 AI 直接调 API；几个 AI 都常用，再接 MCP。",
     "source": {
       "title": "Model Context Protocol: Introduction",
       "url": "https://modelcontextprotocol.io/docs/getting-started/intro"
+    }
+  },
+  {
+    "id": "ai.agent.mcp-vs-skill",
+    "subject": "ai",
+    "path": "AI 怎么干活",
+    "goal": "分清 AI 够不着外部系统时接 MCP，做得不合要求时改 Skill。",
+    "type": "choice",
+    "front": "你写好了周报 Skill：先读本周会议记录，再分三段写。AI 照着做，第一步就停了：「我没有能打开笔记软件的工具。」\n\n该补什么？",
+    "options": [
+      "接笔记软件的 MCP",
+      "把 Skill 步骤写得更细",
+      "把流程搬进 CLAUDE.md",
+      "换一个更强的模型"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "第一步要做什么它已经懂了，缺的是工具。",
+      "换个地方放流程，它照样打不开笔记。",
+      "模型再强，没有工具也读不到你的笔记。"
+    ],
+    "explain": "技能（Skill）是 SOP，写清怎么做；MCP 接上外部系统，让 AI 有工具可用。写周报两样都要。",
+    "apply": "AI 说「我够不着」，接 MCP；做了但不合要求，改 Skill。",
+    "source": {
+      "title": "Claude Code Docs: Extend Claude Code",
+      "url": "https://code.claude.com/docs/en/features-overview"
+    }
+  },
+  {
+    "id": "ai.agent.harness",
+    "subject": "ai",
+    "path": "AI 怎么干活",
+    "goal": "知道模型只输出文字，动手靠外面的 harness。",
+    "type": "choice",
+    "front": "你用 API 让 Claude 改登录页颜色，它只回一段代码。在 Claude Code 里说同一句，文件就改好了。模型没换。\n\n多了什么？",
+    "options": [
+      "一份改页面的 Skill",
+      "一个 MCP 服务器",
+      "模型外面的一层程序",
+      "更长的上下文窗口"
+    ],
+    "answer": 2,
+    "distractorWhy": [
+      "Skill 只写做法，改文件还得有工具。",
+      "改本机文件是 Claude Code 自带的工具，不用另接。",
+      null,
+      "窗口更长只是能多读些内容，改不了文件。"
+    ],
+    "explain": "这层程序叫 harness（Agentic Harness）：模型说要改哪，它动手改，把结果交回模型，再走下一步。",
+    "apply": "同一个模型换个工具就变笨，先查 harness 给了它哪些工具和权限。",
+    "source": {
+      "title": "Claude Code Docs: Glossary",
+      "url": "https://code.claude.com/docs/en/glossary"
+    }
+  },
+  {
+    "id": "ai.agent.agent-vs-harness",
+    "subject": "ai",
+    "path": "AI 怎么干活",
+    "goal": "分清 harness 是程序，agent 是模型在里面干着的一份活。",
+    "type": "choice",
+    "front": "你在 Claude Code 里开了三个对话：一个修登录，一个写测试，一个查日志，都在干活。\n\nharness 有几种，agent 有几个？",
+    "options": [
+      "三种，一个",
+      "一种，一个",
+      "三种，三个",
+      "一种，三个"
+    ],
+    "answer": 3,
+    "distractorWhy": [
+      "反了：程序只有 Claude Code，活有三份。",
+      "三个对话目标不同，各干各的，要分开数。",
+      "三个对话用的都是 Claude Code，没换程序。",
+      null
+    ],
+    "explain": "harness 是程序。模型在里面为一个目标一步步干活，合起来才是智能体（Agent）。三份活，三个 agent。",
+    "apply": "缺工具、缺权限，去调 harness；方向跑偏，跟那个 agent 重讲目标。",
+    "source": {
+      "title": "Claude Code Docs: Glossary",
+      "url": "https://code.claude.com/docs/en/glossary"
     }
   },
   {
@@ -299,18 +443,46 @@
     "id": "ai.app.api",
     "subject": "ai",
     "path": "代码怎么变成应用",
-    "goal": "知道 API 是程序之间打交道的接口。",
+    "goal": "知道 API 是程序公开给别的程序用的请求约定。",
     "type": "concept",
-    "front": "你的天气应用自己不测天气，而是按约定格式向气象服务要数据，对方再照约定发回来。\n\n程序之间这种接口叫什么？",
+    "front": "你的 App 能查天气、能收款、能让 AI 写总结。这些都不是它自己做的：它发一条请求，对方的程序发回结果。\n\n对方留给程序用的接口叫什么？",
     "back": {
       "title": "API（应用程序接口）",
       "term": "Application Programming Interface",
-      "body": "程序之间打交道的接口，双方按约定来。人用的是界面，程序用的是它。",
-      "example": "AI 说「调用天气 API」，就是让你的应用向气象服务要数据。"
+      "body": "一个程序公开的请求约定：能要什么、怎么要、会发回什么。",
+      "example": "App 发出「北京，明天」，气象服务发回「晴，3 度」。"
     },
+    "apply": "听到「接个 API」，问清三件事：接谁的、要不要密钥、怎么收费。",
     "source": {
       "title": "Wikipedia: API",
       "url": "https://en.wikipedia.org/wiki/API"
+    }
+  },
+  {
+    "id": "ai.app.model-api",
+    "subject": "ai",
+    "path": "代码怎么变成应用",
+    "goal": "知道自己的 App 要用 AI，得调用模型的 API。",
+    "type": "choice",
+    "front": "你做了个记账 App，想加个「AI 分析账单」按钮，让每个用户都能点。\n\nApp 要怎么用上 Claude？",
+    "options": [
+      "调用 Claude API",
+      "登录你的 Claude 会员",
+      "放一份分析账单 Skill",
+      "接账单的 MCP 服务器"
+    ],
+    "answer": 0,
+    "distractorWhy": [
+      null,
+      "会员是给你本人用的，API 要另外开通、单独计费。",
+      "Skill 写给 AI 看，可 App 里还没有 AI。",
+      "它给 AI 提供工具，自己不是 AI，不会分析账单。"
+    ],
+    "explain": "AI 模型也有接口（API）：App 把账单和要求发过去，模型把分析发回来。",
+    "apply": "加 AI 功能前，先让 AI 估算：用户点一次花多少钱，由谁付。",
+    "source": {
+      "title": "Claude Docs: API overview",
+      "url": "https://platform.claude.com/docs/en/api/overview"
     }
   },
   {
