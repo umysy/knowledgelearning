@@ -46,6 +46,19 @@ fun concept(id: String, subject: Subject = Subject.PSY) =
 fun egg(id: String) = EggCard(id, Subject.EGG, "彩蛋", Source("s", "u"), null, false, null, "标题", "正文", "启示")
 
 class CardLibraryTest {
+    @Test fun recallKeepsPracticalUseAndDoesNotLeakNames() {
+        val cards = realCards()
+        assertTrue(cards.any { it.recall == null })
+        assertEquals("阿希从众实验", cards.single { it.id == "psy.group.asch-conformity" }.recall?.name)
+        cards.forEach { card ->
+            card.recall?.let {
+                assertFalse(card.apply.isNullOrBlank())
+                assertFalse(it.name in it.answer)
+                assertTrue(it.question.isNotBlank() && it.hook.isNotBlank())
+            }
+        }
+    }
+
     @Test fun parsesAllRealCards() {
         val cards = realCards()
         // 卡片总数随出卡增长：和 JSON 文件里的卡数一致，说明一张都没漏解析

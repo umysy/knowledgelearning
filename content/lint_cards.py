@@ -141,6 +141,14 @@ def schema(card):
         e.append("contested 只能是 true/false")
     if t != "egg" and not is_str(card.get("front")):
         e.append("缺 front")
+    if "recall" in card:
+        r = card["recall"]
+        if t == "egg" or not is_str(card.get("apply")):
+            e.append("双向自测只用于有实际用法 apply 的学习卡")
+        if not isinstance(r, dict) or not all(is_str(r.get(k)) for k in ("name", "hook", "question", "answer")):
+            e.append("recall 要写术语 name、助记 hook、应用题 question 和原理与做法 answer")
+        elif r["name"] in r["answer"]:
+            e.append("recall.answer 用来反向猜名，不能泄露术语")
     if sub in APPLY_SUBJECTS and not is_str(card.get("apply")):
         e.append("UX、UI、心理学、逻辑学卡要有 apply：学了怎么用")
     if t == "concept":

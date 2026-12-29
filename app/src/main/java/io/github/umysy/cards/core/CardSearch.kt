@@ -109,6 +109,7 @@ object CardSearch {
         append(card.subject.label).append(' ')
         append(card.subject.key).append(' ')
         append(card.path).append(' ')
+        card.recall?.let { append("${it.name} ${it.hook} ${it.question} ${it.answer} ") }
         card.apply?.let { append(it).append(' ') }
         append(card.source.title).append(' ')
         when (card) {

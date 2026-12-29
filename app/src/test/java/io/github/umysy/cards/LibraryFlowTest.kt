@@ -32,6 +32,20 @@ class LibraryFlowTest {
     private fun systemBack() { rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }; rule.waitForIdle() }
     private fun openLibrary() { settle { rule.onNodeWithTag("card").assertExists() }; tap("卡库与搜索") }
 
+    @Test fun recallFromLibraryCanSwitchDirectionsAndReveal() {
+        openLibrary()
+        rule.onNodeWithTag("library-search").performTextInput("阿希从众实验")
+        rule.onNodeWithTag("row-psy.group.asch-conformity").performClick()
+        rule.onNodeWithTag("recall-open").performScrollTo().performClick()
+        rule.onNodeWithTag("recall-dialog").assertIsDisplayed()
+        rule.onNodeWithTag("recall-reveal").performScrollTo().performClick()
+        rule.onNodeWithTag("recall-reveal").assertDoesNotExist()
+        rule.onNodeWithTag("recall-to-name").performClick()
+        rule.onNodeWithTag("recall-to-name").assertIsSelected()
+        rule.onNodeWithTag("recall-reveal").performScrollTo().performClick()
+        rule.onNodeWithTag("recall-reveal").assertDoesNotExist()
+    }
+
     @Test fun searchAndFilterSurviveOpeningACard() {
         openLibrary()
         rule.onNodeWithTag("subject-psy").performClick()

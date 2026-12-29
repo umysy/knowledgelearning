@@ -83,6 +83,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import io.github.umysy.cards.core.AbCard
 import io.github.umysy.cards.core.AbSide
 import io.github.umysy.cards.core.ChoiceCard
@@ -91,6 +93,7 @@ import io.github.umysy.cards.core.EggCard
 import io.github.umysy.cards.core.Grade
 import io.github.umysy.cards.core.KCard
 import io.github.umysy.cards.core.Outcome
+import io.github.umysy.cards.core.Recall
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -407,7 +410,7 @@ private fun CardView(ui: FeedUi, actions: FeedActions, modifier: Modifier) {
 private val CARD_PAD_TOP = 20.dp
 
 /**
- * 纸面上的全部内容：眉标、题目、答案、「怎么用」、出处，放在 [cardPaper] 的 Box 里。
+ * 纸面上的全部内容：眉标、题目、答案、「怎么用」、助记、出处，放在 [cardPaper] 的 Box 里。
  * 卡片流和卡库详情都画这一份，改版式只改这里。
  *
  * [referenceMode] 是卡库的查阅模式：亮出正确答案和讲解，但没人在答题，所以不说「答对了 / 没作答」。
@@ -457,6 +460,7 @@ internal fun BoxScope.CardContent(
                     is EggCard -> EggAnswer(card)
                 }
                 card.apply?.let { ApplyBox(it, pal.subjects.getValue(card.subject)) }
+                card.recall?.let { key(card.id) { RecallNote(it, card.apply, pal.subjects.getValue(card.subject)) } }
                 card.caveat?.let { Text(it, color = pal.soft, fontSize = 14.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 16.dp)) }
                 Text("出处：${card.source.title}", color = pal.soft, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 18.dp))
             }
@@ -577,6 +581,76 @@ private fun ApplyBox(text: String, accent: Color) {
     Column(Modifier.fillMaxWidth().padding(top = 18.dp).background(pal.inset, ControlShape).padding(horizontal = 14.dp, vertical = 12.dp)) {
         Text("怎么用", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         Text(text, color = pal.ink, fontSize = 15.sp, lineHeight = 25.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+/** 助记联想：只帮忙记住，不是知识本身，所以写得比「怎么用」轻。点「反过来考我」进入反向自测。 */
+@Composable
+private fun RecallNote(recall: Recall, apply: String?, accent: Color) {
+    val pal = LocalPalette.current
+    var testing by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(top = 18.dp)) {
+        Text("助记联想", color = pal.soft, fontSize = 12.sp, lineHeight = 18.sp)
+        Text(recall.name, color = pal.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 25.sp, modifier = Modifier.padding(top = 2.dp))
+        Text(recall.hook, color = pal.soft, fontSize = 14.sp, lineHeight = 23.sp)
+        TextButton(
+            onClick = { testing = true }, contentPadding = PaddingValues(0.dp),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("recall-open"),
+        ) { Text("反过来考我", color = accent, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+    }
+    if (testing) RecallDialog(recall, apply, accent, onClose = { testing = false })
+}
+
+/** 反向自测，两个方向：看人名答含义，看含义猜人名。铺满整屏且不透明，挡住底下卡片上的答案和助记；每次打开都从没揭晓开始，不影响复习安排。 */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+private fun RecallDialog(recall: Recall, apply: String?, accent: Color, onClose: () -> Unit) {
+    val pal = LocalPalette.current
+    var guessName by remember { mutableStateOf(false) }
+    // 换方向就重新盖上答案
+    var revealed by remember(guessName) { mutableStateOf(false) }
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
+            // 对话框是单独的窗口，testTag 要在这里再打开一次
+            Modifier.fillMaxSize().background(pal.paper).safeDrawingPadding().semantics { testTagsAsResourceId = true }.testTag("recall-dialog"),
+        ) {
+            Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 6.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("反向自测", color = pal.soft, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                IconButton(onClick = onClose) {
+                    Icon(Icons.Filled.Close, contentDescription = "关闭自测", tint = pal.soft, modifier = Modifier.size(22.dp))
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(false to "看人名，答含义", true to "看含义，猜人名").forEach { (toName, label) ->
+                    val sel = guessName == toName
+                    OutlinedButton(
+                        onClick = { guessName = toName }, shape = ControlShape,
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = if (sel) pal.wash(accent) else pal.card),
+                        border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) accent else pal.line),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(if (toName) "recall-to-name" else "recall-to-meaning").semantics { selected = sel },
+                    ) { Text(label, color = if (sel) accent else pal.soft, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, fontSize = 14.sp) }
+                }
+            }
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(remember(guessName) { ScrollState(0) }).padding(horizontal = 22.dp, vertical = 20.dp)) {
+                if (!guessName) Text(recall.name, color = accent, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 28.sp, modifier = Modifier.padding(bottom = 16.dp))
+                Question(if (guessName) "${recall.answer}\n\n这对应哪个人名术语？" else recall.question)
+                if (revealed) {
+                    Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+                        if (guessName) {
+                            Text(recall.name, color = accent, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 34.sp, modifier = Modifier.padding(top = 20.dp))
+                            Aside("助记联想", recall.hook)
+                        } else Aside("答案", recall.answer)
+                        apply?.let { ApplyBox(it, accent) }
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = { revealed = true }, shape = ControlShape, border = BorderStroke(1.dp, pal.line),
+                        modifier = Modifier.fillMaxWidth().padding(top = 28.dp).heightIn(min = 50.dp).testTag("recall-reveal"),
+                    ) { Text("想好了，揭晓", color = pal.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+                }
+            }
+        }
     }
 }
 

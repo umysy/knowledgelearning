@@ -26,12 +26,15 @@ enum class Subject(val key: String, val label: String) {
 
 data class Source(val title: String, val url: String)
 
+data class Recall(val name: String, val hook: String, val question: String, val answer: String)
+
 /** 一张卡片。四种卡型的字段见 content/lint_cards.py 的 schema()。 */
 sealed interface KCard {
     val id: String
     val subject: Subject
     val path: String
     val source: Source
+    val recall: Recall? get() = null
     val apply: String?
     val contested: Boolean
     /** 依据没法核实时给读者的提醒；有它就显示「未经核实」。 */
@@ -43,6 +46,7 @@ data class ConceptCard(
     override val source: Source, override val apply: String?, override val contested: Boolean,
     override val caveat: String?,
     val front: String, val title: String, val term: String, val body: String, val example: String,
+    override val recall: Recall? = null,
 ) : KCard
 
 data class ChoiceCard(
@@ -51,6 +55,7 @@ data class ChoiceCard(
     override val caveat: String?,
     val front: String, val options: List<String>, val answer: Int,
     val distractorWhy: List<String?>, val explain: String,
+    override val recall: Recall? = null,
 ) : KCard
 
 data class AbCard(
@@ -58,6 +63,7 @@ data class AbCard(
     override val source: Source, override val apply: String?, override val contested: Boolean,
     override val caveat: String?,
     val front: String, val answer: AbSide, val term: String, val explain: String,
+    override val recall: Recall? = null,
 ) : KCard {
     fun mockAsset(side: AbSide) = "mocks/$id-${side.key}.png"
 }
@@ -104,21 +110,26 @@ object CardLibrary {
         val src = o["source"]!!.jsonObject
         val source = Source(s("title", src), s("url", src))
         val apply = opt("apply")
+        val recall = o["recall"]?.jsonObject?.let { r ->
+            require(!apply.isNullOrBlank() && s("type") != "egg")
+            fun field(key: String) = s(key, r).also { require(it.isNotBlank()) }
+            Recall(field("name"), field("hook"), field("question"), field("answer"))
+        }
         val caveat = opt("caveat")
         val contested = (o["contested"] as? JsonPrimitive)?.booleanOrNull ?: false
         return when (val type = s("type")) {
             "concept" -> {
                 val b = o["back"]!!.jsonObject
                 ConceptCard(id, subject, path, source, apply, contested, caveat, s("front"),
-                    s("title", b), s("term", b), s("body", b), s("example", b))
+                    s("title", b), s("term", b), s("body", b), s("example", b), recall)
             }
             "choice" -> ChoiceCard(id, subject, path, source, apply, contested, caveat, s("front"),
                 o["options"]!!.jsonArray.map { it.jsonPrimitive.content },
                 o["answer"]!!.jsonPrimitive.intOrNull ?: error("$id answer 不是数字"),
                 o["distractorWhy"]!!.jsonArray.map { if (it is JsonNull) null else it.jsonPrimitive.content },
-                s("explain"))
+                s("explain"), recall)
             "ab" -> AbCard(id, subject, path, source, apply, contested, caveat, s("front"),
-                AbSide.entries.first { it.key == s("answer") }, s("term"), s("explain"))
+                AbSide.entries.first { it.key == s("answer") }, s("term"), s("explain"), recall)
             "egg" -> EggCard(id, subject, path, source, apply, contested, caveat,
                 s("title"), s("body"), s("insight"))
             else -> error("$id 未知卡型 $type")
