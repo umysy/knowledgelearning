@@ -139,6 +139,12 @@ class BasisTest(unittest.TestCase):
 
 
 class LibraryAndMockTest(unittest.TestCase):
+    def test_duplicate_despite_new_id_and_goal(self):
+        other = dict(CONCEPT, id="ux.new.id", goal="换个学习目标", front="  " + CONCEPT["front"])
+        self.assertTrue(any("题面与答案重复" in m for m in L.library_checks([CONCEPT, other])[0]))
+        other["front"] = "另一个应用场景？"
+        self.assertFalse(L.library_checks([CONCEPT, other])[0])
+
     def test_duplicate_id_across_files_is_an_error(self):
         err, _ = L.library_checks([CONCEPT, copy.deepcopy(CONCEPT)])
         self.assertTrue(any("id 重复" in x for x in err))

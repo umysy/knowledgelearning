@@ -1,0 +1,382 @@
+[
+  {
+    "id": "logic.reason.poison-well",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：先抹黑，后让人发言",
+    "type": "concept",
+    "front": "同事还没汇报，主管先说「他就爱编故事，别信他」。主管在同事发言前用了什么手法？",
+    "back": {
+      "title": "先抹黑，后让人发言",
+      "term": "Poisoning the Well",
+      "body": "发言前就攻击说话人，试图让听众还没听就不信他。",
+      "example": "还没看投诉材料，店长先说顾客爱占便宜。"
+    },
+    "apply": "先把对人的评价放一边，逐条核对汇报里的证据。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Poisoning the Well",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.proof-surrogate",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：用恭维话替代证明",
+    "type": "concept",
+    "front": "销售说改造能省三成电。我问依据，他说「您这么懂行，这还用我证明吗？」他拿什么代替了证据？",
+    "back": {
+      "title": "用恭维话替代证明",
+      "term": "Proof Surrogate",
+      "body": "用一句转移注意力的话，代替本该给出的证明。",
+      "example": "问账目怎么算的，对方说「您这么聪明，哪用我解释」。"
+    },
+    "apply": "删掉恭维话，看看还剩哪些数据支持「省三成」。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Proof Surrogate",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.quantifier-shift",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：各有一天和共有一天",
+    "type": "concept",
+    "front": "每位同事下周都能空出一天。经理就觉得，肯定能找出一天让全员到场。这里把哪两个意思混在一起了？",
+    "back": {
+      "title": "各有一天和共有一天",
+      "term": "Quantifier Shift",
+      "body": "每个人都有合适的时间，不能推出同一个时间适合所有人。",
+      "example": "小王只有周一有空，小李只有周二有空，两人都有空却约不到一起。"
+    },
+    "apply": "约时间先列出每人能来的日期，再找大家都能来的那天。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Quantifier Shift",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.context-quote",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：断章取义",
+    "type": "concept",
+    "front": "评测原话是「只看白天，画面清晰，晚上就糊了」。广告只留「画面清晰」。引用的都是原话，怎么还误导了人？",
+    "back": {
+      "title": "断章取义",
+      "term": "Quoting out of Context",
+      "body": "删去影响原意的上下文，让人误解说话人的意思。",
+      "example": "把「预算够才考虑」截成只剩「考虑」。"
+    },
+    "apply": "看到宣传页上的引语，找回前后句，圈出限制条件。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Quoting out of Context",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.red-herring",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：换了个无关的话题",
+    "type": "concept",
+    "front": "住户问电梯维修费花在哪儿，物业却带大家讨论小区绿化奖。讨论怎么跑偏了？",
+    "back": {
+      "title": "换了个无关的话题",
+      "term": "Red Herring",
+      "body": "用不相干的话题把讨论引开，原问题还没回答。",
+      "example": "问订单为什么迟到，店家却聊起包装有多环保。"
+    },
+    "apply": "把原问题再说一遍，请对方指出刚才哪句话回答了它。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Red Herring",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.regression",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：可能只是回到平常水平",
+    "type": "concept",
+    "front": "只挑这次考得远低于平常的学生补课。下次分数涨了，老师为什么还不能把进步全算给补课？",
+    "back": {
+      "title": "可能只是回到平常水平",
+      "term": "Regression",
+      "body": "按一次极端表现挑人，下一次可能更接近平常。把这种回归当成干预效果会误判。",
+      "example": "某店销量异常低时换了招牌，隔月销量恢复了。"
+    },
+    "apply": "找同样发挥失常却没补课的学生，比较两组回升幅度。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Regression",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.reverse-cause",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：也可能是生意忙才增派人手",
+    "type": "concept",
+    "front": "越忙的门店临时工越多。店长说多招临时工就能带旺生意。还有哪种相反的解释？",
+    "back": {
+      "title": "也可能是生意忙才增派人手",
+      "term": "Reversing Causation",
+      "body": "看到两件事一起变，就把结果当成原因，可能把因果方向弄反。",
+      "example": "见工单多的团队客服多，就断定增派客服会招来工单。"
+    },
+    "apply": "翻排班和订单记录，查订单先涨还是人手先加。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Reversing Causation",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.scapegoat",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：替罪羊",
+    "type": "concept",
+    "front": "项目延期，大家没查进度记录，只因都讨厌小刘就把延期全怪给他。小刘被当成了什么？",
+    "back": {
+      "title": "替罪羊",
+      "term": "Scapegoating",
+      "body": "把问题不公平地归到一个不受欢迎的人或群体头上。",
+      "example": "比赛输了，队员把所有失分都赖给人缘最差的队友。"
+    },
+    "apply": "按时间列出延误环节，逐项核对谁能控制哪一步。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Scapegoating",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.scare",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：威胁不能证明计算正确",
+    "type": "concept",
+    "front": "组长说「你要是还想下个月排好班，就该相信我没算错」。这话为什么不能证明计算正确？",
+    "back": {
+      "title": "威胁不能证明计算正确",
+      "term": "Scare Tactic",
+      "body": "用让对方害怕的后果，充当主张成立的理由。",
+      "example": "「你不同意就扣奖金」没有说明预算算得对不对。"
+    },
+    "apply": "把威胁从原话里删掉，单看剩下的推算过程。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Scare Tactic",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.self-selection",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：参加意愿影响了样本",
+    "type": "concept",
+    "front": "群里发起自愿投票，只有对食堂特别不满的人踊跃参加。为什么票数再多也难代表全公司？",
+    "back": {
+      "title": "参加意愿影响了样本",
+      "term": "Self-Selection",
+      "body": "是否参加由本人决定。不同看法的人参与意愿不同，结果就可能偏向一边。",
+      "example": "最爱跑步的人更愿意填写跑团的运动时长问卷。"
+    },
+    "apply": "从全员名单抽人邀请，再看没回应的人集中在哪些部门。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Self-Selection",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.sharpshooter",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：先看结果再画靶",
+    "type": "concept",
+    "front": "看完全年销量，挑出恰好连涨的几天，才宣布这几天是活动考核期。这个标准有什么问题？",
+    "back": {
+      "title": "先看结果再画靶",
+      "term": "Sharpshooter’s Fallacy",
+      "body": "看过结果才圈出最有利的部分，容易把偶然的吻合当成命中。",
+      "example": "考完试才挑出自己全答对的一页来算正确率。"
+    },
+    "apply": "活动开始前写下考核日期和指标，结束后照原计划核算。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Sharpshooter’s",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.special-pleading",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：无理由给自己开例外",
+    "type": "concept",
+    "front": "经理规定所有人打车都要交票据，轮到自己却说「我当然例外」，也说不出理由。问题在哪？",
+    "back": {
+      "title": "无理由给自己开例外",
+      "term": "Special Pleading",
+      "body": "声称一条原则普遍适用，碰到自己偏爱的情况却无故放宽。",
+      "example": "比赛规定迟到出局，裁判却无故放行好友。"
+    },
+    "apply": "让对方写出例外条件，再问同样条件下别人能否适用。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Special Pleading",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.style",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：表达效果和证据强度",
+    "type": "concept",
+    "front": "两份报告的数据和推理完全一样。有人说动画更漂亮的那份，结论就更可靠。混淆了什么？",
+    "back": {
+      "title": "表达效果和证据强度",
+      "term": "Style Over Substance",
+      "body": "把说得动听、排版漂亮，当成论据更有力的理由。",
+      "example": "同一份预测换成专业播音，听众就给了更高可信度。"
+    },
+    "apply": "把报告转成纯文字，分别列出证据和结论再比较。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Style Over Substance",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.suppressed",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：故意隐去重要反证",
+    "type": "concept",
+    "front": "测评人手里有完整记录，明知雨天刹车测试不合格，却故意删掉这项，宣称车在各种天气都安全。错在哪？",
+    "back": {
+      "title": "故意隐去重要反证",
+      "term": "Suppressed Evidence",
+      "body": "明知某条信息可能影响结论，却刻意不让它进入论证。",
+      "example": "房东知道屋顶常漏水，介绍房况时故意略过维修记录。"
+    },
+    "apply": "要求看完整测试清单，逐项核对哪些结果没进报告。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Suppressed Evidence",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.tradition",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：今天仍适用的理由",
+    "type": "concept",
+    "front": "公司沿用纸质报销多年。反对改流程的人只说「以前一直这样，所以现在肯定最合适」。缺了什么？",
+    "back": {
+      "title": "今天仍适用的理由",
+      "term": "Traditional Wisdom",
+      "body": "仅凭过去一直这样做，就认定今天继续做也合理。",
+      "example": "门店以前周日休息，就认定现在周日也没必要开门。"
+    },
+    "apply": "列出旧做法当初解决的问题，再看这些条件今天还在不在。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Traditional Wisdom",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.tu-quoque",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：建议本身是否成立",
+    "type": "concept",
+    "front": "同事提醒「没备份，硬盘坏了会丢资料」。你说「你自己也没备份，所以你说得不对」。反驳漏了什么？",
+    "back": {
+      "title": "建议本身是否成立",
+      "term": "Tu Quoque",
+      "body": "提出建议的人自己没照做，不能据此判定他的理由有错。",
+      "example": "教练也会迟到，不能推翻他对迟到耽误训练的分析。"
+    },
+    "apply": "把建议改成匿名文字，再检查其中的理由。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Tu Quoque",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.middle",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：同属一大类不代表互相包含",
+    "type": "concept",
+    "front": "所有猫都是哺乳动物，所有狗也都是哺乳动物。为什么不能据此推出所有猫都是狗？",
+    "back": {
+      "title": "同属一大类不代表互相包含",
+      "term": "Undistributed Middle",
+      "body": "两个群体都属于同一大类，仍可能各占一部分，彼此没有重叠。",
+      "example": "公交车和出租车都是车，公交车却不属于出租车。"
+    },
+    "apply": "画一个大圈，在里面画两个分开的小圈，看前提是否仍成立。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Undistributed Middle",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.unfalsifiable",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：没有哪种结果能推翻它",
+    "type": "concept",
+    "front": "占卜师说「你成功是护符显灵，失败也是它在替你挡更大的灾」。这样的解释为什么没法检验？",
+    "back": {
+      "title": "没有哪种结果能推翻它",
+      "term": "Unfalsifiability",
+      "body": "若任何可能的观察结果都能被说成符合解释，就无法用观察检验它。",
+      "example": "不管花开不开，都说隐形精灵照料得恰到好处。"
+    },
+    "apply": "先问对方「出现什么结果，你会承认这个解释错了？」",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Unfalsifiability",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.sampling-frame",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：抽人地点漏掉了不坐地铁的人",
+    "type": "concept",
+    "front": "在地铁站随机访问上万名乘客，想估计全市居民每天坐地铁的比例。抽得很随机，偏差还在哪？",
+    "back": {
+      "title": "抽人地点漏掉了不坐地铁的人",
+      "term": "Unrepresentative Sample",
+      "body": "在范围有偏的人群里随机抽取，样本仍可能无法代表想了解的总体。",
+      "example": "只在图书馆抽人，估算全校学生每周借书次数。"
+    },
+    "apply": "先写下要了解的总体，再列出哪些人根本没机会被抽到。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Unrepresentative Sample",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  },
+  {
+    "id": "logic.reason.wishful",
+    "subject": "logic",
+    "path": "识别推理漏洞",
+    "goal": "能识别并处理：把愿望当成了证据",
+    "type": "concept",
+    "front": "「我太想干这份工作了，所以录取通知肯定快来了。」这份把握从哪儿来的？",
+    "back": {
+      "title": "把愿望当成了证据",
+      "term": "Wishful Thinking",
+      "body": "仅凭自己强烈希望某事成真，就判断它一定会发生。",
+      "example": "盼着周末出游，就断定周末肯定会放晴。"
+    },
+    "apply": "把盼望的事和收到的消息分两栏写，只看实际消息判断进展。",
+    "source": {
+      "title": "Internet Encyclopedia of Philosophy · Fallacies · Wishful Thinking",
+      "url": "https://iep.utm.edu/fallacy/"
+    }
+  }
+]

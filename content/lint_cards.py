@@ -417,6 +417,26 @@ def bigrams(s):
 
 def library_checks(cards):
     err, warn = [], []
+    # 同一术语可以从不同角度考。只有题面和答案都一样才直接拦下。
+    seen = {}
+    for c in cards:
+        back = c.get("back") or {}
+        options, index = c.get("options"), c.get("answer")
+        if c.get("type") == "choice" and isinstance(options, list) and isinstance(index, int) and 0 <= index < len(options):
+            answer = options[index]
+        elif c.get("type") == "concept" and isinstance(back, dict):
+            answer = back.get("title")
+        elif c.get("type") == "egg":
+            answer = c.get("insight")
+        else:
+            continue  # AB 还要看配图
+        front = c.get("front") or c.get("title")
+        if not is_str(front) or not is_str(answer):
+            continue
+        key = tuple(re.sub(r"\s+", "", s) for s in (front, answer))
+        if key in seen:
+            err.append(f"题面与答案重复：{seen[key]} 和 {c['id']}")
+        seen[key] = c["id"]
     dup = [k for k, v in Counter(c.get("id") for c in cards).items() if v > 1]
     if dup:
         err.append(f"id 重复：{dup}")
