@@ -1,0 +1,502 @@
+[
+  {
+    "id": "psy.learn.episode",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "分清亲历的一幕和一般知识",
+    "type": "concept",
+    "front": "你还记得毕业那天傍晚，在校门口把伞借给了谁。\n\n这段亲身经历属于哪类记忆？",
+    "back": {
+      "title": "情景记忆",
+      "term": "Episodic Memory",
+      "body": "想起某时某地的一件事，还记得是自己亲身经历的。",
+      "example": "去年除夕，我在外婆家把饺子煮破了。"
+    },
+    "apply": "整理口述史时，追问那天在哪里、谁做了什么。",
+    "recall": {
+      "name": "情景记忆",
+      "hook": "联想：带日期和定位的老照片。",
+      "question": "爷爷说以前常坐渡轮，怎么追问出一次具体经历？",
+      "answer": "要找亲历的某一幕。问他哪天在哪个码头上船，当时发生了什么。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Episodic Memory",
+      "url": "https://dictionary.apa.org/episodic-memory"
+    }
+  },
+  {
+    "id": "psy.learn.semantic",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "认出脱离学习场景也能说出的事实和词义",
+    "type": "concept",
+    "front": "你说得出「候鸟」是什么意思，却想不起在哪堂课上学的。\n\n记住词义靠哪类记忆？",
+    "back": {
+      "title": "语义记忆",
+      "term": "Semantic Memory",
+      "body": "记住的是词义、概念或一般事实。",
+      "example": "小周知道长江流经武汉。"
+    },
+    "apply": "想考词义，让对方直接解释就行，别问哪堂课教的。",
+    "recall": {
+      "name": "语义记忆",
+      "hook": "联想：一本只有释义、没有上课日期的词典。",
+      "question": "孩子只记得老师讲过蒸发，怎样检查他还记不记得概念？",
+      "answer": "要查的是知识本身，请他用自己的话解释水蒸发是什么意思。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Semantic Memory",
+      "url": "https://dictionary.apa.org/semantic-memory"
+    }
+  },
+  {
+    "id": "psy.learn.skill",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "区分会做动作和会背步骤",
+    "type": "concept",
+    "front": "奶奶说不清线头该绕几圈，拿起毛线却能熟练起针。\n\n这套手上功夫靠哪类记忆？",
+    "back": {
+      "title": "程序性记忆",
+      "term": "Procedural Memory",
+      "body": "能熟练做出一套动作，却不一定能说清每一步怎么做。",
+      "example": "换了辆自行车，小吴照样稳稳骑走。"
+    },
+    "apply": "想知道徒弟会不会打结，递根绳子让他当场系一个。",
+    "recall": {
+      "name": "程序性记忆",
+      "hook": "联想：手指里藏着一套动作程序。",
+      "question": "学员能背出换挡步骤，怎么检验他手脚会不会配合？",
+      "answer": "动作技能要看能否做出来，让他在模拟器上实际换一次挡。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Procedural Memory",
+      "url": "https://dictionary.apa.org/procedural-memory"
+    }
+  },
+  {
+    "id": "psy.learn.future",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "区分记得一件往事和记得去办事",
+    "type": "concept",
+    "front": "早上答应室友下班带牛奶。傍晚走到超市门口，你想起该买牛奶了。\n\n记得到时候去做这件事，靠哪类记忆？",
+    "back": {
+      "title": "前瞻记忆",
+      "term": "Prospective Memory",
+      "body": "记得到时候去做早先打算好的事。",
+      "example": "路过驿站时，想起要替家人寄包裹。"
+    },
+    "apply": "写待办时，把「还书」写成「明早路过图书馆时还书」。",
+    "recall": {
+      "name": "前瞻记忆",
+      "hook": "联想：给未来的自己递去一张待办条。",
+      "question": "明天到办公室要交发票，怎样把任务写具体？",
+      "answer": "要在未来想起并执行计划。写清什么时候做什么，比如到工位后把发票交给财务。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Prospective Memory",
+      "url": "https://dictionary.apa.org/prospective-memory"
+    }
+  },
+  {
+    "id": "psy.learn.repeat",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "识别靠反复念来暂时保留信息",
+    "type": "concept",
+    "front": "排队取餐时，手机没电了。为了撑到窗口报号，你一路默念「丙七、丙七」。\n\n这用的是什么记忆策略？",
+    "back": {
+      "title": "维持性复述",
+      "term": "Maintenance Rehearsal",
+      "body": "反复念同样的内容，让它暂时留在短时记忆里。",
+      "example": "从客厅走到门口，小郑一直默念着刚听到的门牌号。"
+    },
+    "apply": "只需要记一会儿时，把内容反复念到用完为止。",
+    "recall": {
+      "name": "维持性复述",
+      "hook": "联想：嘴里循环播放同一段短录音。",
+      "question": "电话里听到分机号，正要切到拨号键盘，怎么暂时记住它？",
+      "answer": "只要短时间保留原信息，就反复念同一串号码，直到输完。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Maintenance Rehearsal",
+      "url": "https://dictionary.apa.org/maintenance-rehearsal"
+    }
+  },
+  {
+    "id": "psy.learn.tongue",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "辨认明明知道却暂时说不出名字的体验",
+    "type": "concept",
+    "front": "熟悉的演员出现在屏幕上，你连他的声音都能模仿，名字到了嘴边却叫不出来，散场时突然想起来了。\n\n这叫什么？",
+    "back": {
+      "title": "舌尖现象",
+      "term": "Tip-of-the-Tongue Phenomenon",
+      "body": "明明知道那个词，感觉快说出口了，一时却想不起来。",
+      "example": "介绍老同学时，姓说出来了，名却卡住了。"
+    },
+    "apply": "练外语时，把一时卡住、过会儿自己想起来的词标出来。",
+    "recall": {
+      "name": "舌尖现象",
+      "hook": "联想：一个词堵在舌头尖上。",
+      "question": "背诗时感觉下个字快出来了，怎样记录这种卡顿？",
+      "answer": "已记住的字一时叫不出来。记下卡点，再标明后来有没有自己想起。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Tip-of-the-Tongue Phenomenon",
+      "url": "https://dictionary.apa.org/tip-of-the-tongue-phenomenon"
+    }
+  },
+  {
+    "id": "psy.learn.source",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "分开核对消息内容和出处",
+    "type": "concept",
+    "front": "你记得周六停水，正在回想是从邻居私聊里听到的，还是在物业公告里看到的。\n\n这个判断过程叫什么？",
+    "back": {
+      "title": "来源监控",
+      "term": "Source Monitoring",
+      "body": "分辨自己记得的事、消息或想法是从哪儿来的。",
+      "example": "小林在分辨那场球自己是现场看的，还是只看过转播。"
+    },
+    "apply": "转发消息前，先想想是从哪儿听来的，再翻原消息核对是谁发的。",
+    "recall": {
+      "name": "来源监控",
+      "hook": "联想：给脑中的消息找寄件人标签。",
+      "question": "记得一笔报价，怎么判断它来自哪家店？",
+      "answer": "追溯记忆的出处。先回想当时和谁谈过，再翻原聊天记录核对店名。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Source Monitoring",
+      "url": "https://dictionary.apa.org/source-monitoring"
+    }
+  },
+  {
+    "id": "psy.learn.forward",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "判断旧信息何时妨碍学新信息",
+    "type": "concept",
+    "front": "搬家后你在背新门牌号，旧门牌却总抢先冒出来，让你记不住新号。\n\n这是哪种干扰？",
+    "back": {
+      "title": "前摄干扰",
+      "term": "Proactive Interference",
+      "body": "以前学过的相似内容，妨碍了新内容的学习。",
+      "example": "刚换分机号，报新号时脑子里总跳出旧号。"
+    },
+    "apply": "填错地址时，先对照旧地址看看，是不是写成了旧门牌。",
+    "recall": {
+      "name": "前摄干扰",
+      "hook": "联想：排在前面的旧号挡住新号。",
+      "question": "改名后叫朋友的新名字总被旧名打断，怎么判断干扰方向？",
+      "answer": "目标是后学的新名，挡路的是先学的旧名。标出哪个名字是先学的。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Proactive Interference",
+      "url": "https://dictionary.apa.org/proactive-interference"
+    }
+  },
+  {
+    "id": "psy.learn.backward",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "判断后来学的内容何时挡住早先的记忆",
+    "type": "concept",
+    "front": "学会新版舞步后，老师要你跳回老版。你满脑子都是新版，想不起原来的转身顺序。\n\n这是哪种干扰？",
+    "back": {
+      "title": "倒摄干扰",
+      "term": "Retroactive Interference",
+      "body": "后学的内容妨碍你想起先前学过的内容。",
+      "example": "背完新版台词，再背旧版时总串进新句子。"
+    },
+    "apply": "排练老版时，圈出跳错的动作，对照它是否来自新版。",
+    "recall": {
+      "name": "倒摄干扰",
+      "hook": "联想：新写的字倒过来盖住旧字。",
+      "question": "换过座位表后，回想上学期座次总冒出现在的位置，怎么判？",
+      "answer": "要找的是早先的位置，后来学的座次却挡住了它。对照两张表查串位的名字。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Retroactive Interference",
+      "url": "https://dictionary.apa.org/retroactive-interference"
+    }
+  },
+  {
+    "id": "psy.learn.fade",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "辨认信号反复单独出现后反应逐渐减弱",
+    "type": "concept",
+    "front": "以前铃一响就喂食，狗听见铃声就流口水。后来多次只响铃不给食，它流口水越来越少。\n\n这个过程叫什么？",
+    "back": {
+      "title": "条件反射的消退",
+      "term": "Extinction",
+      "body": "多次只出现原先的信号，原本跟着来的刺激不再出现，学来的反应慢慢变弱。",
+      "example": "开罐后不再给猫喂食，猫听到开罐声跑来的次数渐渐少了。"
+    },
+    "apply": "猫听见开罐声不再跑来时，查查最近是不是常开罐却没喂它。",
+    "recall": {
+      "name": "条件反射的消退",
+      "hook": "联想：铃还响，饭没来，口水一滴滴变少。",
+      "question": "猫以前听见袋响就跑来，最近不来了。先查什么？",
+      "answer": "查袋响后是否反复没了食物，再看听声跑来的反应是否逐渐减弱。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Extinction",
+      "url": "https://dictionary.apa.org/extinction"
+    }
+  },
+  {
+    "id": "psy.learn.return",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "辨认消退后隔一段时间又出现的反应",
+    "type": "concept",
+    "front": "多次只响铃不给食，狗听见铃声已经不流口水了。停了几天没响铃，也没再边响铃边喂食，铃一响它又流口水了。\n\n这叫什么？",
+    "back": {
+      "title": "自发恢复",
+      "term": "Spontaneous Recovery",
+      "body": "反应消退后，原信号停了一阵再出现，又引出了原来的反应。",
+      "example": "猫原本不再听开罐声跑来，停了几天没听见，再响又跑来了。"
+    },
+    "apply": "宠物又开始听声跑来时，查查声音停了多久，中间有没有重新配着喂食。",
+    "recall": {
+      "name": "自发恢复",
+      "hook": "联想：熄掉的火苗歇了一阵又冒头。",
+      "question": "鱼听到敲缸声又聚过来了，怎么排除是重新训练的？",
+      "answer": "先确认反应已消退，中间一阵没敲缸，恢复敲缸时没重新配食却又引出了原反应。"
+    },
+    "source": {
+      "title": "Noba · Conditioning and Learning",
+      "url": "https://nobaproject.com/modules/conditioning-and-learning"
+    }
+  },
+  {
+    "id": "psy.learn.spread",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "识别相似的新信号也引出原来的反应",
+    "type": "concept",
+    "front": "小狗学会听见家里门铃就跑去门口。头一次听到电视剧里很像的铃声，它也跑了过去。\n\n这叫什么？",
+    "back": {
+      "title": "刺激泛化",
+      "term": "Stimulus Generalization",
+      "body": "和原信号相似的新刺激，也引出了学来的同一种反应。",
+      "example": "孩子被白狗吓过，头一次见到相似的白色玩具狗也害怕。"
+    },
+    "apply": "孩子遇到新玩具也害怕时，找找它跟曾吓过孩子的东西哪里像。",
+    "recall": {
+      "name": "刺激泛化",
+      "hook": "联想：一把钥匙开了好几把相似的锁。",
+      "question": "猫听到拆零食袋会跑来，拆快递袋时也来，怎么查线索？",
+      "answer": "看相似的声音是否也引出原先学会的反应。对照两种袋响和猫的动作。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Stimulus Generalization",
+      "url": "https://dictionary.apa.org/stimulus-generalization"
+    }
+  },
+  {
+    "id": "psy.learn.distinguish",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "识别学会对相近信号作不同反应",
+    "type": "concept",
+    "front": "两种提示音很像。起初猫听到哪种都跑向饭盆，练了一阵后只在喂食那种响时跑过去。\n\n它学会了什么？",
+    "back": {
+      "title": "刺激分化",
+      "term": "Stimulus Discrimination",
+      "body": "学会对相近的刺激做出不同反应。",
+      "example": "小狗起初见到相似的车都兴奋，后来只见主人的车才兴奋。"
+    },
+    "apply": "想知道狗能否分清两辆车，分别记下每辆车开来时它的反应。",
+    "recall": {
+      "name": "刺激分化",
+      "hook": "联想：两把相似的钥匙各开一扇门。",
+      "question": "怎样用两种相似的门铃声检查孩子能否辨别？",
+      "answer": "要看相近声音能否引出不同反应。分别记录两种铃响时他有没有去开门。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Stimulus Discrimination",
+      "url": "https://dictionary.apa.org/stimulus-discrimination"
+    }
+  },
+  {
+    "id": "psy.learn.add-up",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "判断行为带来的新增刺激是否让该行为变多",
+    "type": "concept",
+    "front": "孩子每次主动理书架，都能拿到喜欢的贴纸。因为有贴纸，他主动整理的次数变多了。\n\n这是哪种行为后果？",
+    "back": {
+      "title": "正强化",
+      "term": "Positive Reinforcement",
+      "body": "行为之后多了某种刺激，让这个行为以后更可能发生。",
+      "example": "顾客每次自带杯都能拿积分，为了攒积分更常带杯了。"
+    },
+    "apply": "试行积分奖励时，比一比发积分前后顾客自带杯的比例。",
+    "recall": {
+      "name": "正强化",
+      "hook": "联想：加一颗星，动作次数往上走。",
+      "question": "给发言者送书签，怎么查送书签对发言有什么影响？",
+      "answer": "看新增的书签是否让发言变多。比较同样课时里发书签前后的发言次数。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Positive Reinforcement",
+      "url": "https://dictionary.apa.org/positive-reinforcement"
+    }
+  },
+  {
+    "id": "psy.learn.remove-up",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "看出解除不适也能让行为增加",
+    "type": "concept",
+    "front": "关上窗就听不见刺耳的施工声了。为了让噪声消失，你后来更常主动关窗了。\n\n这是哪种学习机制？",
+    "back": {
+      "title": "负强化",
+      "term": "Negative Reinforcement",
+      "body": "某个动作消除、避开或推迟了讨厌的刺激，使人更可能再做这个动作。",
+      "example": "按下静音键就没了杂音，小吴后来更常按静音了。"
+    },
+    "apply": "分析时先写清去掉、避开或推迟了什么麻烦，再看哪个动作变多了。",
+    "recall": {
+      "name": "负强化",
+      "hook": "联想：减掉噪声，关窗次数上升。",
+      "question": "填完日报催办声就停了，怎么判断这对填报有什么影响？",
+      "answer": "提交日报能让烦人的声音停止。对比启用前后同样多的工作日，看按时提交的比例是否随之升高。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Negative Reinforcement",
+      "url": "https://dictionary.apa.org/negative-reinforcement"
+    }
+  },
+  {
+    "id": "psy.learn.add-down",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "判断新增刺激是否让行为减少",
+    "type": "concept",
+    "front": "球员训练时每次抢跑都要多跑一圈。他讨厌加跑，后来抢跑就少了。\n\n这是哪种行为后果？",
+    "back": {
+      "title": "正惩罚",
+      "term": "Positive Punishment",
+      "body": "行为之后多了某种刺激，让这个行为以后更少发生。",
+      "example": "每次插嘴都被当众批评，小林就很少再插嘴了。"
+    },
+    "apply": "评估加跑规定管不管用，按同样的起跑次数，对比前后的抢跑次数。",
+    "recall": {
+      "name": "正惩罚",
+      "hook": "联想：多跑一圈，抢跑次数往下掉。",
+      "question": "每次乱停单车都会响起刺耳警报，怎么判断它起了什么作用？",
+      "answer": "看新增的刺耳声是否让乱停变少。比较警报启用前后相同骑行次数里的违规数。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Positive Punishment",
+      "url": "https://dictionary.apa.org/positive-punishment"
+    }
+  },
+  {
+    "id": "psy.learn.remove-down",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "判断拿走某样东西后行为是否随之减少",
+    "type": "concept",
+    "front": "玩桌游时，小宇每次偷看别人的牌，都会失去自己喜欢的抽奖机会，后来他就很少偷看了。\n\n这属于哪种行为后果？",
+    "back": {
+      "title": "负惩罚",
+      "term": "Negative Punishment",
+      "body": "行为之后拿走某样东西或取消某个机会，让这个行为以后更少发生。",
+      "example": "队员迟到会失去点歌权，爱点歌的小张就少迟到了。"
+    },
+    "apply": "先看规则拿走了什么，再对比同样局数里偷看的次数。",
+    "recall": {
+      "name": "负惩罚",
+      "hook": "联想：抽奖券减一张，偷看次数也下降。",
+      "question": "取消迟到者的选座权，怎样判断规则起了这种作用？",
+      "answer": "核实迟到会失去选座权，再比较相同出勤天数里的迟到次数，看失去机会是否让迟到变少。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Negative Punishment",
+      "url": "https://dictionary.apa.org/negative-punishment"
+    }
+  },
+  {
+    "id": "psy.learn.watch-gain",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "判断看到别人获奖如何影响模仿意愿",
+    "type": "concept",
+    "front": "同桌把解题步骤写清楚，受到了老师表扬。你自己还没受过表扬，看见后也开始写清每一步。\n\n这叫什么？",
+    "back": {
+      "title": "替代强化",
+      "term": "Vicarious Reinforcement",
+      "body": "看到别人做某件事得到奖励，自己也更可能照做。",
+      "example": "看见同事因为分享模板拿了奖，小唐也想分享自己的那份。"
+    },
+    "apply": "问新人看到谁因为什么得过奖，再问他想跟着学哪一步。",
+    "recall": {
+      "name": "替代强化",
+      "hook": "联想：奖章挂在别人胸前，自己也想试。",
+      "question": "队友因主动补位获赞后，要观察自己接下来的什么变化？",
+      "answer": "受奖的是榜样，旁观者更愿意模仿。分别写下谁获赞、谁想跟着做。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Vicarious Reinforcement",
+      "url": "https://dictionary.apa.org/vicarious-reinforcement"
+    }
+  },
+  {
+    "id": "psy.learn.ratio",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "判断奖励按固定次数还是按时间发放",
+    "type": "concept",
+    "front": "早餐店每买一次豆浆盖一章，不限天数，集满五章送一杯，顾客为此来得更勤了。\n\n送豆浆用的是什么强化程序？",
+    "back": {
+      "title": "固定比率强化",
+      "term": "Fixed-Ratio Schedule",
+      "body": "每完成固定次数的目标行为，就给一次强化。",
+      "example": "每交满三篇读书笔记就得一枚徽章，学生交得更勤了。"
+    },
+    "apply": "看集点规则时，数数前后两次领奖之间各要买几次。",
+    "recall": {
+      "name": "固定比率强化",
+      "hook": "联想：每盖满一排同样多的章就换礼物。",
+      "question": "健身房说练满就送课，怎么查它按什么发奖？",
+      "answer": "先核对规则，看每次领奖是否都要完成同样次数的训练。把相邻两次领奖之间的训练次数列出来。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Fixed-Ratio Schedule",
+      "url": "https://dictionary.apa.org/fixed-ratio-schedule"
+    }
+  },
+  {
+    "id": "psy.learn.latent",
+    "subject": "psy",
+    "path": "学习与记忆",
+    "goal": "区分已经学会和第一次表现出来",
+    "type": "concept",
+    "front": "小雨每天坐校车，从没刻意记路，也没得过奖励。第一次要她带路时，没人教，她却把沿途每个转弯都指对了。\n\n这种学习叫什么？",
+    "back": {
+      "title": "潜伏学习",
+      "term": "Latent Learning",
+      "body": "没刻意练，也没有奖励，早已经学会，直到用得上时才表现出来。",
+      "example": "弟弟常听姐姐练台词，第一次替人对戏就接上了词。"
+    },
+    "apply": "孩子没表现过某项本领时，先给个用得上的任务，别急着从头教。",
+    "recall": {
+      "name": "潜伏学习",
+      "hook": "联想：早就排好戏，幕布今天才拉开。",
+      "question": "新同事旁听过几次交接，怎么查他此前是否已经学会？",
+      "answer": "没刻意学也没奖励，可能到需要时才显出学过。先让他独立模拟一次交接，记录没再教就能完成的步骤。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Latent Learning",
+      "url": "https://dictionary.apa.org/latent-learning"
+    }
+  }
+]
