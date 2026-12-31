@@ -116,6 +116,13 @@ class Session(
 
     suspend fun start() {
         progress = store.all()
+        // 先保存主卡再清旧标记，中断重试也不会丢收藏。旧排期和日志留在原 ID 上。
+        for (card in cards) for (oldId in card.mergedFrom) {
+            val old = progress[oldId] ?: continue
+            if (!old.starred && !old.flagged) continue
+            update(card.id) { it.copy(starred = it.starred || old.starred, flagged = it.flagged || old.flagged) }
+            save(old.copy(starred = false, flagged = false))
+        }
         resetChangedAnswers()
         advance()
     }

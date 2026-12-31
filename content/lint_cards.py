@@ -71,7 +71,7 @@ TEXT_FIELDS = ["front", "title", "body", "insight", "caveat", "explain", "apply"
 
 # 讲事实的字段：每一段都要在依据清单里登记出处（例子可以登记成自拟情景），里面的数字要有着落。
 # 题干和选项是出题用的情景，可以自拟；caveat 是我们自己的提醒。
-FACT_FIELDS = {"back.title", "back.body", "back.example", "explain", "apply", "body", "insight", "title", "distractorWhy"}
+FACT_FIELDS = {"notes", "back.title", "back.body", "back.example", "explain", "apply", "body", "insight", "title", "distractorWhy"}
 
 # 数字连同单位一起看：「400 毫秒」改成「400 秒」也算事实变了。
 NUM_RE = re.compile(r"\d+(?:\.\d+)?(?:\s*(?:毫秒|ms|秒|分钟|小时|天|周|个月|年代|年|%|％|倍|px|dp|pt|°C|℃|岁|人|个|次|字|项|张|:1|：1))?")
@@ -92,6 +92,8 @@ def texts(card):
     for i, s in enumerate(card.get("distractorWhy") or []):
         if s:
             yield f"distractorWhy[{i}]", s
+    for i, s in enumerate(card.get("notes") or []):
+        yield f"notes[{i}]", s
     for i, s in enumerate(card.get("options") or []):
         if isinstance(s, str):
             yield f"options[{i}]", s
@@ -141,6 +143,16 @@ def schema(card):
         e.append("contested 只能是 true/false")
     if t != "egg" and not is_str(card.get("front")):
         e.append("缺 front")
+    for key in ("notes", "mergedFrom"):
+        values = card.get(key, [])
+        if not isinstance(values, list) or not all(is_str(v) for v in values):
+            e.append(f"{key} 必须是非空字符串组成的列表")
+        elif key == "notes" and (len(values) > 5 or any(len(v) > 65 for v in values)):
+            e.append("辨析与应用最多五条，每条不超过65字")
+    if t == "egg" and ("notes" in card or "mergedFrom" in card):
+        e.append("彩蛋不承接合并学习卡")
+    if "knowledgeKey" in card and not is_str(card["knowledgeKey"]):
+        e.append("knowledgeKey 不能为空")
     if "recall" in card:
         r = card["recall"]
         if t == "egg" or not is_str(card.get("apply")):
@@ -347,7 +359,7 @@ def basis_checks(card, items, raw):
         if not is_str(claim) or norm(claim) not in norm(fields[field]):
             err.append(f"{tag} claim 不是 {field} 里的原话：{claim}")
             continue
-        covered[base(field) if base(field) != "distractorWhy" else field] += 1
+        covered[base(field) if base(field) not in ("distractorWhy", "notes") else field] += 1
         if kind == "unverified":
             if not is_str(card.get("caveat")):
                 err.append(f"{tag} 标了未核实，卡上必须有 caveat 告诉读者")
@@ -382,7 +394,7 @@ def basis_checks(card, items, raw):
             err.append(f"{field}: 有连续 {COPY_RUN} 字和原文相同（{hit}），用自己的话写")
         if base(field) not in FACT_FIELDS:
             continue
-        key = base(field) if base(field) != "distractorWhy" else field
+        key = base(field) if base(field) not in ("distractorWhy", "notes") else field
         # 误选理由多是针对这道题的推理，交给独立审题；里面有数字时仍要有出处（下面的数字检查）
         # 标题多是名称，讲的事在 body 里有依据；标题里的数字仍要能在这张卡的依据里找到
         if not covered[key] and base(field) not in ("distractorWhy", "back.title"):
@@ -417,6 +429,22 @@ def bigrams(s):
 
 def library_checks(cards):
     err, warn = [], []
+    owners = {}
+    active = {c["id"] for c in cards}
+    retired = set()
+    for c in cards:
+        key = c.get("knowledgeKey", c["id"])
+        if is_str(key):
+            key = key.strip().casefold()
+            if key in owners:
+                err.append(f"知识点重复：{owners[key]} 和 {c['id']}，请合并到原卡")
+            owners[key] = c["id"]
+        old_ids = c.get("mergedFrom")
+        if isinstance(old_ids, list):
+            for old in filter(is_str, old_ids):
+                if old in active or old in retired:
+                    err.append(f"合并来源重复或仍在卡库：{old}")
+                retired.add(old)
     # 同一术语可以从不同角度考。只有题面和答案都一样才直接拦下。
     seen = {}
     for c in cards:

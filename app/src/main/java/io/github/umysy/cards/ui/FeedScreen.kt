@@ -460,6 +460,7 @@ internal fun BoxScope.CardContent(
                     is EggCard -> EggAnswer(card)
                 }
                 card.apply?.let { ApplyBox(it, pal.subjects.getValue(card.subject)) }
+                if (card.notes.isNotEmpty()) Aside("辨析与应用", card.notes.joinToString("\n") { "· $it" })
                 card.recall?.let { key(card.id) { RecallNote(it, card.apply, pal.subjects.getValue(card.subject)) } }
                 card.caveat?.let { Text(it, color = pal.soft, fontSize = 14.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 16.dp)) }
                 Text("出处：${card.source.title}", color = pal.soft, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 18.dp))
@@ -566,7 +567,7 @@ private fun ConceptAnswer(c: ConceptCard) {
     Aside("例子", c.example)
 }
 
-/** 细线隔开的附注：概念卡的例子、彩蛋的启示。 */
+/** 细线隔开的附注：概念卡的例子、彩蛋的启示、各类卡的辨析与应用。 */
 @Composable
 private fun Aside(label: String, text: String) {
     val pal = LocalPalette.current

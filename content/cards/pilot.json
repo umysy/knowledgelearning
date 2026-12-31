@@ -147,9 +147,9 @@
     "id": "ui.emphasis.von-restorff",
     "subject": "ui",
     "path": "视觉层级",
-    "goal": "让最重要的操作和其他元素区分开。",
+    "goal": "能预测相似项目中哪一项更容易被记住。",
     "type": "ab",
-    "front": "「确认支付」是这个页面最重要的操作。哪个设计更好？",
+    "front": "两组按钮都只看片刻，再把屏幕盖住。哪组里的「确认支付」更容易被记住？",
     "variable": "「确认支付」是否和其他按钮区分开（尺寸、位置相同）",
     "mock": {
       "html": "<div class='mock' style='font-size:11px'><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>取消</div><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;border:1px solid #bbb;color:#333'>改地址</div><div style='border-radius:6px;padding:7px 0;text-align:center;margin-top:6px;{{v}}'>确认支付</div></div>",
@@ -162,8 +162,8 @@
     "recall": {
       "name": "冯·雷斯托夫效应",
       "hook": "一排灰伞里，只有一把画着闪电。看到雷，就想起雷斯托夫。",
-      "question": "五个操作都用了醒目的实心按钮，怎样让人记住主操作？",
-      "answer": "一组相似的东西里，独特的那个更容易被记住。只给主操作用实心样式，其余弱化。"
+      "question": "一排相似的行李箱，怎么让自己的那只更容易被记住？",
+      "answer": "相似物品中，与众不同的那件更容易被记住。给行李箱系一条有独特图案的带子。"
     },
     "apply": "关键操作做得和别的不一样；别同时突出太多，也别只靠颜色区分。",
     "source": {

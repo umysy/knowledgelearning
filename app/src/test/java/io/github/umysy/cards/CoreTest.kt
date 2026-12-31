@@ -59,6 +59,27 @@ class CardLibraryTest {
         }
     }
 
+    @Test fun mergedCardsCarryMarksOnceAndKeepReviewHistory() = runTest {
+        val cards = realCards()
+        val store = InMemoryProgressStore()
+        val session = Session(cards, store)
+        val old = "ai.agent.mcp-why"
+        val id = "ai.agent.mcp"
+        store.put(CardProgress(old, starred = true))
+        store.put(CardProgress("ai.agent.mcp-vs-api", flagged = true))
+        store.addLog(io.github.umysy.cards.core.ReviewRecord(cardId = old, grade = Grade.GOOD, at = 123))
+        session.start()
+        val migrated = session.progress.getValue(id)
+        assertTrue(migrated.starred && migrated.flagged)
+        assertTrue(cards.none { it.id == old })
+        assertEquals(id, CardSearch.filter(cards, emptyMap(), "运单号").single().card.id)
+        session.toggleStar(id)
+        session.importJson(session.exportJson())
+        assertFalse(session.progress.getValue(id).starred)
+        assertTrue(session.progress.getValue(id).flagged)
+        assertEquals(old, store.logs().single().cardId)
+    }
+
     @Test fun parsesAllRealCards() {
         val cards = realCards()
         // 卡片总数随出卡增长：和 JSON 文件里的卡数一致，说明一张都没漏解析

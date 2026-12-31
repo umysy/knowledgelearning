@@ -34,6 +34,8 @@ sealed interface KCard {
     val subject: Subject
     val path: String
     val source: Source
+    val notes: List<String> get() = emptyList()
+    val mergedFrom: List<String> get() = emptyList()
     val recall: Recall? get() = null
     val apply: String?
     val contested: Boolean
@@ -47,6 +49,8 @@ data class ConceptCard(
     override val caveat: String?,
     val front: String, val title: String, val term: String, val body: String, val example: String,
     override val recall: Recall? = null,
+    override val notes: List<String> = emptyList(),
+    override val mergedFrom: List<String> = emptyList(),
 ) : KCard
 
 data class ChoiceCard(
@@ -56,6 +60,8 @@ data class ChoiceCard(
     val front: String, val options: List<String>, val answer: Int,
     val distractorWhy: List<String?>, val explain: String,
     override val recall: Recall? = null,
+    override val notes: List<String> = emptyList(),
+    override val mergedFrom: List<String> = emptyList(),
 ) : KCard
 
 data class AbCard(
@@ -64,6 +70,8 @@ data class AbCard(
     override val caveat: String?,
     val front: String, val answer: AbSide, val term: String, val explain: String,
     override val recall: Recall? = null,
+    override val notes: List<String> = emptyList(),
+    override val mergedFrom: List<String> = emptyList(),
 ) : KCard {
     fun mockAsset(side: AbSide) = "mocks/$id-${side.key}.png"
 }
@@ -104,6 +112,9 @@ object CardLibrary {
         fun s(key: String, from: JsonObject = o) = from[key]?.jsonPrimitive?.contentOrNull
             ?: error("${o.str("id")} 缺 $key")
         fun opt(key: String) = (o[key] as? JsonPrimitive)?.contentOrNull
+        fun strings(key: String) = o[key]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
+        val notes = strings("notes")
+        val mergedFrom = strings("mergedFrom")
         val id = s("id")
         val subject = Subject.of(s("subject"))
         val path = s("path")
@@ -121,15 +132,15 @@ object CardLibrary {
             "concept" -> {
                 val b = o["back"]!!.jsonObject
                 ConceptCard(id, subject, path, source, apply, contested, caveat, s("front"),
-                    s("title", b), s("term", b), s("body", b), s("example", b), recall)
+                    s("title", b), s("term", b), s("body", b), s("example", b), recall, notes, mergedFrom)
             }
             "choice" -> ChoiceCard(id, subject, path, source, apply, contested, caveat, s("front"),
                 o["options"]!!.jsonArray.map { it.jsonPrimitive.content },
                 o["answer"]!!.jsonPrimitive.intOrNull ?: error("$id answer 不是数字"),
                 o["distractorWhy"]!!.jsonArray.map { if (it is JsonNull) null else it.jsonPrimitive.content },
-                s("explain"), recall)
+                s("explain"), recall, notes, mergedFrom)
             "ab" -> AbCard(id, subject, path, source, apply, contested, caveat, s("front"),
-                AbSide.entries.first { it.key == s("answer") }, s("term"), s("explain"), recall)
+                AbSide.entries.first { it.key == s("answer") }, s("term"), s("explain"), recall, notes, mergedFrom)
             "egg" -> EggCard(id, subject, path, source, apply, contested, caveat,
                 s("title"), s("body"), s("insight"))
             else -> error("$id 未知卡型 $type")

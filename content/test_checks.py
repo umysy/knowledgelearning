@@ -139,6 +139,20 @@ class BasisTest(unittest.TestCase):
 
 
 class LibraryAndMockTest(unittest.TestCase):
+    def test_one_card_per_knowledge_key(self):
+        first = dict(CONCEPT, knowledgeKey="mcp")
+        second = dict(CHOICE, knowledgeKey="MCP")
+        self.assertTrue(any("知识点重复" in m for m in L.library_checks([first, second])[0]))
+        self.assertTrue(L.library_checks([dict(first, mergedFrom=[second["id"]]), CHOICE])[0])
+        self.assertTrue(L.library_checks([dict(first, mergedFrom=["ai.old.x"]), dict(CHOICE, mergedFrom=["ai.old.x"])])[0])
+
+    def test_each_note_requires_its_own_evidence(self):
+        card = dict(CONCEPT, notes=["第一条", "第二条"])
+        items = [dict(field="notes[0]", kind="scenario", claim="第一条")]
+        errors, _ = L.basis_checks(card, items, {})
+        self.assertTrue(any("notes[1]" in m for m in errors))
+        self.assertFalse(any("notes[0]" in m for m in errors))
+
     def test_duplicate_despite_new_id_and_goal(self):
         other = dict(CONCEPT, id="ux.new.id", goal="换个学习目标", front="  " + CONCEPT["front"])
         self.assertTrue(any("题面与答案重复" in m for m in L.library_checks([CONCEPT, other])[0]))
