@@ -1,0 +1,522 @@
+[
+  {
+    "id": "psy.social.group-polarization",
+    "knowledgeKey": "group-polarization",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "看讨论前后立场是否沿原方向走得更远",
+    "type": "concept",
+    "front": "业主们起初都想少办几场活动。商量一晚后各自再投票，大家都主张一场也别办。\n\n这种变化叫什么？",
+    "back": {
+      "title": "群体极化",
+      "term": "Group Polarization",
+      "body": "讨论后，成员的立场有时会沿着原来的方向变得更极端。",
+      "example": "队员原本略偏进攻，聊完都主张全线压上。"
+    },
+    "apply": "会前会后各自打分，看看原本偏向哪边，后来又挪了多远。",
+    "recall": {
+      "name": "群体极化",
+      "hook": "联想：一排磁针一起向原先那一极偏过去。",
+      "question": "组员本来就谨慎，讨论后否决所有试点，怎么判断变化？",
+      "answer": "对照每人会前会后的风险打分，看讨论后是否沿原本谨慎的方向走得更远。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Group Polarization",
+      "url": "https://dictionary.apa.org/group-polarization"
+    }
+  },
+  {
+    "id": "psy.social.pluralistic-ignorance",
+    "knowledgeKey": "pluralistic-ignorance",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "核对几乎人人私下反对却认定群体支持",
+    "type": "concept",
+    "front": "班上每个人私下都嫌晨读太早，却都以为其他同学喜欢这个时间。\n\n心理学把这种集体误会叫什么？",
+    "back": {
+      "title": "多元无知",
+      "term": "Pluralistic Ignorance",
+      "body": "几乎人人私下都反对某种看法，却以为那是群体的主流意见。",
+      "example": "全组都嫌周报太长，却各自以为大家爱看长文。"
+    },
+    "apply": "匿名分两栏问「你赞成吗」和「你觉得多数人赞成吗」，再对照。",
+    "recall": {
+      "name": "多元无知",
+      "hook": "联想：每个人都举着问号，却以为别人举的是赞成票。",
+      "question": "社团里人人都以为别人想穿统一服装，怎样查清？",
+      "answer": "把每人的真实意愿和对多数人的猜测配对，看是否几乎人人都不愿穿，却以为大伙愿意。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Pluralistic Ignorance",
+      "url": "https://dictionary.apa.org/pluralistic-ignorance"
+    }
+  },
+  {
+    "id": "psy.social.false-consensus-effect",
+    "knowledgeKey": "false-consensus-effect",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "判断是否高估了和自己意见一致的人的比例",
+    "type": "concept",
+    "front": "你爱发语音、坐前排、带午饭。每次投票前，你都猜大多数同事跟你一样，结果每次都只有少数人同选。\n\n这种高估叫什么？",
+    "back": {
+      "title": "虚假共识效应",
+      "term": "False-Consensus Effect",
+      "body": "倾向于高估有多少人和自己想法、特征或做法相同。",
+      "example": "我天天带饭，以为同组大半也带，一问只有我和小李。"
+    },
+    "apply": "先写下自己的选择，猜有几成人会选一样的，再用全组投票核对。",
+    "recall": {
+      "name": "虚假共识效应",
+      "hook": "联想：把自己的一张票复印成一大叠。",
+      "question": "我爱坐前排，猜全班都爱，怎么查自己的估计偏在哪？",
+      "answer": "先记下估计有多少人和自己一样喜欢前排，再问全班，看自己有没有高估这个比例。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · False-Consensus Effect",
+      "url": "https://dictionary.apa.org/false-consensus-effect"
+    }
+  },
+  {
+    "id": "psy.social.social-facilitation",
+    "knowledgeKey": "social-facilitation",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "看旁人在场时个人熟练任务表现是否提高",
+    "type": "concept",
+    "front": "小周练熟了绕桩。同样计时，有同学在旁边看，他好几次比单练时更快，碰杆次数也没变。\n\n这种表现提升叫什么？",
+    "back": {
+      "title": "社会助长",
+      "term": "Social Facilitation",
+      "body": "有别人在场时，个人表现变好。这在简单或练熟的任务上更常见。",
+      "example": "师傅包惯了饺子，有人在旁看时包得更快，一样整齐。"
+    },
+    "apply": "让同一个人做拿手的活，分别记下独自做和有人在旁看时的速度与差错。",
+    "recall": {
+      "name": "社会助长",
+      "hook": "联想：跑道边多了观众，熟练的跑者快了一步。",
+      "question": "熟练打字员说有人看时打得更好，怎么核对？",
+      "answer": "比较他独处和有人在场时打同等难度稿件的速度和错字数，看熟练任务的表现是否提高。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Social Facilitation",
+      "url": "https://dictionary.apa.org/social-facilitation"
+    }
+  },
+  {
+    "id": "psy.social.group-cohesion",
+    "knowledgeKey": "group-cohesion",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "看成员与集体的联结和协作",
+    "type": "concept",
+    "front": "合唱团员说团里像个家。演出前有人调班赶来，有人主动补声部。\n\n从归属感和配合来看，描述全团团结程度的概念叫什么？",
+    "back": {
+      "title": "群体凝聚力",
+      "term": "Group Cohesion",
+      "body": "成员彼此团结、融入集体的程度。归属感和一起做事时的配合都是线索。",
+      "example": "球队里大家都觉得自己是队里一分子，场上也肯互相补位。"
+    },
+    "apply": "访谈时问「什么时候觉得自己是队里的人」，再请对方举一次配合的例子。",
+    "recall": {
+      "name": "群体凝聚力",
+      "hook": "联想：一股股线拧成一根绳。",
+      "question": "志愿队想了解全队有多团结，只问谁和谁是好友够吗？",
+      "answer": "朋友关系只是一条线索。再问队员对全队有没有归属感，活动中怎样协调分工。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Group Cohesion",
+      "url": "https://dictionary.apa.org/group-cohesion"
+    }
+  },
+  {
+    "id": "psy.social.social-dilemma",
+    "knowledgeKey": "social-dilemma",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "看个人获益的策略普及时集体是否受损",
+    "type": "concept",
+    "front": "每家多抽地下水都能多浇一块田。可家家这么做，几年后水位下降，各家收成都比一起限量时低。\n\n这类个人和集体之间的利益冲突统称什么？",
+    "back": {
+      "title": "社会困境",
+      "term": "Social Dilemma",
+      "body": "对个人有利的做法，许多人都采用，长远看反而让集体吃亏。",
+      "example": "每户占楼道能给自家腾地方，户户都占，连搬家具也过不去。"
+    },
+    "apply": "写下自家多拿一份的好处，再算算大家都长期这么拿最后还剩多少。",
+    "recall": {
+      "name": "社会困境",
+      "hook": "联想：每人剪走一块桌布，最后谁也铺不了桌。",
+      "question": "每艘船多捞都能多赚，怎么检查长期风险？",
+      "answer": "对比单船加捕的收益和所有船长期加捕后的总收成，再与共同限捕比较，看个人获利的做法普及后是否让集体受损。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Social Dilemma",
+      "url": "https://dictionary.apa.org/social-dilemma"
+    }
+  },
+  {
+    "id": "psy.social.superordinate-goal",
+    "knowledgeKey": "superordinate-goal",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "辨别缺了任一组就做不成的目标",
+    "type": "concept",
+    "front": "校庆要直播，两个社团都想办。只有甲社有摄像设备，只有乙社有直播权限，少了哪边都播不了。\n\n群体合作中，这类目标叫什么？",
+    "back": {
+      "title": "超越性目标",
+      "term": "Superordinate Goal",
+      "body": "两个或更多群体必须合力，凑齐各自的本领或资源才能实现的目标。",
+      "example": "甲村有水泵，乙村有管道，两村合起来才能把水送上山。"
+    },
+    "apply": "把办成事所需的条件列出来，逐组问「少了这组，其他组还能独立完成吗」。",
+    "recall": {
+      "name": "超越性目标",
+      "hook": "联想：两队各拿半把钥匙，拼起来才能开门。",
+      "question": "两个班都想出校报，就算符合这种条件吗？",
+      "answer": "光有相同愿望还不够。列出出报所需的资源，查是否必须两班各出一部分才能办成。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Superordinate Goal",
+      "url": "https://dictionary.apa.org/superordinate-goal"
+    }
+  },
+  {
+    "id": "psy.social.role-ambiguity",
+    "knowledgeKey": "role-ambiguity",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "看岗位期望是否明确",
+    "type": "concept",
+    "front": "小林接任活动联络员。有人问他能不能定场地，他翻遍交接本也弄不清这个岗位该管到哪一步。\n\n这种情况叫什么？",
+    "back": {
+      "title": "角色模糊",
+      "term": "Role Ambiguity",
+      "body": "岗位要求没说清、各方没共识，或在岗的人拿不准别人指望他做什么。",
+      "example": "新班长不知道请假条该由自己批，还是只负责转交。"
+    },
+    "apply": "找负责人拿一件具体的事问清：「是我来定、我来做，还是只负责转达？」",
+    "recall": {
+      "name": "角色模糊",
+      "hook": "联想：岗位牌上蒙了一层雾。",
+      "question": "新人不知道自己该不该回复投诉，先查什么？",
+      "answer": "先看这个岗位该做什么是否说清了。拿一封投诉信问主管，谁起草、谁发送。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Role Ambiguity",
+      "url": "https://dictionary.apa.org/role-ambiguity"
+    }
+  },
+  {
+    "id": "psy.social.role-conflict",
+    "knowledgeKey": "role-conflict",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "分辨职责要求互不相容引起的压力",
+    "type": "concept",
+    "front": "校运会当天，小陈既是必须守在终点的裁判，又是同一时间得去起点的领队。两边都不能缺席，他急得直冒汗。\n\n这叫什么？",
+    "back": {
+      "title": "角色冲突",
+      "term": "Role Conflict",
+      "body": "同一职责或不同身份的要求互不相容，让人感到为难或紧张。",
+      "example": "公司要求客服两分钟内挂断电话，又得念完三分钟声明，让人左右为难。"
+    },
+    "apply": "把两边要求按时间、地点和动作列出来，圈出哪两项没法同时做到。",
+    "recall": {
+      "name": "角色冲突",
+      "hook": "联想：两顶帽子同时把人往相反方向拉。",
+      "question": "老师要求班长保密，班规又要求他当天公示，他很为难，怎么梳理？",
+      "answer": "列出同一岗位收到的两条明确要求，核对是否针对同一事项、同一时段，找出让他为难的互斥之处。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Role Conflict",
+      "url": "https://dictionary.apa.org/role-conflict"
+    }
+  },
+  {
+    "id": "psy.social.self-disclosure",
+    "knowledgeKey": "self-disclosure",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "辨别谈话中哪句话透露了自己的私事",
+    "type": "concept",
+    "front": "聚餐时小何头一回告诉朋友，自己一直怕在众人面前说话。\n\n从谈话内容看，向别人透露这类个人心事叫什么？",
+    "back": {
+      "title": "自我表露",
+      "term": "Self-Disclosure",
+      "body": "把自己的个人信息或私人感受告诉别人。",
+      "example": "室友聊起求职，我说自己落选后偷偷哭过。"
+    },
+    "apply": "回想一次聊天，把说自己私事的话圈出来，和聊别人的话分开。",
+    "recall": {
+      "name": "自我表露",
+      "hook": "联想：打开自己的日记给朋友看一页。",
+      "question": "同学说「室友很想家，我也每晚想家」，哪半句符合？",
+      "answer": "后半句。看他向听者透露了谁的私人感受，前半句讲室友，后半句讲自己。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Self-Disclosure",
+      "url": "https://dictionary.apa.org/self-disclosure"
+    }
+  },
+  {
+    "id": "psy.social.active-listening",
+    "knowledgeKey": "active-listening",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "核对来访者讲的事和情绪深浅",
+    "type": "concept",
+    "front": "来访者说换岗后怕跟不上，夜里睡不好。咨询师问：「你担心得睡不好，我理解得对吗？有多担心？」\n\n这是哪种沟通技巧？",
+    "back": {
+      "title": "积极倾听",
+      "term": "Active Listening",
+      "body": "仔细听懂对方讲的事和情绪深浅，必要时追问，常复述一遍确认没听错。",
+      "example": "咨询师问「你说落选后很失落，这份失落对你来说有多重？」"
+    },
+    "apply": "复述对方的遭遇，问：「我理解得对吗？当时这种感受有多强？」",
+    "recall": {
+      "name": "积极倾听",
+      "hook": "联想：耳朵旁有两支笔，一支记事，一支画情绪刻度。",
+      "question": "来访者说「被调走有点不好受」，怎么核对自己的理解？",
+      "answer": "复述调岗这件事，再问「你说的不好受，能再说说吗？我想知道这事让你有多难受。」核对事情和感受的深浅。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Active Listening",
+      "url": "https://dictionary.apa.org/active-listening"
+    }
+  },
+  {
+    "id": "psy.social.reciprocity-norm",
+    "knowledgeKey": "reciprocity-norm",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "判断受助者是否被期待回报相当的帮助",
+    "type": "concept",
+    "front": "上个月小陈替我值了半天班，今天他请我也替半天，同事都觉得我理应答应。\n\n这种人情上的期待叫什么？",
+    "back": {
+      "title": "互惠规范",
+      "term": "Reciprocity Norm",
+      "body": "人们期待受过帮助的人给帮助者相当的回报。",
+      "example": "邻居帮我收了一周快递，家人觉得他出差时我也该帮忙收。"
+    },
+    "apply": "听到别人说「该还个人情」，先理清谁帮过谁，再看期待的回报是否相当。",
+    "recall": {
+      "name": "互惠规范",
+      "hook": "联想：两只手来回传同样重的包裹。",
+      "question": "朋友帮我搬过家，大家觉得我该帮他搬，这种期待从哪来？",
+      "answer": "查之前是谁帮了谁，现在是否期待受助的人反过来给原来的帮手相当的帮助。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Reciprocity Norm",
+      "url": "https://dictionary.apa.org/reciprocity-norm"
+    }
+  },
+  {
+    "id": "psy.social.door-in-the-face-technique",
+    "knowledgeKey": "door-in-the-face-technique",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "看大请求被拒后立刻提小请求",
+    "type": "concept",
+    "front": "社长本来只想请你值班一小时，却先问你能不能包下整个周末。你拒绝后，他马上改口问一小时行不行。\n\n这种先遭拒再退一步的做法利用了什么效应？",
+    "back": {
+      "title": "留面子效应",
+      "term": "Door-in-the-Face Technique",
+      "body": "先提个过分要求，被拒绝后马上改提真正想办的小要求，比直接提更容易被答应。",
+      "example": "想借两把椅子，先开口借全班的，被拒绝后马上改口借两把。"
+    },
+    "apply": "倒回去看第一步，记下大请求是不是被拒了，对方紧接着又提了什么。",
+    "recall": {
+      "name": "留面子效应",
+      "hook": "联想：大门碰了钉子，立刻改敲小门。",
+      "question": "对方想请你校对一页，怎样从请求顺序认出这招？",
+      "answer": "看他是否先请你校完整本，被拒后马上改提原本想要的一页。这样比一开始就提一页更容易获准。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Door-in-the-Face Technique",
+      "url": "https://dictionary.apa.org/door-in-the-face-technique"
+    }
+  },
+  {
+    "id": "psy.social.mere-exposure-effect",
+    "knowledgeKey": "mere-exposure-effect",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "判断反复接触是否增加喜爱",
+    "type": "concept",
+    "front": "小齐起初对楼下招牌的图案没什么感觉。天天路过，没听过介绍也没进店，光是看多了就越来越喜欢。\n\n这叫什么效应？",
+    "back": {
+      "title": "单纯曝光效应",
+      "term": "Mere-Exposure Effect",
+      "body": "反复接触本身可能让人更喜欢某样东西，原先不反感时更容易出现。",
+      "example": "起初没什么感觉的候车音乐，听过好几回后渐渐觉得好听。"
+    },
+    "apply": "比比刚见到和多次接触后的喜欢程度，顺便看看中间有没有试用或听人夸过。",
+    "recall": {
+      "name": "单纯曝光效应",
+      "hook": "联想：同一张海报每亮一次，旁边的心就大一点。",
+      "question": "只看过几次的包装越看越顺眼，怎样检查这个解释？",
+      "answer": "先问最初是否反感，再查有没有新增体验。若只是反复看见就更喜欢，符合这种现象。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Mere-Exposure Effect",
+      "url": "https://dictionary.apa.org/mere-exposure-effect"
+    }
+  },
+  {
+    "id": "psy.social.halo-effect",
+    "knowledgeKey": "halo-effect",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "看一项评价是否牵连另一项",
+    "type": "concept",
+    "front": "面试官很欣赏应聘者的口才，还没看过他做的账，就把财务细心程度也打了高分。\n\n这种评分偏差叫什么？",
+    "back": {
+      "title": "晕轮效应",
+      "term": "Halo Effect",
+      "body": "对一个人的整体印象或某一项评价，影响了给他其他方面的打分。",
+      "example": "评委觉得选手台风好，连没听清的发音也给了满分。"
+    },
+    "apply": "在每项打分旁边写下具体表现，圈出只靠另一项优点撑起来的分数。",
+    "recall": {
+      "name": "晕轮效应",
+      "hook": "联想：一盏灯的光圈照亮了旁边几格分数。",
+      "question": "同事很热情，主管就说他写代码肯定严谨，怎么核对？",
+      "answer": "看对待人的好评是否带高了另一项评价。请主管单列能说明代码严谨的实例。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Halo Effect",
+      "url": "https://dictionary.apa.org/halo-effect"
+    }
+  },
+  {
+    "id": "psy.social.relative-deprivation",
+    "knowledgeKey": "relative-deprivation",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "找出想要的资源相对谁显得不足",
+    "type": "concept",
+    "front": "小郭今年奖金涨了，本来挺开心。听说同岗位的人都比他多拿两千，他心里觉得自己拿少了。\n\n这种感受叫什么？",
+    "back": {
+      "title": "相对剥夺感",
+      "term": "Relative Deprivation",
+      "body": "把自己想要的资源跟别人所得或自己的预期一比，觉得自己拿少了。",
+      "example": "我盼着有五天假，批了三天，心里觉得少了两天。"
+    },
+    "apply": "把这句话补全：「我拿到多少，跟谁或哪个预期一比，觉得少了多少。」",
+    "recall": {
+      "name": "相对剥夺感",
+      "hook": "联想：手里的蛋糕变大了，旁边那块却更大。",
+      "question": "宿舍面积没变，看过隔壁寝室后却觉得自己分得少，怎么分析？",
+      "answer": "写出自己分到的面积和拿来参照的面积，找出对照后才感到的资源差距。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Relative Deprivation",
+      "url": "https://dictionary.apa.org/relative-deprivation"
+    }
+  },
+  {
+    "id": "psy.social.emotional-contagion",
+    "knowledgeKey": "emotional-contagion",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "识别情绪在人之间迅速扩散",
+    "type": "concept",
+    "front": "候场时有位队员忽然紧张起来。其他人本来挺放松，看着他，不到一分钟也一个接一个跟着紧张。\n\n这种传播叫什么？",
+    "back": {
+      "title": "情绪感染",
+      "term": "Emotional Contagion",
+      "body": "一种情绪从一个人或少数几个人身上很快传给其他人。",
+      "example": "排练间隙小周乐了，转眼身边几个人也跟着快活起来。"
+    },
+    "apply": "按先后记下谁先有了哪种情绪、谁很快跟着也有了，再查是不是听到了同一条消息。",
+    "recall": {
+      "name": "情绪感染",
+      "hook": "联想：一串灯泡接连亮成同一种颜色。",
+      "question": "全班听到同一条好消息一起开心，就能认定发生了这个现象吗？",
+      "answer": "还要看快乐是否从少数人迅速传给别人。问清谁先开心，其他人是受他带动还是直接听到了消息。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Emotional Contagion",
+      "url": "https://dictionary.apa.org/emotional-contagion"
+    }
+  },
+  {
+    "id": "psy.social.social-identity",
+    "knowledgeKey": "social-identity",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "看群体成员身份如何定义自己",
+    "type": "concept",
+    "front": "介绍自己时，小何说「我是龙舟队的一员」，觉得这最能说明自己是谁。\n\n这种来自群体的自我认识叫什么？",
+    "back": {
+      "title": "社会认同",
+      "term": "Social Identity",
+      "body": "一个人对「我是谁」的认识里，来自所属群体的那一部分。",
+      "example": "说到自己是谁，奶奶首先想到自己是合唱团的一员。"
+    },
+    "apply": "写三句「我是……」，把提到自己属于哪个群体的那几句圈出来。",
+    "recall": {
+      "name": "社会认同",
+      "hook": "联想：胸前的队徽变成了镜子里自己的一部分。",
+      "question": "「我跑得快，我是校队队员」，哪句体现这个概念？",
+      "answer": "看哪句用群体成员身份回答自己是谁。跑得快说的是能力，后一句才说自己属于哪一群人。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Social Identity",
+      "url": "https://dictionary.apa.org/social-identity"
+    }
+  },
+  {
+    "id": "psy.social.social-support",
+    "knowledgeKey": "social-support",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "辨别应对压力时得到的帮助和安慰",
+    "type": "concept",
+    "front": "小唐一边搬家一边赶活，急得快哭了。朋友过来帮他打包，姐姐听他诉苦、安慰他。\n\n这两类帮助统称什么？",
+    "back": {
+      "title": "社会支持",
+      "term": "Social Support",
+      "body": "别人给你的实际帮忙、物资或情感安慰，通常是为了帮你应对压力。",
+      "example": "备考时家人帮忙做饭，朋友听我念叨怕考不上的心事。"
+    },
+    "apply": "列出眼下的压力，分栏记下谁帮你干了活、给了钱物，或听你诉苦安慰你。",
+    "recall": {
+      "name": "社会支持",
+      "hook": "联想：一把伞下有人提箱子，有人递纸巾。",
+      "question": "照顾家人忙不过来，邻居帮忙扫地，同事听你倾诉，怎么归类？",
+      "answer": "两人都在帮你应对压力。把扫地记作实际帮助，把倾听安慰记作情感上的帮助。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Social Support",
+      "url": "https://dictionary.apa.org/social-support"
+    }
+  },
+  {
+    "id": "psy.social.social-distance",
+    "knowledgeKey": "social-distance",
+    "subject": "psy",
+    "path": "人际与群体",
+    "goal": "看愿与其他群体成员交往到哪一步",
+    "type": "concept",
+    "front": "问卷里，小周愿意和外地来的人同楼办公，也愿意做邻居，但不愿意交朋友。\n\n这些回答在衡量哪种群体间的关系指标？",
+    "back": {
+      "title": "社会距离",
+      "term": "Social Distance",
+      "body": "个人或群体在心理上想与其他群体的成员保持多大距离，愿意接纳到哪一步。",
+      "example": "小林愿意和外校生同场参赛，却不想和他们一队。"
+    },
+    "apply": "针对同一群体，分别问愿不愿意做同事、邻居、好友，记下能接受到哪一步。",
+    "recall": {
+      "name": "社会距离",
+      "hook": "联想：地上没有尺，心里却画了几道门槛。",
+      "question": "两户住对门，能说明彼此很接纳对方所属的群体吗？",
+      "answer": "住得近只说明位置。分别问愿不愿意和另一群体的人做邻居、交朋友，看看希望保持多少隔阂。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Social Distance",
+      "url": "https://dictionary.apa.org/social-distance"
+    }
+  }
+]
