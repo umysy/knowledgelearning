@@ -1,0 +1,522 @@
+[
+  {
+    "id": "psy.motive.intrinsic-motivation",
+    "knowledgeKey": "intrinsic-motivation",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "判断乐趣是否来自活动本身",
+    "type": "concept",
+    "front": "没人给稿费，也从不发朋友圈。小余每晚还画半小时漫画，他说光是琢磨表情就很好玩。\n\n是什么在推动他？",
+    "back": {
+      "title": "内在动机",
+      "term": "Intrinsic motivation",
+      "body": "做一件事的动力来自过程本身的乐趣，不是为了外在好处。",
+      "example": "小贺爱听刨木头的声音，没订单也乐意做木工。"
+    },
+    "apply": "问自己：就算没人看、没报酬，我还喜欢做其中哪一步？",
+    "recall": {
+      "name": "内在动机",
+      "hook": "联想：画笔里面藏着一张笑脸。",
+      "question": "孩子爱上钢琴课，怎样分清他喜欢弹琴还是喜欢奖章？",
+      "answer": "问他没有奖章时还想不想弹，哪段旋律让他弹着就开心。关键是乐趣来自弹琴本身。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Intrinsic motivation",
+      "url": "https://dictionary.apa.org/intrinsic-motivation"
+    }
+  },
+  {
+    "id": "psy.motive.need-for-achievement",
+    "knowledgeKey": "need-for-achievement",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "识别追求高标准和达成后的满足",
+    "type": "concept",
+    "front": "烘焙课早已及格，小冯仍想让一整盘蛋挞的酥皮都薄得透光。他说做到自己定的高标准才觉得满足。\n\n这是哪种需要？",
+    "back": {
+      "title": "成就需要",
+      "term": "Need for achievement",
+      "body": "强烈希望达成目标、做到很高水平，并从中感到满足。",
+      "example": "小何为了跑进目标时间反复练习，达标那一刻特别满足。"
+    },
+    "apply": "请对方说清想做到什么水平，做到后自己觉得满不满足。",
+    "recall": {
+      "name": "成就需要",
+      "hook": "联想：把跳高杆升到自己满意的刻度。",
+      "question": "同学反复录朗读作业，怎样判断他追求的是什么？",
+      "answer": "问他心里的好录音要达到什么标准，达标本身能否让他满足。多录几遍还看不出他是否强烈追求出色表现。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Need for achievement",
+      "url": "https://dictionary.apa.org/need-for-achievement"
+    }
+  },
+  {
+    "id": "psy.motive.need-for-affiliation",
+    "knowledgeKey": "need-for-affiliation",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "识别个人想结交朋友的愿望",
+    "type": "concept",
+    "front": "搬到新城市后，小梅报名读书会、约球、参加聚餐。她说活动内容都行，最盼着能交几个常来往的朋友。\n\n她想满足什么需要？",
+    "back": {
+      "title": "亲和需要",
+      "term": "Need for affiliation",
+      "body": "希望和别人建立私人关系，交朋友，有人可以亲近。",
+      "example": "小罗参加合唱团，最期待的是排练后和团友一起吃饭聊天。"
+    },
+    "apply": "选社团前问自己：我最想学新本事，还是想认识能常来往的人？",
+    "recall": {
+      "name": "亲和需要",
+      "hook": "联想：把两把陌生的椅子拉到一桌。",
+      "question": "新同事总来午餐会，怎么判断他是不是想交朋友？",
+      "answer": "问他聚餐后还想和谁保持联系。想建立个人关系才是关键，出席次数本身说明不了。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Need for affiliation",
+      "url": "https://dictionary.apa.org/need-for-affiliation"
+    }
+  },
+  {
+    "id": "psy.motive.need-for-power",
+    "knowledgeKey": "need-for-power",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "识别跨场合想支配他人的倾向",
+    "type": "concept",
+    "front": "不管是组织春游还是合租分工，小郑都争着当负责人。他说最过瘾的是别人得按他定的办法做。\n\n他反复表现出哪种需要？",
+    "back": {
+      "title": "权力需要",
+      "term": "Need for power",
+      "body": "在不同场合都倾向于寻求对他人的支配。",
+      "example": "小齐竞选队长，最想要的是决定队员怎么训练的权力。"
+    },
+    "apply": "回想几次不同场合带队的经历，看自己是不是总想管着别人。",
+    "recall": {
+      "name": "权力需要",
+      "hook": "联想：手里攥着好几个人的提线。",
+      "question": "有人次次抢着主持，怎样分清他爱发言还是想指挥人？",
+      "answer": "问他只发言却不能安排别人时还愿不愿主持，再核对其他场合是否也总想支配别人。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Need for power",
+      "url": "https://dictionary.apa.org/need-for-power"
+    }
+  },
+  {
+    "id": "psy.motive.self-efficacy",
+    "knowledgeKey": "self-efficacy",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "区分相信自己能完成任务与实际表现",
+    "type": "concept",
+    "front": "小方还没上台试过，却说「就算台下坐满人，我也能把这份报告讲清楚」。\n\n心理学上怎么称呼他对自己能力的这种判断？",
+    "back": {
+      "title": "自我效能感",
+      "term": "Self-efficacy",
+      "body": "一个人的主观判断：自己在特定情境下能不能完成任务、达到目标。",
+      "example": "小夏觉得自己能独立换胎，实际动手时却没能卸下轮胎。"
+    },
+    "apply": "把「我不行」改成具体问题：在什么条件下，哪一步我没把握？",
+    "recall": {
+      "name": "自我效能感",
+      "hook": "联想：心里有把尺，量的是我觉得自己能跨多远。",
+      "question": "徒弟修好过一次车，怎样了解他独自上门时的信心？",
+      "answer": "先说清现场没有师傅帮忙，再问他觉得自己能否修好。这里量的是他对完成这项任务的主观判断。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Self-efficacy",
+      "url": "https://dictionary.apa.org/self-efficacy"
+    }
+  },
+  {
+    "id": "psy.motive.delay-of-gratification",
+    "knowledgeKey": "delay-of-gratification",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "识别为更想要的未来回报放弃眼前奖励",
+    "type": "concept",
+    "front": "兑奖台说积分现在能换一杯奶茶，留到下周就能换她更想要的保温杯。小周为了换杯子，今天没兑奶茶。\n\n这种选择叫什么？",
+    "back": {
+      "title": "延迟满足",
+      "term": "Delay of gratification",
+      "body": "为了将来更大或更想要的回报，放弃眼前能拿到的奖励。",
+      "example": "孩子没拿眼前的贴纸，愿意等到周末领更喜欢的画册。"
+    },
+    "apply": "写下你今天主动放弃了什么奖励，换来哪天能拿的什么好处。",
+    "recall": {
+      "name": "延迟满足",
+      "hook": "联想：把眼前的小礼盒推开，等日历后面的大礼盒。",
+      "question": "取件排队等了半小时，也算这种选择吗？",
+      "answer": "先找出当时能拿却主动放弃的奖励和以后更想要的回报。只有排队等候，看不出这层取舍。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Delay of gratification",
+      "url": "https://dictionary.apa.org/delay-of-gratification"
+    }
+  },
+  {
+    "id": "psy.motive.approach-avoidance-conflict",
+    "knowledgeKey": "approach-avoidance-conflict",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "判断同一目标是否既吸引人又让人退缩",
+    "type": "concept",
+    "front": "同一个驻外岗位，能让小李跟名师学手艺，但得和家人分开一年。他一想去就舍不得家，打算放弃又心动。\n\n这叫什么冲突？",
+    "back": {
+      "title": "趋避冲突",
+      "term": "Approach–avoidance conflict",
+      "body": "同一个目标有吸引人的一面，也有让人想躲开的一面。",
+      "example": "小唐想上台独唱，又怕当众走音。"
+    },
+    "apply": "把想靠近和想逃开的理由各写一条，看看指的是不是同一件事。",
+    "recall": {
+      "name": "趋避冲突",
+      "hook": "联想：一只脚迈向舞台，另一只脚往回缩。",
+      "question": "同时拿到两份都很喜欢的录用通知，符合这个概念吗？",
+      "answer": "先只看其中一个岗位，找它本身让人想去又想躲的地方。单有两个诱人的选项还不够。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Approach–avoidance conflict",
+      "url": "https://dictionary.apa.org/approach-avoidance-conflict"
+    }
+  },
+  {
+    "id": "psy.motive.reactance-theory",
+    "knowledgeKey": "reactance-theory",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "识别选择自由受威胁后想夺回选择权",
+    "type": "concept",
+    "front": "小杨本来对选修摄影兴趣一般。听说班干部要替大家取消这个选项，他偏要报，说「我得自己选」。\n\n哪种理论能解释这种反应？",
+    "back": {
+      "title": "心理抗拒理论",
+      "term": "Reactance theory",
+      "body": "感到选择自由受威胁时，人可能产生抵触，想恢复这份自由。",
+      "example": "室友硬规定周末只能看综艺，小曾反倒更想自己挑部电影。"
+    },
+    "apply": "遇到「偏要这样」时，问对方觉得哪项选择被拿走了，想拿回什么。",
+    "recall": {
+      "name": "心理抗拒理论",
+      "hook": "联想：门被按住，里面的人偏要拉开。",
+      "question": "同事反对统一午餐，怎样区分他嫌饭难吃还是反感被强迫？",
+      "answer": "问他同一份饭若能自由选还愿不愿吃，再听他是否在意失去选择权、想自己做主。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Reactance theory",
+      "url": "https://dictionary.apa.org/reactance-theory"
+    }
+  },
+  {
+    "id": "psy.motive.learned-helplessness",
+    "knowledgeKey": "learned-helplessness",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "判断反复无法改变处境后是否放弃新机会",
+    "type": "concept",
+    "front": "宿舍吵得小赵睡不着，几次投诉都没解决。后来宿管贴通知说有空房可直接换，他看了也没申请，说「做什么都没用」。\n\n这符合什么现象？",
+    "back": {
+      "title": "习得性无助",
+      "term": "Learned helplessness",
+      "body": "反复遇到无法控制的压力后，觉得做什么都没用，有了新办法也不再试。",
+      "example": "好几次被误扣分都没处申诉，后来新开了纠错入口，小余也不试了。"
+    },
+    "apply": "分两栏写下以前试了也没用的办法，和现在能改变结果的新办法。",
+    "recall": {
+      "name": "习得性无助",
+      "hook": "联想：旧门推了无数次没开，新门开着却停在门口。",
+      "question": "同事放弃改排班，光凭这点能判断吗？",
+      "answer": "查过去是否多次怎么争取都改不了，再看如今能自主换班时他是否仍因觉得无用而不试。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Learned helplessness",
+      "url": "https://dictionary.apa.org/learned-helplessness"
+    }
+  },
+  {
+    "id": "psy.motive.self-handicapping",
+    "knowledgeKey": "self-handicapping",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "识别事前为失败留借口而制造障碍",
+    "type": "concept",
+    "front": "面试前小吴故意熬夜打游戏。他盘算着，明天答不上来可以怪没睡好，免得显得能力差。\n\n这种策略叫什么？",
+    "back": {
+      "title": "自我设障",
+      "term": "Self-handicapping",
+      "body": "事先给自己制造障碍，好把预料中的失败推给障碍，免得显得自己能力差。",
+      "example": "选拔赛前故意少练两天，输了就能说是准备不足。"
+    },
+    "apply": "复盘时按时间写下障碍是谁造成的，当时打算拿它解释什么。",
+    "recall": {
+      "name": "自我设障",
+      "hook": "联想：开跑前自己在跑道上摆个栏架。",
+      "question": "有人考试后说考场太吵，能据此判断吗？",
+      "answer": "先查他考前有没有故意制造不利条件，好在失利时把原因推给它。事后抱怨噪声还不够。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Self-handicapping",
+      "url": "https://dictionary.apa.org/self-handicapping"
+    }
+  },
+  {
+    "id": "psy.motive.locus-of-control",
+    "knowledgeKey": "locus-of-control",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "看一个人通常把生活结果归于自身还是外界",
+    "type": "concept",
+    "front": "无论求职还是比赛，小林一向觉得结果主要靠自己的行动和本事，小许总说成败多半由外界摆布。\n\n心理学上怎么称呼这种内外取向？",
+    "back": {
+      "title": "控制点",
+      "term": "Locus of control",
+      "body": "人通常觉得生活中的结果主要靠自己行动，还是由掌控不了的外因决定。",
+      "example": "小周常把成败算在运气上，偏向外控。"
+    },
+    "apply": "各挑一件顺心和不顺心的事，写下你觉得结果主要由什么决定。",
+    "recall": {
+      "name": "控制点",
+      "hook": "联想：一只方向盘，画在车里或车外。",
+      "question": "朋友把一次落选归于抽签，能说他一向偏外控吗？",
+      "answer": "多问几件成败不同的事，看他通常认为结果靠自身行动还是由无法左右的外界因素决定。一次抽签不足以判断。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Locus of control",
+      "url": "https://dictionary.apa.org/locus-of-control"
+    }
+  },
+  {
+    "id": "psy.motive.overjustification-effect",
+    "knowledgeKey": "overjustification-effect",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "看外部奖励是否削弱原有兴趣",
+    "type": "concept",
+    "front": "小雨原本特别爱写故事，篇篇写得精彩。爸妈开始按篇发奖金后，她说写故事本身渐渐没意思了。\n\n这种奖励带来的兴趣变化叫什么？",
+    "back": {
+      "title": "过度理由效应",
+      "term": "Overjustification effect",
+      "body": "外部奖励有时会削弱原本让人表现出色的浓厚兴趣。",
+      "example": "原本痴迷拼图的高手，拿拼图奖金后反而不爱拼了。"
+    },
+    "apply": "开始发奖前后都问一句「做这件事本身有多好玩」，别只数完成量。",
+    "recall": {
+      "name": "过度理由效应",
+      "hook": "联想：奖状太大，盖住了原先那颗爱心。",
+      "question": "画室发奖后交画更多，能排除这种变化吗？",
+      "answer": "先问原来是否因热爱而画得好，再问有奖后还多喜欢画画本身。交画增加也可能伴随兴趣下降。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Overjustification effect",
+      "url": "https://dictionary.apa.org/overjustification-effect"
+    }
+  },
+  {
+    "id": "psy.motive.gamblers-fallacy",
+    "knowledgeKey": "gamblers-fallacy",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "辨认用过去结果预测独立随机事件的错误",
+    "type": "concept",
+    "front": "袋里红白球各一颗，每次摸完都放回摇匀。连摸五次红球后，小乐说下次白球机会更大了。\n\n他犯了什么错？",
+    "back": {
+      "title": "赌徒谬误",
+      "term": "Gambler’s fallacy",
+      "body": "把相互独立的随机事件当成有关联，以为能靠过去的结果预测下一次。",
+      "example": "公平硬币连续几次正面，就认定下一次更该出反面。"
+    },
+    "apply": "先查上次结果会不会改变下次的机会，再判断连出的记录有没有用。",
+    "recall": {
+      "name": "赌徒谬误",
+      "hook": "联想：硬币背着一本并不存在的欠账簿。",
+      "question": "从红黑两色的牌里抽掉一张红牌不放回，再估下一次抽红牌的机会，也犯了这个错吗？",
+      "answer": "先数剩下的红牌和总张数。不放回会改变比例，可以按余牌重算。若每次放回洗匀，各次独立，上次抽红不会改变下次的概率。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Gambler’s fallacy",
+      "url": "https://dictionary.apa.org/gamblers-fallacy"
+    }
+  },
+  {
+    "id": "psy.motive.base-rate-fallacy",
+    "knowledgeKey": "base-rate-fallacy",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "核对判断是否忽略总体中已知的比例",
+    "type": "concept",
+    "front": "园区九成是文员，一成是设计师。随机抽到一人，小齐见他手绘便签漂亮就猜是设计师，还说两类人各占多少不用管。\n\n他犯了什么错？",
+    "back": {
+      "title": "基率谬误",
+      "term": "Base-rate fallacy",
+      "body": "判断时忽略了某种特征在相关总体中出现的比例，或给它的分量太小。",
+      "example": "明知厂里次品极少，估一件货是不是次品时却完全不看这个比例。"
+    },
+    "apply": "先写清从哪群人里抽，再列出各类人原本各占多少，之后再看个人线索。",
+    "recall": {
+      "name": "基率谬误",
+      "hook": "联想：称线索的天平漏放了写着总体比例的砝码。",
+      "question": "客服凭语气猜来电是投诉，还要核对什么？",
+      "answer": "先查同类来电里投诉原本占多少，再结合语气判断。只看个人线索容易漏掉总体比例。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Base-rate fallacy",
+      "url": "https://dictionary.apa.org/base-rate-fallacy"
+    }
+  },
+  {
+    "id": "psy.motive.illusion-of-control",
+    "knowledgeKey": "illusion-of-control",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "识别误以为自己能左右外部事件",
+    "type": "concept",
+    "front": "抽奖名单早已封存，按键只负责显示结果。小乐仍坚信自己按得够准就能让好友中奖。\n\n这种错觉叫什么？",
+    "back": {
+      "title": "控制错觉",
+      "term": "Illusion of control",
+      "body": "外部事件明明不受自己影响，却误以为自己的行动或选择能左右它。",
+      "example": "球迷认定自己穿哪双袜子能决定千里外的比赛胜负。"
+    },
+    "apply": "画出结果在哪一步确定，再查自己的动作究竟能改动哪一步。",
+    "recall": {
+      "name": "控制错觉",
+      "hook": "联想：手里握着没接线的方向盘。",
+      "question": "观看比赛回放时，有人相信自己加油就能让比分反转，怎么核对？",
+      "answer": "先查比赛是否已经结束。录像里的比分早已确定，把它当成现在喊几声就能改变的结果，是高估了自己的影响。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Illusion of control",
+      "url": "https://dictionary.apa.org/illusion-of-control"
+    }
+  },
+  {
+    "id": "psy.motive.planning-fallacy",
+    "knowledgeKey": "planning-fallacy",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "识别只按顺利情形估算而低估工期",
+    "type": "concept",
+    "front": "搬家前只算了装车和开车的时间，认定一路绿灯、到楼下就有电梯。原以为两小时就够，最后用了半天。\n\n这种估时偏差叫什么？",
+    "back": {
+      "title": "规划谬误",
+      "term": "Planning fallacy",
+      "body": "估算以后一件事要多久时，因为设想得太顺利，把时间算少了。",
+      "example": "排版只按一次过稿来估，改了几轮才发现时间算少了。"
+    },
+    "apply": "把工期里默认「一次就过」的步骤圈出来，另算一遍要返工时的用时。",
+    "recall": {
+      "name": "规划谬误",
+      "hook": "联想：日程表上一路全是绿灯。",
+      "question": "活动搭台超时，就能断定有这种偏差吗？",
+      "answer": "翻出原估时，看是否只按器材齐全、安装顺利的情形计算，因而把时间算少了。只知道超时还不够。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Planning fallacy",
+      "url": "https://dictionary.apa.org/planning-fallacy"
+    }
+  },
+  {
+    "id": "psy.motive.overconfidence",
+    "knowledgeKey": "overconfidence",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "核对判断的把握是否超过实际准确程度",
+    "type": "concept",
+    "front": "小陈常写下自己对判断有几成把握。几百道标着「九成把握」的题里，实际只答对六成。\n\n这反映出什么偏差？",
+    "back": {
+      "title": "过度自信",
+      "term": "Overconfidence",
+      "body": "对自己判断的准确性过于笃定，把握超过了实际答对的水平。",
+      "example": "小范一向说十拿九稳的预测，记下来一看只对了一半。"
+    },
+    "apply": "答题时先记把握，把同一档的题放一起，算算实际答对的比例。",
+    "recall": {
+      "name": "过度自信",
+      "hook": "联想：信心温度计的红线远高于成绩刻度。",
+      "question": "小组预测哪天到货，有人拍胸脯说肯定准，怎么检验？",
+      "answer": "收集多次同样有把握的预测，核对猜对日期的比例，看他是不是一贯比实际命中率更有把握。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Overconfidence",
+      "url": "https://dictionary.apa.org/overconfidence"
+    }
+  },
+  {
+    "id": "psy.motive.endowment-effect",
+    "knowledgeKey": "endowment-effect",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "判断拥有物品后是否给它更高估价",
+    "type": "concept",
+    "front": "抽签前，小丁说那只杯子最多值二十元。免费抽中后，杯子还没拆封，他却说低于五十元不肯卖。\n\n哪种效应能解释这次估价变化？",
+    "back": {
+      "title": "禀赋效应",
+      "term": "Endowment effect",
+      "body": "一件东西归自己所有后，人有时会给它更高的估价。",
+      "example": "同一本新书，领到手后要价比自己刚才愿付的钱高。"
+    },
+    "apply": "给闲置物品定价时问一句：假如它还不归我，我愿花多少钱买？",
+    "recall": {
+      "name": "禀赋效应",
+      "hook": "联想：杯子贴上「我的」，价签就往上跳。",
+      "question": "同事辛苦做了把椅子，觉得它值很多钱，怎样单看拥有的影响？",
+      "answer": "换成免费随机分到的成品椅，比较分到前愿付多少和拿到后愿卖多少，看单是归自己后估价是否提高。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Endowment effect",
+      "url": "https://dictionary.apa.org/endowment-effect"
+    }
+  },
+  {
+    "id": "psy.motive.mental-set",
+    "knowledgeKey": "mental-set",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "识别遇到新问题就套用过去奏效的办法",
+    "type": "concept",
+    "front": "前几道题都靠列方程解开了。新题看图就能读出答案，小杰却一上来又照旧列方程。\n\n这种解题倾向叫什么？",
+    "back": {
+      "title": "思维定势",
+      "term": "Mental set",
+      "body": "暂时形成的心理准备会影响眼下的反应，比如解新题时先套用过去管用的办法。",
+      "example": "上次重启修好了卡顿，这次网页打不开也先重启。"
+    },
+    "apply": "写下上次那招管用的条件，再看新题还具不具备这些条件。",
+    "recall": {
+      "name": "思维定势",
+      "hook": "联想：拿着上一题的模板往新题上套。",
+      "question": "小周一遇到表格问题就写公式，怎么判断他是否受旧解法影响？",
+      "answer": "先问他以前靠什么解过类似问题，再看这次是否没细看新要求就沿用了曾奏效的公式。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Mental set",
+      "url": "https://dictionary.apa.org/mental-set"
+    }
+  },
+  {
+    "id": "psy.motive.counterfactual-thinking",
+    "knowledgeKey": "counterfactual-thinking",
+    "subject": "psy",
+    "path": "动机与判断",
+    "goal": "辨认改写已发生的事后想象另一种结局",
+    "type": "concept",
+    "front": "小许赶到站台时车刚开走。她想「要是刚才没停下买咖啡，说不定我已经坐在车上了」。\n\n这种想法叫什么？",
+    "back": {
+      "title": "反事实思维",
+      "term": "Counterfactual thinking",
+      "body": "在心里改动已经发生的事，想象原本可能出现的另一种结局。",
+      "example": "险些淋雨的小蒋庆幸，要是晚走一会儿就湿透了。"
+    },
+    "apply": "写下实际发生的事，再改动其中一个条件，标明哪个结果只是设想。",
+    "recall": {
+      "name": "反事实思维",
+      "hook": "联想：倒回电影，换一个镜头再放出另一个结局。",
+      "question": "比赛赢了，队员却说「要是那个球没进，我们可能就输了」，也算吗？",
+      "answer": "算。先标出实际进球和获胜，再找他改写的那一球和想象中的败局。即使感到庆幸也能这样想。"
+    },
+    "source": {
+      "title": "APA Dictionary of Psychology · Counterfactual thinking",
+      "url": "https://dictionary.apa.org/counterfactual-thinking"
+    }
+  }
+]
